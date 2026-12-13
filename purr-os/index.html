@@ -871,7 +871,7 @@ setInterval(()=>{if(saverOn)tickSaver()},10000);
 const VZ=document.getElementById('viz'),vcv=VZ.querySelector('canvas'),vcx=vcv.getContext('2d'),vcap=VZ.querySelector('.cap');
 let vRaf=null,fbuf=null,tbuf=null,capT=null,vLast=0,vRot=0,vBass=0,vAvg=0,vBeatT=0,vT0=0;
 const VB=48,vSm=new Float32Array(VB),vStars=[],vShocks=[],vBlobs=[0,1,2].map(i=>({p:i*2.1,s:.07+i*.03}));
-for(let i=0;i<220;i++)vStars.push({a:Math.random()*6.283,r:Math.random()*900+20,sp:Math.random()*.6+.4});
+for(let i=0;i<90;i++)vStars.push({a:Math.random()*6.283,r:Math.random()*900+20,sp:Math.random()*.6+.4});
 function openViz(){
  if(!audio())return;
  if(playing<0){const k=TRACKS.findIndex((t,i)=>songUrls['song'+i]);if(k>=0)play(k);else play(0,true)}
@@ -894,58 +894,58 @@ function vDraw(now){
  /* spectrum: log-spaced bands, quick to rise, slow to fall */
  for(let i=0;i<VB;i++){
   let v;
-  if(live){const lo=Math.floor(Math.pow(i/VB,1.7)*fbuf.length*.75)+1,hi=Math.max(lo+1,Math.floor(Math.pow((i+1)/VB,1.7)*fbuf.length*.75)+1);let m=0;for(let j=lo;j<hi;j++)m=Math.max(m,fbuf[j]);v=m/255*(1+i/VB*.9);v=Math.min(1,Math.pow(v,1.4))}
+  if(live){const lo=Math.floor(Math.pow(i/VB,1.7)*fbuf.length*.75)+1,hi=Math.max(lo+1,Math.floor(Math.pow((i+1)/VB,1.7)*fbuf.length*.75)+1);let m=0;for(let j=lo;j<hi;j++)m=Math.max(m,fbuf[j]);v=m/255*(1+i/VB*.6);v=Math.min(1,Math.pow(v,1.4))}
   else v=.12+.08*Math.sin(t*1.2+i*.35);
-  vSm[i]=v>vSm[i]?vSm[i]+(v-vSm[i])*Math.min(1,dt*18):Math.max(v,vSm[i]-dt*.9);
+  vSm[i]=v>vSm[i]?vSm[i]+(v-vSm[i])*Math.min(1,dt*7):Math.max(v,vSm[i]-dt*.45);
  }
  let bass=0;for(let i=0;i<6;i++)bass+=vSm[i];bass/=6;
  vAvg+=(bass-vAvg)*Math.min(1,dt*1.5);
- vBass+=(bass-vBass)*Math.min(1,dt*(bass>vBass?14:4));
- if(live&&S.anim&&bass>vAvg*1.25+.06&&bass>.35&&t-vBeatT>.28){vBeatT=t;vShocks.push({r:M*.17,a:.9})}
- vRot+=dt*(.06+vBass*.35);
+ vBass+=(bass-vBass)*Math.min(1,dt*(bass>vBass?5:2));
+ if(live&&S.anim&&bass>vAvg*1.35+.08&&bass>.45&&t-vBeatT>1.2){vBeatT=t;vShocks.push({r:M*.18,a:.45})}
+ vRot+=dt*(.03+vBass*.06);
  /* backdrop: deep fade plus slow drifting colour */
  vcx.globalCompositeOperation='source-over';
  const g=vcx.createRadialGradient(X,Y,0,X,Y,Math.max(W,H)*.75);g.addColorStop(0,vRGB(c3,1));g.addColorStop(1,'rgb(2,2,4)');vcx.fillStyle=g;vcx.fillRect(0,0,W,H);
  vcx.globalCompositeOperation='lighter';
  vBlobs.forEach((b,i)=>{const bx=X+Math.cos(t*b.s+b.p)*W*.3,by=Y+Math.sin(t*b.s*1.3+b.p)*H*.25,br=M*(.45+.1*Math.sin(t*.3+i));
-  const bg=vcx.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,vRGB(i===1?c1:c2,.07+vBass*.06));bg.addColorStop(1,vRGB(c2,0));vcx.fillStyle=bg;vcx.fillRect(0,0,W,H)});
+  const bg=vcx.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,vRGB(i===1?c1:c2,.05+vBass*.02));bg.addColorStop(1,vRGB(c2,0));vcx.fillStyle=bg;vcx.fillRect(0,0,W,H)});
  /* warp streaks */
- const warp=60+vBass*700,diag=Math.hypot(W,H)*.6;
+ const warp=22+vBass*120,diag=Math.hypot(W,H)*.6;
  vcx.lineCap='round';
  vStars.forEach(st=>{
   if(S.anim)st.r+=warp*st.sp*dt*(st.r/260+.25);
   if(st.r>diag){st.r=20+Math.random()*60;st.a=Math.random()*6.283}
-  const len=Math.min(60,4+warp*.05*st.sp*(st.r/300)),al=Math.min(1,st.r/300)*.55;
+  const len=Math.min(22,3+warp*.04*st.sp*(st.r/300)),al=Math.min(1,st.r/400)*.3;
   const ca=Math.cos(st.a+vRot*.3),sa=Math.sin(st.a+vRot*.3);
   vcx.strokeStyle=vRGB(c1,al);vcx.lineWidth=1+st.sp*.8;vcx.beginPath();vcx.moveTo(X+ca*st.r,Y+sa*st.r);vcx.lineTo(X+ca*(st.r+len),Y+sa*(st.r+len));vcx.stroke();
  });
  /* the ring: mirrored left/right so it's balanced */
- const R=M*(.17+vBass*.025),N=VB*4,pts=[],inn=[];
+ const R=M*(.17+vBass*.012),N=VB*4,pts=[],inn=[];
  for(let i=0;i<N;i++){
   const q=(i/N*4)%2,bi=Math.min(VB-1,Math.floor((q<1?q:2-q)*VB)),v=vSm[bi],ang=-Math.PI/2+i/N*Math.PI*2+Math.sin(vRot)*.15;
-  const ro=R+6+v*M*.24,ri=R-4-v*R*.28;
+  const ro=R+5+v*M*.13,ri=R-4-v*R*.15;
   pts.push([X+Math.cos(ang)*ro,Y+Math.sin(ang)*ro,ang,v]);inn.push([X+Math.cos(ang)*ri,Y+Math.sin(ang)*ri]);
  }
  const smooth=(P)=>{vcx.beginPath();const L=P.length;let m=[(P[L-1][0]+P[0][0])/2,(P[L-1][1]+P[0][1])/2];vcx.moveTo(m[0],m[1]);
   for(let i=0;i<L;i++){const a=P[i],b=P[(i+1)%L];vcx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}vcx.closePath()};
- const fill=vcx.createRadialGradient(X,Y,R*.6,X,Y,R+M*.26);fill.addColorStop(0,vRGB(c1,.0));fill.addColorStop(.35,vRGB(c1,.35+vBass*.25));fill.addColorStop(.7,vRGB(c2,.18));fill.addColorStop(1,vRGB(c2,0));
+ const fill=vcx.createRadialGradient(X,Y,R*.6,X,Y,R+M*.26);fill.addColorStop(0,vRGB(c1,.0));fill.addColorStop(.35,vRGB(c1,.22+vBass*.12));fill.addColorStop(.7,vRGB(c2,.1));fill.addColorStop(1,vRGB(c2,0));
  smooth(pts);vcx.fillStyle=fill;vcx.fill();
- vcx.save();vcx.shadowColor=vRGB(c1,.9);vcx.shadowBlur=18+vBass*30;smooth(pts);vcx.strokeStyle=vRGB(c1,.85);vcx.lineWidth=2;vcx.stroke();vcx.restore();
+ vcx.save();vcx.shadowColor=vRGB(c1,.9);vcx.shadowBlur=10+vBass*10;smooth(pts);vcx.strokeStyle=vRGB(c1,.7);vcx.lineWidth=1.6;vcx.stroke();vcx.restore();
  /* fine light spikes */
- pts.forEach((p,i)=>{if(i%3)return;const r0=R+2,ca=Math.cos(p[2]),sa=Math.sin(p[2]);vcx.strokeStyle=vRGB(c2,.25+p[3]*.6);vcx.lineWidth=1.4;
+ pts.forEach((p,i)=>{if(i%4)return;const r0=R+2,ca=Math.cos(p[2]),sa=Math.sin(p[2]);vcx.strokeStyle=vRGB(c2,.12+p[3]*.3);vcx.lineWidth=1;
   vcx.beginPath();vcx.moveTo(X+ca*r0,Y+sa*r0);vcx.lineTo(p[0]*.15+X*.85+(p[0]-X)*.85,p[1]*.15+Y*.85+(p[1]-Y)*.85);vcx.stroke()});
  smooth(inn);vcx.strokeStyle=vRGB(c2,.35);vcx.lineWidth=1.2;vcx.stroke();
  /* core */
- const core=vcx.createRadialGradient(X,Y,0,X,Y,R*.95);core.addColorStop(0,vRGB(c1,.55+vBass*.4));core.addColorStop(.35,vRGB(c2,.22+vBass*.2));core.addColorStop(1,vRGB(c2,0));
+ const core=vcx.createRadialGradient(X,Y,0,X,Y,R*.95);core.addColorStop(0,vRGB(c1,.4+vBass*.15));core.addColorStop(.35,vRGB(c2,.16+vBass*.08));core.addColorStop(1,vRGB(c2,0));
  vcx.fillStyle=core;vcx.beginPath();vcx.arc(X,Y,R*.95,0,6.283);vcx.fill();
- vcx.strokeStyle=vRGB(c1,.6);vcx.lineWidth=1;vcx.beginPath();vcx.arc(X,Y,R*.72,vRot*2,vRot*2+Math.PI*1.4);vcx.stroke();
- vcx.strokeStyle=vRGB(c2,.5);vcx.beginPath();vcx.arc(X,Y,R*.62,-vRot*3,-vRot*3+Math.PI*.8);vcx.stroke();
+ vcx.strokeStyle=vRGB(c1,.6);vcx.lineWidth=1;vcx.beginPath();vcx.arc(X,Y,R*.72,vRot,vRot+Math.PI*1.4);vcx.stroke();
+ vcx.strokeStyle=vRGB(c2,.5);vcx.beginPath();vcx.arc(X,Y,R*.62,-vRot*1.5,-vRot*1.5+Math.PI*.8);vcx.stroke();
  /* beat shockwaves */
- for(let i=vShocks.length-1;i>=0;i--){const sh=vShocks[i];sh.r+=dt*M*.9;sh.a-=dt*1.1;if(sh.a<=0){vShocks.splice(i,1);continue}
-  vcx.strokeStyle=vRGB(c1,sh.a*.6);vcx.lineWidth=2+sh.a*4;vcx.beginPath();vcx.arc(X,Y,sh.r,0,6.283);vcx.stroke()}
+ for(let i=vShocks.length-1;i>=0;i--){const sh=vShocks[i];sh.r+=dt*M*.45;sh.a-=dt*.5;if(sh.a<=0){vShocks.splice(i,1);continue}
+  vcx.strokeStyle=vRGB(c1,sh.a*.5);vcx.lineWidth=1+sh.a*2;vcx.beginPath();vcx.arc(X,Y,sh.r,0,6.283);vcx.stroke()}
  /* waveform along the bottom */
  if(live){vcx.beginPath();const by=H*.88,amp=H*.05;for(let i=0;i<tbuf.length;i+=4){const x=i/tbuf.length*W,y=by+(tbuf[i]-128)/128*amp;i?vcx.lineTo(x,y):vcx.moveTo(x,y)}
-  vcx.strokeStyle=vRGB(c1,.35);vcx.lineWidth=1.5;vcx.stroke()}
+  vcx.strokeStyle=vRGB(c1,.2);vcx.lineWidth=1.2;vcx.stroke()}
  vcx.globalCompositeOperation='source-over';
  const vg=vcx.createRadialGradient(X,Y,M*.4,X,Y,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');vcx.fillStyle=vg;vcx.fillRect(0,0,W,H);
  vRaf=requestAnimationFrame(vDraw);
