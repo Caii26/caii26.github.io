@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 </style>
 <canvas id="bg"></canvas>
 <div id="fx"></div>
-<div id="top"><div class="pill"><span id="padi"></span><span id="clock">--/--  --:--</span></div><div id="np" class="pill"></div></div>
+<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;z-index:2}
@@ -161,7 +161,13 @@ button{font:inherit;color:inherit}
 
 <style>
 #panel.wide{width:min(660px,96vw)}
-#top .pill:first-child{pointer-events:auto;cursor:pointer}
+#clockpill{pointer-events:auto;cursor:pointer}
+.trow{display:flex;gap:8px;align-items:center}
+#vol{pointer-events:auto;gap:0;padding:4px 8px 4px 12px}
+#vol button{width:36px;height:36px;display:grid;place-items:center;background:none;border:0;cursor:pointer;padding:0;border-radius:50%}
+#vol button svg{width:20px;height:20px;opacity:.9}
+#vol input{width:0;opacity:0;margin:0;accent-color:#fff;cursor:pointer;transition:width .35s cubic-bezier(.2,.8,.2,1),opacity .3s,margin .35s}
+#vol:hover input,#vol:focus-within input,#vol.open input{width:120px;opacity:1;margin-right:6px}
 #clock.glitch{color:#ffb3e6;text-shadow:2px 0 #6cf,-2px 0 #f6c}
 .np{white-space:pre-wrap;font:13px/1.55 ui-monospace,Consolas,monospace;padding:14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);overflow-x:auto;user-select:text}
 #menu .cat.fall,#menu .it.fall{animation:fall 2.6s cubic-bezier(.5,0,.4,1) both!important}
@@ -291,12 +297,12 @@ const TRACKS=[
 ];
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEF={theme:8,sfx:true,snow:true,h24:true,anim:true,wave:'ribbon',saver:true};
+const DEF={theme:8,sfx:true,snow:true,h24:true,anim:true,wave:'ribbon',saver:true,vol:80,mute:false};
 let S={...DEF},raw={},custom={},songEl=null,songUrls={},songNames={},photos=[];
 try{const j=JSON.parse(localStorage.getItem('caiOS.v1')||'null');if(j)S={...DEF,...j}}catch(e){}
 const applyAnim=()=>document.documentElement.classList.toggle('calm',!S.anim);
 applyAnim();
-const save=()=>{try{localStorage.setItem('caiOS.v1',JSON.stringify(S));localStorage.setItem('caiSfx',S.sfx?'1':'0')}catch(e){}};
+const save=()=>{try{localStorage.setItem('caiOS.v1',JSON.stringify(S));localStorage.setItem('caiSfx',S.sfx?'1':'0');localStorage.setItem('caiVol',String(S.mute?0:S.vol/100))}catch(e){}};
 const TROPHIES=[
  ['welcome','Welcome home','Sign in to Purr OS','b'],
  ['explorer','Explorer','Visit every category','s'],
@@ -477,7 +483,7 @@ function audio(){
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3.2}
   const cv=AC.createConvolver();cv.buffer=ir;const wet=AC.createGain();wet.gain.value=.32;sfxBus.connect(cv);cv.connect(wet);wet.connect(master);
   noise=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  decodeAll();loadSamples()}catch(e){}}
+  decodeAll();loadSamples();applyVol()}catch(e){}}
  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
  return AC;
 }
@@ -719,6 +725,26 @@ function showBoot(){
  closePanel();closeOpts();booted=false;menu.classList.add('hide');
  if(window.CaiChooser)CaiChooser.open({here:'caios',base:'',onEnter:enterMenu});else enterMenu();
 }
+
+/* ---------- volume (top right) ---------- */
+const VOLR=document.getElementById('volr'),VOLB=document.getElementById('volb'),VOL=document.getElementById('vol');
+I.vol0='<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>';
+I.vol1='<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5"/>';
+function applyVol(){
+ const v=S.mute?0:S.vol/100;
+ if(master&&AC)master.gain.setTargetAtTime(v*.8,AC.currentTime,.03);
+ VOLR.value=S.mute?0:S.vol;VOLR.style.setProperty('--v',VOLR.value+'%');
+ VOLB.innerHTML=svg(v===0?I.vol0:v<.5?I.vol1:I.speaker);
+ VOLB.setAttribute('aria-label',S.mute?'Unmute':'Mute');VOLR.setAttribute('aria-valuetext',Math.round(v*100)+'%');
+}
+VOLR.addEventListener('input',()=>{S.vol=+VOLR.value;S.mute=S.vol===0;audio();applyVol()});
+VOLR.addEventListener('change',()=>{save();sfx('move')});
+VOLB.addEventListener('click',()=>{
+ if(matchMedia('(pointer:coarse)').matches&&!VOL.classList.contains('open')){VOL.classList.add('open');return}
+ S.mute=!S.mute;if(!S.mute&&S.vol===0)S.vol=50;save();audio();applyVol();if(!S.mute)sfx('move');
+});
+document.addEventListener('pointerdown',e=>{if(!VOL.contains(e.target))VOL.classList.remove('open')});
+applyVol();
 
 /* ---------- notifications and trophies ---------- */
 const TB=document.getElementById('toasts');let tq=[],tBusy=false;

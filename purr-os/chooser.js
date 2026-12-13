@@ -72,7 +72,7 @@ function initAudio(base){
  A.play=function(n,keep){
   if(!A.ctx||!A.buf[n])return;
   if(A.ctx.state==='suspended')A.ctx.resume().catch(function(){});
-  var s=A.ctx.createBufferSource(),g=A.ctx.createGain();s.buffer=A.buf[n];s.connect(g);g.connect(A.ctx.destination);s.start();
+  var s=A.ctx.createBufferSource(),g=A.ctx.createGain(),v=1;try{var q=localStorage.getItem('caiVol');if(q!==null)v=+q}catch(e){}g.gain.value=v;s.buffer=A.buf[n];s.connect(g);g.connect(A.ctx.destination);s.start();
   if(keep)A.cur={s:s,g:g};
  };
  A.fade=function(){if(A.cur&&A.ctx){var t=A.ctx.currentTime;A.cur.g.gain.setValueAtTime(A.cur.g.gain.value,t);A.cur.g.gain.linearRampToValueAtTime(0,t+1.2)}};
