@@ -768,6 +768,7 @@ monster.dll . always loaded</pre>
       <button role="menuitem" data-menu="about"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M5 0h2v4h5v2H7v8H5V6H0V4h5z" fill="#9b4dff"/></svg><span>About this page…</span></button>
       <button role="menuitem" data-menu="contact"><svg viewBox="0 0 24 24" fill="none" stroke="#ece0ef" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Contact Cai</span></button>
       <div class="sm-sep"></div>
+      <button role="menuitem" id="sm-switch"><svg viewBox="0 0 24 22" aria-hidden="true" shape-rendering="crispEdges"><rect x="3" y="3" width="7" height="7" fill="#c4b2cf" stroke="#000"/><path d="M1 20v-5h11v5z" fill="#c4b2cf" stroke="#000"/><rect x="13" y="5" width="7" height="7" fill="#9b4dff" stroke="#000"/><path d="M11 21v-5h12v5z" fill="#9b4dff" stroke="#000"/></svg><span>Switch user…</span></button>
       <button role="menuitem" id="sm-shutdown"><svg viewBox="0 0 24 24" fill="none" stroke="#e58ad6" stroke-width="2.4" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span>Shut down…</span></button>
   </div>
 </div>
@@ -1141,6 +1142,13 @@ monster.dll . always loaded</pre>
   document.querySelectorAll("[data-open]").forEach(function(el){
     el.addEventListener("mouseenter", function(){ play("hover"); });
     el.addEventListener("click", function(){ play("click"); toggleStart(false); openApp(el.getAttribute("data-open")); });
+  });
+  /* Switch user: back to the shared Choose User screen (lives in the purr-os folder) */
+  var smSwitch = document.getElementById("sm-switch");
+  smSwitch.addEventListener("mouseenter", function(){ play("hover"); });
+  smSwitch.addEventListener("click", function(){
+    toggleStart(false); play("click");
+    if (window.CaiChooser) CaiChooser.open({ here: "aboutme", base: "purr-os/", onEnter: function(){} });
   });
   document.getElementById("sm-shutdown").addEventListener("mouseenter", function(){ play("hover"); });
   document.getElementById("sm-shutdown").addEventListener("click", function(){
@@ -1731,6 +1739,17 @@ monster.dll . always loaded</pre>
     });
   })();
 })();
+</script>
+<!-- Choose User screen, shared with Purr OS (lives in the purr-os folder). If that folder is missing, the site just works as before. -->
+<script src="purr-os/chooser.js"></script>
+<script>
+document.getElementById("sm-switch").hidden = !window.CaiChooser;
+if (window.CaiChooser) CaiChooser.open({
+  here: "aboutme",
+  base: "purr-os/",
+  fadeStartup: true,
+  onEnter: function(){ var e = document.getElementById("enter"); if (e) e.click(); }
+});
 </script>
 </body>
 </html>
