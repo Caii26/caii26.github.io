@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 </style>
 <canvas id="bg"></canvas>
 <div id="fx"></div>
-<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button></div><div class="pill" id="clockpill"><img id="p4av" src="pfp.png" alt=""><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
+<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;z-index:2}
@@ -65,7 +65,34 @@ button{font:inherit;color:inherit}
 .it.drop .iic,.it.drop .itx{animation:drop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:inherit}
 .it.drop.on .iic{animation:drop .45s cubic-bezier(.2,.8,.2,1) both,breathe 2.6s .5s ease-in-out infinite}
 .tile{position:relative;overflow:hidden;width:100%;height:100%;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:calc(var(--cs)*.22);border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 -12px 20px rgba(0,0,0,.25);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;box-shadow:0 0 6px currentColor}
+.dot.on{background:#4fa3ff;color:#4fa3ff}
+.dot.dnd{width:11px;height:11px;background:#e2403c;color:#e2403c;position:relative;vertical-align:0}.dot.dnd::after{content:'';position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:#111}.dot.idle{background:#9aa3b2;color:transparent}.dot.off{background:#e05a5a;color:#e05a5a}
+#pcard{position:absolute;left:0;top:0;display:flex;opacity:0;pointer-events:none;transition:opacity .25s,transform .34s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+#pcard.show{opacity:1;pointer-events:auto;animation:pcin .35s cubic-bezier(.2,.8,.2,1) both}
+.it.pcitem.on .iic,.it.pcitem.on .itx{visibility:hidden}
+@keyframes pcin{from{opacity:0;translate:-10px 0}}
+.pcard{flex:none;align-items:stretch;gap:0;width:min(600px,calc(100vw - 32px));min-height:110px;padding:10px;border-radius:8px;background:linear-gradient(180deg,rgba(40,48,70,.72),rgba(12,16,28,.8));border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.45);white-space:normal}
+.pcard>div{padding:0 14px;border-left:1px solid rgba(255,255,255,.16)}.pcard>div:first-child{border:0;padding-left:0}
+.pc-me{display:flex;gap:10px;flex:1.6}
+.pc-av{width:86px;height:86px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.35)}
+.pc-av svg{width:52px;height:52px}
+.pc-img{padding:0;object-fit:cover}
+.pc-top em{font-style:normal;opacity:.7;margin-left:auto;padding-left:10px}.pc-top div{justify-content:space-between;min-width:150px}.pc-gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.pc-who{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.pc-bub{position:relative;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#222;font-size:12px;line-height:1.3}
+.pc-bub::before{content:'';position:absolute;left:-6px;top:9px;border:6px solid transparent;border-right-color:rgba(255,255,255,.88);border-left:0}
+.pc-who b{font-size:19px;font-weight:500;color:#fff4c2;text-shadow:0 0 10px rgba(255,230,150,.4)}
+.pc-sec{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:84px}
+.pc-sec small{font-size:11px;opacity:.7}
+.pc-lv{display:flex;align-items:center;gap:6px}.pc-lv svg{width:22px;height:22px;color:#ffd75e}.pc-lv b,.pc-n{font-size:30px;font-weight:500;line-height:1}
+.pc-bar{height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffe27a,#fff6c8)}
+.pc-pct{text-align:right}
+.pc-br{display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:11px}
+.pc-br div{display:flex;align-items:center;gap:6px}.pc-br i{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;background:linear-gradient(150deg,var(--g1),var(--g2));color:#1c1408}.pc-br svg{width:11px;height:11px}
+@media(max-width:700px){.pc-br{display:none}.pc-av{width:64px;height:64px}}
 .av img{object-fit:cover!important;border-radius:14px;border:1px solid rgba(255,255,255,.4);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.fr-bub{display:inline-block;margin:0 0 6px 6px}
 .fr-h{display:flex;gap:16px;align-items:center;margin-bottom:14px}.fr-h h2{margin:0!important}.fr-h h2::after{display:none!important}.fr-h .k{margin:4px 0 0}
 .fr-av{width:84px;height:84px;border-radius:20px;object-fit:cover;border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 22px rgba(0,0,0,.5);flex:none}
 .fr-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 16px}
@@ -96,7 +123,7 @@ button{font:inherit;color:inherit}
 body.ps4,#p4,#p4set,#p4qm{font-family:'Open Sans','Segoe UI',system-ui,sans-serif}
 #p4{position:absolute;inset:0;display:none}
 body.ps4 #p4{display:block}
-body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top{display:none}
+body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top,body.ps4 #pcard{display:none}
 #p4 .p4t,#p4 .p4c,#p4 .p4f,#p4ttl,#p4cap,#p4fl,#p4bar{position:absolute;left:0;top:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
 .p4plus{color:#f6c90e;display:inline-flex}
 .p4plus svg{width:18px!important;height:18px!important}
@@ -471,7 +498,7 @@ const startupOld=()=>{try{return localStorage.getItem('caiStartup')==='old'}catc
 const link=(u,txt)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${svg(I.link)}${txt}</a>`;
 
 const FRIENDS=[{
- name:'sleepy trippy',avatar:'friends/sleepy-trippy.jpg',status:'Friend · on Steam',asOf:'14 Dec 2026',games:114,completed:10,
+ name:'sleepy trippy',avatar:'friends/sleepy-trippy.jpg',msg:'awtism.',dot:'dnd',trophies:['welcome','explorer','dj','decorator','curious','night','sweeper','omen'],status:'Do not disturb · on Steam',asOf:'14 Dec 2026',games:114,completed:10,
  top:[
   {id:438100,n:'VRChat',h:10944.5,c:['#3c7cff','#0d1e4a']},
   {id:730,n:'Counter-Strike 2',h:556.3,a:[1,1],c:['#f0a030','#3a2408']},
@@ -484,7 +511,7 @@ const nf=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
 function friendBody(f){
  const tot=f.top.reduce((n,g)=>n+g.h,0),mx=Math.max(...f.top.map(g=>g.h));
  const ini=n=>n.split(/\s+/).filter(w=>/^[A-Za-z0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
- return `<div class="fr-h"><img class="fr-av" src="${f.avatar}" alt=""><div><h2>${f.name}</h2><p class="k">${f.status}</p></div></div>
+ return `<div class="fr-h"><img class="fr-av" src="${f.avatar}" alt=""><div>${f.msg?`<div class="pc-bub fr-bub"></div>`:''}<h2>${f.name}</h2><p class="k">${f.status}</p></div></div>
  <div class="fr-st"><div><b>${f.games}</b><small>games</small></div><div><b>${f.completed}</b><small>completed</small></div><div><b>${nf(Math.round(tot))}</b><small>hours, top ${f.top.length} games</small></div></div>
  <h3 class="fr-t">Most played</h3><ul class="fr-g">`+f.top.map(g=>`<li><div class="fr-art" style="background:linear-gradient(140deg,${g.c[0]},${g.c[1]})"><span>${ini(g.n)}</span><img src="https://cdn.cloudflare.steamstatic.com/steam/apps/${g.id}/header.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div class="fr-i"><div class="fr-r"><b>${g.n}</b><span>${nf(g.h)} h</span></div>
   <div class="fr-bar"><i style="width:${Math.max(3,Math.sqrt(g.h/mx)*100)}%"></i></div>
@@ -577,7 +604,9 @@ const CATS=[
   {t:'about_me',s:'caii26.github.io',i:'page',body:`<h2>about_me</h2><p>The Win95 goth desktop version of this site.</p>${link('https://caii26.github.io','Open caii26.github.io')}`}
  ]},
  {n:'Friends',i:'friends',items:[
-  ...FRIENDS.map(f=>({t:f.name,s:f.status,img:f.avatar,av:1,body:friendBody(f)}))
+  {t:'Message Box',s:'Send Cai a message',i:'mail',app:'pigeon',title:'Message Box'},
+  {t:'You',s:()=>'Level '+tlevel().lv+' · '+Object.keys(got).length+' trophies',i:'user',card:1,act:'trophies'},
+  ...FRIENDS.map(f=>({t:f.name,s:f.msg||('Most played: '+f.top[0].n),img:f.avatar,av:1,dot:f.dot||'idle',friend:f,body:friendBody(f)}))
  ]},
  {n:'Contact',i:'mail',items:[
   {t:'Pigeon',s:'Send Cai a message on Discord',i:'mail',app:'pigeon',title:'pigeon.exe'},
@@ -586,14 +615,14 @@ const CATS=[
  ]}
 ];
 
-let cur=4,sel=CATS.map(()=>0),panel=null,booted=false,playing=-1,row=1,fi=5;
+let cur=4,sel=CATS.map(c=>Math.max(0,c.items.findIndex(it=>it.card))),panel=null,booted=false,playing=-1,row=1,fi=5;
 
 /* ---------- build menu ---------- */
 const menu=document.getElementById('menu');
 const sub=it=>typeof it.s==='function'?it.s():it.s;
 const icon=it=>it.img?`<div class="tile timg${it.av?' av':''}"><img src="${it.img}" alt=""></div>`:it.tile?`<div class="tile" style="background:linear-gradient(140deg,${it.tile[1]},${it.tile[2]})">${it.tile[0]}</div>`:svg(I[it.i]);
 menu.innerHTML=CATS.map((c,j)=>`<div class="cat" data-j="${j}">${svg(I[c.i])}<div class="lbl">${c.n}</div></div>`+
- c.items.map((it,i)=>`<div class="it" data-j="${j}" data-i="${i}"><div class="iic">${icon(it)}</div><div class="itx"><b>${it.t}</b><small>${sub(it)}</small></div></div>`).join('')).join('');
+ c.items.map((it,i)=>`<div class="it${it.card||it.friend?' pcitem':''}" data-j="${j}" data-i="${i}"><div class="iic">${icon(it)}</div><div class="itx"><b>${it.dot?`<i class="dot ${it.dot}"></i>`:''}${it.t}</b><small>${sub(it)}</small></div></div>`).join('')).join('');
 const catEls=[...menu.querySelectorAll('.cat')];
 const itEls=CATS.map((c,j)=>[...menu.querySelectorAll(`.it[data-j="${j}"]`)]);
 /* ---------- PawStation4: the PS4 home screen ----------
@@ -756,6 +785,35 @@ function qmBack(){if(qm.a===1){sfx('list');qm.a=0;renderQM()}else{sfx('optsx');c
 function closeQM(){qm=null;QM.classList.remove('on')}
 function applyUI(){document.body.classList.toggle('ps4',S.ui==='ps4');syncHome(.4);document.title=UNAME();if(S.ui!=='ps4'){closeSet();closeQM()}hintMode='';setHint(matchMedia('(pointer:coarse)').matches?'touch':'key');layout();p4Stat()}
 const refreshSubs=()=>{CATS.forEach((c,j)=>c.items.forEach((it,i)=>{itEls[j][i].querySelector('small').textContent=sub(it)}));setVals();if(S.ui==='ps4'){p4Layout();p4Stat()}};
+/* profile cards in Friends: the visitor's own (level, trophies) and each friend's (Steam) */
+function drawFriendCard(el,f){
+ const ids=f.trophies||[],pts=ids.reduce((n,id)=>{const t=TROPHIES.find(x=>x[0]===id);return n+(t?GRADE[t[3]][1]:0)},0),lv=1+Math.floor(pts/100),pct=pts%100;
+ const cnt=g=>ids.filter(id=>{const t=TROPHIES.find(x=>x[0]===id);return t&&t[3]===g}).length;
+ el.innerHTML=`<div class="pc-me"><img class="pc-av pc-img" src="${f.avatar}" alt=""><div class="pc-who"><div class="pc-bub"></div><b><i class="dot ${f.dot||'idle'}"></i><span></span></b></div></div>
+  <div class="pc-sec"><small>Level</small><div class="pc-lv">${svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>')}<b>${lv}</b></div><div class="pc-bar"><i style="width:${pct}%"></i></div><small class="pc-pct">${pct}%</small></div>
+  <div class="pc-sec"><small>Trophies</small><b class="pc-n">${ids.length}</b></div>
+  <div class="pc-br">${[['p','Platinum'],['g','Gold'],['s','Silver'],['b','Bronze']].map(([g,nm])=>`<div class="g-${g}"><i>${svg(I.trophy)}</i><span>${cnt(g)} ${nm}</span></div>`).join('')}</div>`;
+ el.querySelector('.pc-bub').textContent=f.msg||'';el.querySelector('.pc-who span').textContent=f.name;
+}
+function syncCard(force){
+ const it=CATS[cur].items[sel[cur]],k=it&&(it.card?'me':it.friend?'f:'+it.t:'');
+ if(!k)return;
+ if(force||PC.dataset.k!==k){PC.dataset.k=k;it.card?drawCard(PC):drawFriendCard(PC,it.friend)}
+}
+const PC=document.createElement('div');PC.id='pcard';PC.className='pcard';menu.appendChild(PC);
+PC.addEventListener('click',()=>{if(!panel)ok()});
+const CARD_LINES=['Exploring Purr OS','Just vibing','Collecting trophies','Listening to music','Pressing all the buttons'];
+let cardLine=CARD_LINES[Math.floor(Math.random()*CARD_LINES.length)];
+function drawCard(el){
+ if(!el)return;const L=tlevel(),cnt=g=>TROPHIES.filter(x=>x[3]===g&&got[x[0]]).length,n=Object.keys(got).length;
+ el.innerHTML=`<div class="pc-me"><div class="pc-av">${svg(I.user)}</div><div class="pc-who"><div class="pc-bub"></div><b><i class="dot on"></i>You</b></div></div>
+  <div class="pc-sec"><small>Level</small><div class="pc-lv">${svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>')}<b>${L.lv}</b></div><div class="pc-bar"><i style="width:${L.pct}%"></i></div><small class="pc-pct">${L.pct}%</small></div>
+  <div class="pc-sec"><small>Trophies</small><b class="pc-n">${n}</b></div>
+  <div class="pc-br">${[['p','Platinum'],['g','Gold'],['s','Silver'],['b','Bronze']].map(([g,nm])=>`<div class="g-${g}"><i>${svg(I.trophy)}</i><span>${cnt(g)} ${nm}</span></div>`).join('')}</div>`;
+ el.querySelector('.pc-bub').textContent=cardLine;
+}
+const _rs=refreshSubs;
+refreshSubs();
 
 function layout(){
  const W=innerWidth,H=innerHeight;
@@ -776,7 +834,7 @@ function layout(){
    if(j!==cur){y=by+cs*1.4;o=0}
    else if(i<s){y=by-cs*.7-row*.5-(s-i-1)*row;o=.5}
    else if(i===s){y=by+cs*.62+row*.95;o=1}
-   else{y=by+cs*.62+row*.95+row*1.3+(i-s-1)*row;o=.75}
+   else{y=by+cs*.62+row*.95+row*1.3+(i-s-1)*row+(CATS[j].items[s].card||CATS[j].items[s].friend?Math.max(0,132-row*1.3+ih*.5):0);o=.75}
    el.style.transform=`translate(${x-ih/2}px,${y-ih/2}px)`;
    el.style.opacity=o;
    el.style.pointerEvents=j===cur?'auto':'none';
@@ -785,6 +843,8 @@ function layout(){
  });
  p4Layout();
  bgCheck();
+ {const it=CATS[cur].items[sel[cur]],show=!!(it&&(it.card||it.friend));if(show)syncCard();PC.classList.toggle('show',show);
+  if(show){const ih2=cs*.7;PC.style.transform=`translate(${bx-ih2/2}px,${by+cs*.62+row*.95-ih2/2}px)`}}
 }
 /* hovering on a game for a moment fades its own backdrop in, like the old consoles did */
 const gb={a:0,to:0,c1:[0,0,0],c2:[0,0,0],txt:''};let gbT=null;
@@ -942,6 +1002,7 @@ function openPanel(it){
  P.classList.toggle('wide',!!it.app);
  if(it.app&&window.CaiApps&&CaiApps[it.app]){P.querySelector('h2').textContent=it.title||it.t;appClean=CaiApps[it.app](document.getElementById('appbox'),appCtx)}
  if(it.open==='sounds')wireSounds();
+ {const fb=P.querySelector('.fr-bub');if(fb){const f=FRIENDS.find(x=>x.name===it.t);if(f)fb.textContent=f.msg}}
  if(it.open==='songs')wireSongs();
  if(it.open==='photos')wirePhotos();
  P.classList.add('open','load');shade.classList.add('on');menu.classList.add('dim');
@@ -1144,6 +1205,7 @@ function nextToast(){
 }
 const seen=new Set();
 function award(id){
+ setTimeout(()=>syncCard(true),0);
  if(got[id])return;got[id]=Date.now();try{localStorage.setItem('caiOS.trophies',JSON.stringify(got))}catch(e){}
  const tr=TROPHIES.find(x=>x[0]===id);
  toast({t:GRADE[tr[3]][0]+' trophy: '+tr[1],s:tr[2],i:'trophy',tro:tr[3],snd:'trophy'});
