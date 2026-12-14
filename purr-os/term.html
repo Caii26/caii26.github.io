@@ -99,6 +99,28 @@ pre{font:inherit;margin:0;white-space:pre-wrap}
 .pan{color:var(--rd);font-weight:600}
 .shake{animation:shk .08s linear 14!important}
 @keyframes shk{25%{translate:4px -2px}75%{translate:-4px 2px}}
+/* ---- larp bits ---- */
+.pb{white-space:pre;overflow:hidden;text-overflow:clip;font-size:.92em}
+.lol,.lol pre{background:linear-gradient(90deg,#ff7aa8,#ffb86b,#ffe37a,#8be9a8,#7ab8ff,#c79bff,#ff7aa8);background-size:320px 100%;background-repeat:repeat;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:lol 3s linear infinite}
+.lol *{color:transparent!important;-webkit-text-fill-color:transparent}
+@keyframes lol{to{background-position:320px 0}}
+.slw{overflow:hidden;height:9.4em;position:relative}
+.sl{position:absolute;left:100%;top:0;white-space:pre;animation:slr 5s linear forwards;color:var(--pe)}
+@keyframes slr{to{left:0;transform:translateX(-100%)}}
+.lim{position:absolute;inset:0;display:grid;place-content:center;gap:22px;text-align:center;background:#0a0a10;font-size:1.05em}
+.lim .lt{color:var(--ac);font-weight:800;letter-spacing:.35em}
+.lim .le{display:flex;flex-direction:column;gap:2px;min-width:min(440px,86vw)}
+.lim .le div{padding:5px 30px;color:#c9c7d6;cursor:pointer;border-radius:4px}
+.lim .le div.on{background:var(--ac);color:var(--ink);font-weight:600}
+.lim .lh{color:#7d7b90;font-size:.85em}
+#boot{scrollbar-width:none}
+#boot .kt{color:var(--mi)}
+.nano{width:100%;min-height:52vh;resize:vertical;background:rgba(8,8,20,.45);color:var(--fg);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px;font:inherit;line-height:1.5;outline:none}
+.nanof{display:flex;gap:22px;margin-top:8px;font-size:.88em}.nanof b{background:var(--fg);color:var(--ink);padding:0 4px;border-radius:3px;margin-right:4px}
+#askl:empty{display:none}
+body.busy #ps{display:none}
+body.busy:not(.asking) #line{height:0;overflow:hidden}
+body.asking #line .h,body.asking #line .ar{display:none}
 /* ---- side: cava + player ---- */
 #cava{flex:1;width:100%;min-height:0;cursor:zoom-in}
 #pl{flex:1;overflow:auto;padding:2px 14px 12px;scrollbar-width:thin}
@@ -164,7 +186,7 @@ pre{font:inherit;margin:0;white-space:pre-wrap}
   <div class="win glass" id="term"><div class="wh"><div class="dots"><i></i><i></i><i></i></div><div class="t" id="wt">cai@purr: ~</div></div>
    <div id="scr"><div id="out"></div>
     <div class="pr" id="ps"></div>
-    <div class="inl" id="line"><span class="h">╰─</span><span class="ar">❯</span><span id="ty"></span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></div>
+    <div class="inl" id="line"><span class="h">╰─</span><span class="ar">❯</span><span id="askl"></span><span id="ty"></span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></div>
    </div>
   </div>
   <div id="side">
@@ -193,13 +215,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- colour schemes (the wallpaper stays, the terminal colours change) ---------- */
 const SCHEMES={
- sunset:{n:'Blossom (matches the wallpaper)',fg:'#ebe7f7',dim:'#a3a0c2',ac:'#b9aef5',pk:'#f6b6cb',pe:'#f8cba6',mi:'#a8e6cf',bl:'#9cc0f5',rd:'#f597a8',win:'rgba(28,30,48,.5)',solid:'rgba(28,30,48,.92)',ink:'#1b1c2b'},
+ sunset:{n:'Blossom',fg:'#ebe7f7',dim:'#a3a0c2',ac:'#b9aef5',pk:'#f6b6cb',pe:'#f8cba6',mi:'#a8e6cf',bl:'#9cc0f5',rd:'#f597a8',win:'rgba(28,30,48,.5)',solid:'rgba(28,30,48,.92)',ink:'#1b1c2b'},
  catppuccin:{n:'Catppuccin Mocha',fg:'#cdd6f4',dim:'#9399b2',ac:'#cba6f7',pk:'#f5c2e7',pe:'#fab387',mi:'#a6e3a1',bl:'#89b4fa',rd:'#f38ba8',win:'rgba(30,30,46,.5)',solid:'rgba(30,30,46,.94)',ink:'#11111b'},
  rosepine:{n:'Rosé Pine',fg:'#e0def4',dim:'#908caa',ac:'#c4a7e7',pk:'#ebbcba',pe:'#f6c177',mi:'#9ccfd8',bl:'#9ccfd8',rd:'#eb6f92',win:'rgba(25,23,36,.5)',solid:'rgba(25,23,36,.94)',ink:'#191724'},
  nord:{n:'Nord',fg:'#eceff4',dim:'#9aa5b8',ac:'#88c0d0',pk:'#b48ead',pe:'#ebcb8b',mi:'#a3be8c',bl:'#81a1c1',rd:'#bf616a',win:'rgba(46,52,64,.5)',solid:'rgba(46,52,64,.94)',ink:'#2e3440'},
  gruvbox:{n:'Gruvbox',fg:'#ebdbb2',dim:'#a89984',ac:'#d3869b',pk:'#d3869b',pe:'#fe8019',mi:'#b8bb26',bl:'#83a598',rd:'#fb4934',win:'rgba(40,40,40,.55)',solid:'rgba(40,40,40,.95)',ink:'#1d2021'}
 };
-const DEF={sc:'sunset',keys:true,blur:true,panels:true,saver:true,h24:true,anim:true};
+const DEF={sc:'sunset',fullboot:true,keys:true,blur:true,panels:true,saver:true,h24:true,anim:true};
 let C={...DEF};try{Object.assign(C,JSON.parse(LS.get('purrTerm','{}')))}catch(e){}
 if(!SCHEMES[C.sc])C.sc='sunset';
 const saveC=()=>LS.set('purrTerm',JSON.stringify(C));
@@ -355,7 +377,7 @@ const FS=[
 ];
 const KIND={d:['bl b','/'],x:['mi b','*'],t:['fg',''],m:['pk',''],s:['ac b',''],l:['rd','  ⊘'],u:['pe',' ↗'],p:['pk b',''],c:['ac',''],i:['pe','']};
 const dirIx=n=>FS.findIndex(d=>d.n===n);
-let cwd=-1;const visited=new Set(JSON.parse(LS.get('purrTerm.seen','[]')||'[]'));
+let cwd=-1,spath=null;const visited=new Set(JSON.parse(LS.get('purrTerm.seen','[]')||'[]'));
 
 /* ---------- audio ---------- */
 let AC=null,master,sfxBus,musBus,ana,fbuf,tbuf,noiseB,smp={};
@@ -450,11 +472,11 @@ $('#pl').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)
 const OUT=$('#out'),SCR=$('#scr'),IN=$('#cmd'),TY=$('#ty');
 function print(html,cls){const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;OUT.appendChild(d);while(OUT.children.length>500)OUT.firstChild.remove();
  requestAnimationFrame(()=>SCR.scrollTop=SCR.scrollHeight);return d}
-const path=()=>cwd<0?'~':'~/'+FS[cwd].n;
+const path=()=>spath||(cwd<0?'~':'~/'+FS[cwd].n);
 function promptHTML(){return `<span class="h">╭─</span><span class="seg s1">cai@purr</span><span class="seg s2">${esc(path())}</span>${playing>=0?`<span class="seg s3">♪ ${esc(TRACKS[playing].t)}</span>`:''}`}
 function prompt(){$('#ps').innerHTML=promptHTML();$('#wt').textContent='cai@purr: '+path();$('#title').textContent=path();
  $('#ws').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===(cwd<0?'~':FS[cwd].n)))}
-function render(){const v=IN.value,p=IN.selectionStart==null?v.length:IN.selectionStart;
+function render(){if(ask&&ask.hidden){TY.innerHTML='<span class="cur"> </span>';return}const v=IN.value,p=IN.selectionStart==null?v.length:IN.selectionStart;
  TY.innerHTML=esc(v.slice(0,p))+'<span class="cur">'+(v[p]?esc(v[p]):' ')+'</span>'+esc(v.slice(p+1))}
 IN.addEventListener('focus',()=>document.body.classList.remove('blur-in'));
 IN.addEventListener('blur',()=>document.body.classList.add('blur-in'));
@@ -466,28 +488,31 @@ const hist=JSON.parse(LS.get('purrTerm.hist','[]')||'[]');let hi=hist.length;
 function split(s){const a=[];s.replace(/"([^"]*)"|'([^']*)'|(\S+)/g,(m,x,y,z)=>{a.push(x!=null?x:y!=null?y:z)});return a}
 function exec(line,echo){
  line=String(line).trim();
+ if(/!!/.test(line))line=line.replace(/!!/g,hist[hist.length-1]||'');
  if(echo!==false)print(`<div class="pr" style="margin-top:8px">${promptHTML()}</div><div class="inl"><span class="h">╰─</span><span class="ar">❯</span>${esc(line)}</div>`);
  if(!line){prompt();return}
  if(hist[hist.length-1]!==line){hist.push(line);if(hist.length>80)hist.shift();LS.set('purrTerm.hist',JSON.stringify(hist))}hi=hist.length;
- for(const part of line.split(/\s*(?:&&|;)\s*/)){if(part)one(part)}
+ for(const part of line.split(/\s*(?:&&|;)\s*/)){if(part)runPiped(expand(part))}
  prompt();
 }
 function one(part){
  const a=split(part);let c=(a.shift()||'').toLowerCase();
  if(c==='sudo'){sudo(a);return}
+ if(c==='^c'){cancelJob();return}
  if(/^cd\.\.$/.test(c)){cd(['..']);return}
  const f=CMD[c];if(f){f(a,part);return}
  const e=resolve(c);if(e){run(e,a);return}
- const d=dirFrom(c);if(d!==null){cd([c]);return}
- sfx('error');print(`<span class="err">purrsh: command not found: ${esc(c)}</span> <span class="dim">· try</span> ${L('help')}`);
+ if(c.startsWith('/')||c.startsWith('~')||c.startsWith('.')){if(VDIRS[sysPath(c)||'']||dirFrom(c)!==null){cd([c]);return}}
+ const d=dirFrom(c);if(d!==null){cd([d<0?'~':'~/'+FS[d].n]);return}
+ sfx('error');print(`<span class="err">fish: Unknown command: ${esc(c)}</span> <span class="dim">· try</span> ${L('help')}`);
 }
 function dirFrom(p){p=String(p).toLowerCase().replace(/^~\/?|^\/+/,'').replace(/\/+$/,'');if(p===''||p==='~'||p==='home')return -1;const i=dirIx(p);return i<0?null:i}
-function entries(i){return FS[i].items()}
+function entries(i){return [...FS[i].items(),...ufE(FS[i].n)]}
 function resolve(name){
  name=String(name).toLowerCase().replace(/^\.\//,'').replace(/^~\//,'');
  let di=cwd;if(name.includes('/')){const [d,f]=name.split('/');const x=dirFrom(d);if(x===null||x<0||!f)return null;di=x;name=f}
  const m=(i)=>entries(i).find(e=>e.f===name||e.f.replace(/\.[a-z0-9]+$/,'')===name);
- if(di>=0){const e=m(di);if(e)return e}
+ if(di>=0){const e=m(di);if(e)return e}else{const e=ufE('~').find(x=>x.f===name);if(e)return e}
  for(let i=0;i<FS.length;i++){const e=m(i);if(e)return e}
  return null;
 }
@@ -499,19 +524,28 @@ function run(e,args){
 }
 function visit(n){visited.add(n);LS.set('purrTerm.seen',JSON.stringify([...visited]));if(FS.every(d=>visited.has(d.n)))award('explorer')}
 function cd(a){
- const p=(a[0]||'~');let i=p==='..'||p==='../'?-1:dirFrom(p);
- if(p.startsWith('../')&&p.length>3)i=dirFrom(p.slice(3));
- if(i===null){sfx('error');print(`<span class="err">cd: no such file or directory: ${esc(p)}</span>`);return}
- cwd=i;sfx('cat');if(i>=0)visit(FS[i].n);prompt();ls([]);
+ let p=(a[0]||'~');if(p==='-')p=lastDir||'~';
+ const before=cwdAbs();
+ let abs=norm(p.startsWith('/')?p:p.startsWith('~')?'/home/cai'+p.slice(1):before+'/'+p);
+ if(abs==='/root'||abs.startsWith('/root/')){sfx('error');print(`<span class="err">cd: Permission denied: '${esc(p)}'</span>`);return}
+ let t=null;
+ if(abs==='/home/cai')t=[-1,null];
+ else if(abs.startsWith('/home/cai/')){const n=abs.slice(10).toLowerCase();const k=dirIx(n);if(k>=0)t=[k,null]}
+ else if(VDIRS[abs])t=[-1,abs];
+ if(!t){sfx('error');print(`<span class="err">cd: The directory '${esc(p)}' does not exist</span>`);return}
+ lastDir=before;cwd=t[0];spath=t[1];sfx('cat');if(cwd>=0)visit(FS[cwd].n);prompt();ls([]);
 }
 function ls(a){
+ const arg=a.find(x=>!x.startsWith('-'));
+ if(arg){const sp=sysPath(arg);if(sp!==null||arg.startsWith('/home/cai')){lsSys(sp||norm(arg));return}}
+ else if(spath){lsSys(spath);return}
  let i=cwd;if(a[0]&&!a[0].startsWith('-')){const x=dirFrom(a[0]);if(x===null){print(`<span class="err">ls: cannot access '${esc(a[0])}': No such file or directory</span>`);return}i=x}
- if(i<0){print(`<div class="ls">`+FS.map(d=>`${L(d.n+'/','cd '+d.n,'bl b')}<span class="d">${entries(FS.indexOf(d)).length} items</span>`).join('')+`${L('readme.txt','help')}<span class="d">start here</span></div>`);return}
+ if(i<0){print(`<div class="ls">`+FS.map(d=>`${L(d.n+'/','cd ~/'+d.n,'bl b')}<span class="d">${entries(FS.indexOf(d)).length} items</span>`).join('')+`${L('readme.txt','help')}<span class="d">start here</span>`+ufE('~').map(e=>`${L(e.f,'cat '+e.f)}<span class="d">${esc(e.d)}</span>`).join('')+`</div>`);return}
  const pre=i===cwd?'':FS[i].n+'/';
  print(`<div class="ls">`+entries(i).map(e=>{const k=KIND[e.k]||KIND.t,d=typeof e.d==='function'?e.d():e.d;
   return `<a class="lk ${k[0]}" data-c="${esc('./'+pre+e.f)}" tabindex="-1">${esc(e.f)}${esc(k[1])}</a><span class="d">${esc(d||'')}</span>`}).join('')+`</div>`);
 }
-function tree(){let s='<span class="bl b">~</span>\n';FS.forEach((d,j)=>{const last=j===FS.length-1,es=entries(j);s+=(last?'└── ':'├── ')+L(d.n+'/','cd '+d.n,'bl b')+'\n';
+function tree(){let s='<span class="bl b">~</span>\n';FS.forEach((d,j)=>{const last=j===FS.length-1,es=entries(j);s+=(last?'└── ':'├── ')+L(d.n+'/','cd ~/'+d.n,'bl b')+'\n';
  es.forEach((e,k)=>{s+=(last?'    ':'│   ')+(k===es.length-1?'└── ':'├── ')+`<a class="lk ${(KIND[e.k]||KIND.t)[0]}" data-c="${esc('./'+d.n+'/'+e.f)}" tabindex="-1">${esc(e.f)}</a>\n`})});
  print('<pre>'+s+'</pre>');print(`<span class="dim">${FS.length} directories</span>`)}
 
@@ -540,21 +574,23 @@ function logoSVG(){
 const t0=Date.now();
 function fastfetch(){
  got=loadGot();const up=Math.max(1,Math.round((Date.now()-t0)/60000)),s=SCHEMES[C.sc];
- const rows=[['OS','Purr Linux x86_64'],['Host',"Cai's PC"],['Kernel','6.66-purr'],['Uptime',up+' min'],['Packages',TROPHIES.length+' trophies, '+TRACKS.length+' songs'],['Shell','purrsh 3.0'],['WM','tiled, frosted'],['Theme',s.n],['Terminal','terminal'],['CPU','AMD Ryzen 7 9800X3D'],['GPU','RTX 5090 OC'],['Memory','64 GiB DDR5'],['Sleep','not installed']];
+ const rows=[['OS','CachyOS x86_64'],['Host',"Cai's PC"],['Kernel','Linux '+KVER],['Uptime',up+' min'],['Packages','1337 (pacman), '+TRACKS.length+' (songs)'],['Shell','fish 4.9.3'],['Display','2560x1440 @ 480 Hz'],['WM','Hyprland (Wayland)'],['Theme',s.n],['Terminal','alacritty 0.16.1'],['CPU','AMD Ryzen 7 9800X3D (16) @ 5.27 GHz'],['GPU','NVIDIA GeForce RTX 5090'],['Memory',(20+Math.random()*6).toFixed(2)+' GiB / 62.47 GiB'],['Disk (/)','1.21 TiB / 2.73 TiB - btrfs'],['Locale','en_GB.UTF-8'],['Sleep','not installed']];
  const sw=['ac','pk','pe','mi','bl','rd','fg','dim'].map(k=>`<i style="background:var(--${k})"></i>`).join('');
  print(`<div class="ff">${logoSVG()}<div><span class="pk b">cai</span>@<span class="ac b">purr</span><br><span class="dim">─────────────</span><div class="kv">${rows.map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')}</div><div class="pal">${sw}</div></div></div>`);
 }
 function help(){
  const g=(t,cs)=>`<span class="pe b">${t}</span>\n  `+cs.map(c=>Array.isArray(c)?L(c[0],c[1]):L(c)).join('  ');
  print(`<pre>${[
-  `<span class="ac b">purrsh</span> · type a command, or click anything underlined. <span class="dim">Tab completes · ↑↓ history · F1–F10 shortcuts · Esc closes windows</span>\n`,
-  g('files',['ls','tree','pwd',['cd ~','cd ~'],['cd music','cd music'],'cat specs.txt','clear']),
+  `<span class="ac b">fish 4.9.3</span> · type a command, or click anything underlined. <span class="dim">Tab completes · ↑↓ history · F1–F10 shortcuts · Esc closes windows</span>\n`,
+  g('files',['ls','tree','pwd',['cd ~','cd ~'],['cd ~/music','cd ~/music'],['cd /etc','cd /etc'],'cat specs.txt',['nano notes.txt','nano notes.txt'],['echo hi > hi.txt','echo hi > hi.txt'],'clear']),
   g('you and me',['whoami','cai','fastfetch','trophies','friends',['finger sleepy-trippy','finger sleepy-trippy']]),
   g('music',['music',['play 1','play 1'],'pause','next','prev','stop','cava','load']),
   g('photos',['photos','slideshow','add-photos','clear-photos']),
   g('arcade',['gravesweeper','typer','piano','organ','daily-omen','runes','do_not_click']),
   g('servers',['hearth','garage','paddock','longhouse']),
   g('say hi',['pigeon','links','discord','github','steam','vrchat']),
+  g('linux',[['uname -a','uname -a'],['cat /etc/os-release','cat /etc/os-release'],'yay',['yay -S sleep','yay -S sleep'],['pacman -Q','pacman -Q'],['ping cachyos.org','ping cachyos.org'],['journalctl -f','journalctl -f'],'dmesg',['df -h','df -h'],['free -h','free -h'],'lsblk','lscpu',['ip a','ip a'],['ps aux','ps aux'],'systemctl',['systemctl status sleep','systemctl status sleep'],['sudo pacman -Syu','sudo pacman -Syu'],'git log','man yay','alias','set']),
+  g('silly',['sl',['cowsay hi','cowsay hi'],['fortune | lolcat','fortune | lolcat'],['curl wttr.in','curl wttr.in'],['kill 420','kill 420'],'hack','cmatrix']),
   g('system',['setup','theme','vol','mute','date','uptime','htop','history','pipes','cmatrix','switch','reboot','poweroff'])
  ].join('\n')}</pre>`);
 }
@@ -582,7 +618,7 @@ function finger(a){
 }
 function music(){print(`<div class="ls">`+TRACKS.map((t,k)=>`${L((k===playing?'♪ ':'')+(k+1)+'  '+t.t,'play '+(k+1),'pk')}<span class="d">${esc(t.s)}</span>`).join('')+`</div>`+L('cava')+'  '+L('pause')+'  '+L('next')+'  '+L('stop')+'  '+L('load'))}
 function htop(){
- const p=[['sleep.exe','0.0','not running'],['monster.dll','99.9','always loaded'],['vrchat','42.0','10,944 h'],['overthinking','88.8','background'],['purrsh','1.2','you are here'],['cava',playing>=0?'12.5':'0.3','♪'],['compositor','6.6','frosted glass']];
+ const p=[['sleep.exe','0.0','not running'],['monster.dll','99.9','always loaded'],['vrchat','42.0','10,944 h'],['overthinking','88.8','background'],['fish','1.2','you are here'],['cava',playing>=0?'12.5':'0.3','♪'],['compositor','6.6','frosted glass']];
  const b=v=>{const n=Math.round(v/100*20);return `<span class="mi">${'|'.repeat(n)}</span><span class="dim">${' '.repeat(20-n)}</span>`};
  print(`<pre>  CPU [${b(73)}] 73%   Mem [${b(61)}] 39.1G/64G\n  Sleep [<span class="rd">${' '.repeat(20)}</span>] 0%   Tasks: ${p.length}, 1 running\n\n<span class="seg s2" style="clip-path:none;border-radius:4px;padding:0 8px">  PID  CPU%  COMMAND          NOTE            </span>\n${p.map((x,i)=>` ${String(1337+i*7).padStart(4)}  ${x[1].padStart(4)}  ${x[0].padEnd(16)} <span class="dim">${x[2]}</span>`).join('\n')}</pre>`)}
 function settings(){
@@ -594,6 +630,7 @@ function settings(){
   r('sound effects',on(SFX),L('toggle','sound')),r('typing clicks',on(C.keys),L('toggle','keys')),
   r('frosted glass',on(C.blur),L('toggle','blur')),r('side panels',on(C.panels),L('toggle','panels')),
   r('animations',C.anim?'<span class="mi">full</span>':'<span class="dim">calm</span>',L('toggle','animations')),
+  r('boot screen',C.fullboot?'<span class="mi">full</span> (Limine + kernel log + login)':'<span class="dim">quick</span>',L('toggle','bootscreen')),
   r('screensaver',on(C.saver),L('toggle','saver')),r('clock',C.h24?'24-hour':'12-hour',L('toggle','clock')),
   r('user','',L('switch user','switch')),r('defaults','',L('reset','reset'))].join('')}</div></div>`)}
 function theme(a){const k=(a[0]||'').toLowerCase().replace(/[^a-z]/g,'');
@@ -602,7 +639,7 @@ function theme(a){const k=(a[0]||'').toLowerCase().replace(/[^a-z]/g,'');
  C.sc=k;saveC();applyLook();award('decorator');sfx('ok');print(`<span class="mi">✓</span> theme set to ${esc(SCHEMES[k].n)}`)}
 function tog(w,quiet){
  const map={sound:()=>{SFX=!SFX;saveShared();applyVol();return['sound effects',SFX]},keys:()=>{C.keys=!C.keys;return['typing clicks',C.keys]},blur:()=>{C.blur=!C.blur;return['frosted glass',C.blur]},
-  panels:()=>{C.panels=!C.panels;return['side panels',C.panels]},animations:()=>{C.anim=!C.anim;return['animations',C.anim]},saver:()=>{C.saver=!C.saver;return['screensaver',C.saver]},clock:()=>{C.h24=!C.h24;return['24-hour clock',C.h24]}};
+  panels:()=>{C.panels=!C.panels;return['side panels',C.panels]},animations:()=>{C.anim=!C.anim;return['animations',C.anim]},saver:()=>{C.saver=!C.saver;return['screensaver',C.saver]},bootscreen:()=>{C.fullboot=!C.fullboot;return['full boot screen',C.fullboot]},clock:()=>{C.h24=!C.h24;return['24-hour clock',C.h24]}};
  const r=map[w]();saveC();applyLook();clock();sfx('ok');if(!quiet)print(`${r[0]}: ${r[1]?'<span class="mi">on</span>':'<span class="dim">off</span>'}`)}
 function reset(){C={...DEF};saveC();applyLook();clock();sfx('back');print('<span class="mi">✓</span> settings back to the defaults')}
 function setVol(v){VOL=Math.max(0,Math.min(100,Math.round(v)));MUTE=false;saveShared();audio();applyVol()}
@@ -631,7 +668,7 @@ function award(id){got=loadGot();if(got[id])return;const tr=TROPHIES.find(x=>x[0
 /* ---------- bar ---------- */
 const WS=[['~','~'],['music','2'],['arcade','3'],['friends','4'],['servers','5'],['photos','6']];
 $('#ws').innerHTML=WS.map(([d,n],i)=>`<button data-d="${d}" title="${d}">${i?n:'1'}</button>`).join('');
-$('#ws').onclick=e=>{const b=e.target.closest('button');if(b)exec('cd '+b.dataset.d,true)};
+$('#ws').onclick=e=>{const b=e.target.closest('button');if(b)exec(b.dataset.d==='~'?'cd ~':'cd ~/'+b.dataset.d,true)};
 function clock(){const d=new Date();$('#clock').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'  '+d.toLocaleTimeString(C.h24?'en-GB':'en-US',{hour:'2-digit',minute:'2-digit',hour12:!C.h24})}
 setInterval(clock,1000);
 function bar(){$('#np').textContent=playing>=0?'♪ '+TRACKS[playing].t:'';$('#lvl').textContent='★ Lv '+tlevel().lv;prompt()}
@@ -726,8 +763,6 @@ function closeSlides(){slideOn=false;clearInterval(slideT);$('#sl').classList.re
 $('#sl').onclick=closeSlides;
 
 /* ---------- fun ---------- */
-function sudo(a){award('sudo');sfx('error');print(`[sudo] password for guest: <span class="dim">********</span>`);
- setTimeout(()=>{print(`<span class="err">guest is not in the sudoers file. This incident will be reported.</span>`);if(a.join(' ').includes('rm'))print('<span class="dim">(and nice try)</span>');prompt()},700)}
 async function chaos(){award('chaos');sfx('error');const T=$('#term');T.classList.add('shake');
  const g='▓▒░█▄▀■□◇◆※ψΩ#@$%&*!?ア카';for(let k=0;k<18;k++){print(`<span class="pan">${Array.from({length:40+Math.random()*50|0},()=>g[Math.random()*g.length|0]).join('')}</span>`);await sleep(45)}
  print(`<pre class="pan">[ 66.666666] Kernel panic - not syncing: Attempted to kill the vibe!
@@ -748,25 +783,426 @@ function switchUser(){if(!window.CaiChooser){print('switch: not available here')
 const wait=ms=>new Promise(r=>{if(skipping||RM||!C.anim)return r();const id=setTimeout(r,ms);waits.push([id,r])});
 function skipBoot(){skipping=true;waits.forEach(([id,r])=>{clearTimeout(id);r()});waits=[]}
 async function boot(){
- if(booting)return;booting=true;skipping=false;audio();
+ if(booting)return;booting=true;skipping=false;audio();cancelJob();
  const B=$('#boot');B.innerHTML='';B.classList.add('on-l');document.body.classList.add('boot');$('#desk').classList.remove('up');
- const lines=['Reached target Local File Systems.','Started Network Manager.','Started Purr Audio Server.','Mounted /home/cai/music.','Started Trophy Daemon.','Started Frosted Glass Compositor.','Reached target Graphical Interface.'];
- B.innerHTML=`<div class="dim">Purr Linux 6.66-purr (tty1)</div><br>`;
- for(const l of lines){const d=document.createElement('div');d.innerHTML=`[<span class="ok">  OK  </span>] ${esc(l)}`;B.appendChild(d);await wait(110+Math.random()*90)}
- await wait(260);B.classList.remove('on-l');document.body.classList.remove('boot');OUT.innerHTML='';cwd=-1;
+ let pick='cachyos';
+ if(C.fullboot&&!RM)pick=await bootMenu(B);
+ B.innerHTML='';const ln=h=>{const d=document.createElement('div');d.innerHTML=h;B.appendChild(d);B.scrollTop=B.scrollHeight;return d};
+ if(pick==='win'){ln('Starting Windows Boot Manager...');await sleep(900);try{sessionStorage.setItem('caiPick','aboutme')}catch(e){}location.href='https://caii26.github.io/';return}
+ KVER=pick==='lts'?'6.18.64-1-cachyos-lts':'7.3.5-2-cachyos';
+ if(pick==='uefi')wantSetup=true;
+ if(pick==='snap'){ln('<span class="pe">No snapshots needed. Nothing ever breaks on CachyOS.</span>');ln('<span class="dim">booting normally...</span>');await wait(1100);B.innerHTML=''}
+ if(C.fullboot&&!RM){
+  let t=0;for(const l of KLOG()){t+=Math.random()*.09;ln(`<span class="kt">[${t.toFixed(6).padStart(12)}]</span> ${esc(l)}`);await wait(22+Math.random()*30)}
+  await wait(150);
+ }
+ const lines=['Reached target Local File Systems.','Started Network Manager.','Started Purr Audio Server.','Mounted /home/cai/music.','Started Ananicy-Cpp Daemon.','Started sched_ext scheduler loader.','Started Trophy Daemon.','Started Frosted Glass Compositor.','Reached target Graphical Interface.'];
+ for(const l of lines){ln(`[<span class="ok">  OK  </span>] ${esc(l)}`);await wait(70+Math.random()*80)}
+ if(C.fullboot&&!RM){
+  await wait(250);B.innerHTML='';ln(`<br>CachyOS Linux ${esc(KVER)} (tty1)<br><br>`);
+  const lg=ln('purr login: ');await wait(350);for(const ch of 'cai'){lg.textContent+=ch;if(C.keys)sfx('key');await wait(110)}
+  await wait(250);ln('Password: ');await wait(700);
+  const d=new Date(Date.now()-3600e3*(3+Math.random()*5));ln(`Last login: ${d.toLocaleString('en-GB',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})} on tty1`);await wait(450);
+ }
+ await wait(200);B.classList.remove('on-l');document.body.classList.remove('boot');OUT.innerHTML='';cwd=-1;spath=null;
  await wait(120);$('#desk').classList.add('up');booting=false;setTimeout(fitCava,50);sfx('chime');
- fastfetch();print(`<span class="dim">welcome to</span> <span class="pk b">Terminal</span><span class="dim">. new here? type</span> ${L('help')} <span class="dim">or click a workspace up top.</span>`);
+ fastfetch();print(`<span class="dim">Welcome to fish, the friendly interactive shell. New here? type</span> ${L('help')} <span class="dim">or click a workspace up top.</span>`);
  prompt();focusIn();
  setTimeout(()=>{toast('Signed in','Welcome to Terminal','notify');award('rice');if(new Date().getHours()<4)award('night')},900);
  if(wantSetup){wantSetup=false;exec('setup')}
 }
 
+/* ================= the Linux larp: CachyOS, fish, Alacritty ================= */
+let KVER='7.3.5-2-cachyos';
+const BUILD='#1 SMP PREEMPT_DYNAMIC Sun, 22 Nov 2026 12:00:00 +0000';
+const VARS={USER:'cai',HOME:'/home/cai',SHELL:'/usr/bin/fish',TERM:'alacritty',EDITOR:'nano',LANG:'en_GB.UTF-8',HOSTNAME:'purr',XDG_SESSION_TYPE:'wayland',XDG_CURRENT_DESKTOP:'Hyprland',PATH:'/usr/local/bin:/usr/bin:/home/cai/.local/bin'};
+const ALIASES={update:'sudo pacman -Syu',fixpacman:'sudo rm /var/lib/pacman/db.lck',grubup:'sudo grub-mkconfig -o /boot/grub/grub.cfg',mirror:'sudo cachyos-rate-mirrors',cleanup:'sudo pacman -Rns (pacman -Qtdq)',la:'eza -a --color=always --group-directories-first --icons',ll:'eza -l --color=always --group-directories-first --icons'};
+let lastDir=null;
+let UF={};try{UF=JSON.parse(LS.get('purrTerm.files','{}'))||{}}catch(e){}
+const saveUF=()=>LS.set('purrTerm.files',JSON.stringify(UF));
+const here=()=>cwd<0?'~':FS[cwd].n;
+function ufE(dir){return Object.keys(UF).filter(k=>k.startsWith(dir+'/')).map(k=>{const f=k.slice(dir.length+1);return{f,k:'t',d:'your file · '+UF[k].length+' bytes',user:k,txt:()=>UF[k]?`<pre>${esc(UF[k])}</pre>`:'<span class="dim">(empty file)</span>'}})}
+function norm(p){const o=[];p.split('/').forEach(s=>{if(!s||s==='.')return;if(s==='..')o.pop();else o.push(s)});return '/'+o.join('/')}
+const cwdAbs=()=>spath||(cwd<0?'/home/cai':'/home/cai/'+FS[cwd].n);
+
+/* the bits of the file system outside your home folder */
+const VDIRS={
+ '/':['bin','boot','dev','etc','home','lib','lib64','mnt','opt','proc','root','run','srv','sys','tmp','usr','var'],
+ '/home':['cai'],'/mnt':[],'/opt':[],'/srv':[],'/run':['user'],'/run/user':['1000'],'/run/user/1000':[],'/tmp':['.X11-unix','sleep-schedule.txt'],'/tmp/.X11-unix':[],
+ '/boot':['amd-ucode.img','initramfs-linux-cachyos.img','initramfs-linux-cachyos-lts.img','limine.conf','vmlinuz-linux-cachyos','vmlinuz-linux-cachyos-lts'],
+ '/etc':['fstab','hostname','locale.conf','motd','os-release','pacman.conf','pacman.d','passwd','shells'],'/etc/pacman.d':['mirrorlist','cachyos-mirrorlist'],
+ '/proc':['cpuinfo','meminfo','uptime','version'],
+ '/dev':['null','zero','random','nvme0n1','nvme0n1p1','nvme0n1p2','tty1','dri','input'],'/dev/dri':['card1','renderD128'],'/dev/input':['event0','event1','js0'],
+ '/sys':['block','class','devices','firmware','kernel','power'],'/sys/block':['nvme0n1','zram0'],'/sys/class':['drm','input','net','power_supply'],'/sys/devices':[],'/sys/firmware':['efi'],'/sys/firmware/efi':[],'/sys/kernel':[],'/sys/power':[],'/sys/class/drm':[],'/sys/class/input':[],'/sys/class/net':['enp14s0','lo'],'/sys/class/power_supply':[],
+ '/usr':['bin','lib','share','local'],'/usr/local':['bin'],'/usr/local/bin':[],'/usr/lib':['modules','os-release'],'/usr/lib/modules':[],'/usr/share':['fonts','icons','themes','wallpapers'],'/usr/share/fonts':[],'/usr/share/icons':[],'/usr/share/themes':[],'/usr/share/wallpapers':['blossom.jpg'],
+ '/var':['cache','lib','log','tmp'],'/var/cache':['pacman'],'/var/cache/pacman':['pkg'],'/var/cache/pacman/pkg':[],'/var/lib':['pacman'],'/var/lib/pacman':['local','sync'],'/var/lib/pacman/local':[],'/var/lib/pacman/sync':[],'/var/log':['pacman.log','journal'],'/var/log/journal':[],'/var/tmp':[],
+ '/bin':[],'/lib':[],'/lib64':[],'/usr/bin':[]
+};
+const VFILES={
+ '/etc/hostname':()=>'purr',
+ '/etc/os-release':()=>`NAME="CachyOS Linux"
+PRETTY_NAME="CachyOS"
+ID=cachyos
+BUILD_ID=rolling
+ANSI_COLOR="38;2;23;147;209"
+HOME_URL="https://cachyos.org/"
+DOCUMENTATION_URL="https://wiki.cachyos.org/"
+SUPPORT_URL="https://discuss.cachyos.org/"
+BUG_REPORT_URL="https://github.com/cachyos"
+LOGO=cachyos`,
+ '/usr/lib/os-release':()=>VFILES['/etc/os-release'](),
+ '/etc/locale.conf':()=>'LANG=en_GB.UTF-8',
+ '/etc/shells':()=>'# Pathnames of valid login shells.\n/bin/sh\n/bin/bash\n/usr/bin/fish\n/usr/bin/zsh',
+ '/etc/motd':()=>'welcome to purr. please do not feed the kernel after midnight.',
+ '/etc/fstab':()=>`# <file system>                            <dir>  <type>  <options>                     <dump> <pass>
+UUID=C41-B055                               /boot  vfat    defaults,umask=0077           0 2
+UUID=6f1d-cai-purr-7e57-b10550m             /      btrfs   subvol=/@,noatime,compress=zstd 0 0
+UUID=6f1d-cai-purr-7e57-b10550m             /home  btrfs   subvol=/@home,noatime,compress=zstd 0 0
+tmpfs                                       /tmp   tmpfs   defaults,noatime,mode=1777    0 0`,
+ '/etc/passwd':()=>'root:x:0:0::/root:/usr/bin/bash\ncai:x:1000:1000:Cai:/home/cai:/usr/bin/fish\nnobody:x:65534:65534:Kernel Overflow User:/:/usr/bin/nologin',
+ '/etc/pacman.conf':()=>`[options]
+HoldPkg     = pacman glibc
+Architecture = x86_64 x86_64_v3 x86_64_v4
+ParallelDownloads = 10
+Color
+ILoveCandy
+
+[cachyos-znver4]
+Include = /etc/pacman.d/cachyos-v4-mirrorlist
+[cachyos-core-znver4]
+Include = /etc/pacman.d/cachyos-v4-mirrorlist
+[cachyos-extra-znver4]
+Include = /etc/pacman.d/cachyos-v4-mirrorlist
+[core]
+Include = /etc/pacman.d/mirrorlist
+[extra]
+Include = /etc/pacman.d/mirrorlist
+[multilib]
+Include = /etc/pacman.d/mirrorlist`,
+ '/etc/pacman.d/mirrorlist':()=>'## United Kingdom\nServer = https://mirror.example.co.uk/archlinux/$repo/os/$arch',
+ '/etc/pacman.d/cachyos-mirrorlist':()=>'## CachyOS mirrors (ranked by cachyos-rate-mirrors)\nServer = https://cdn77.cachyos.org/repo/$arch/$repo',
+ '/proc/version':()=>`Linux version ${KVER} (linux-cachyos@cachyos) (clang version 21.1.6, LLD 21.1.6) ${BUILD}`,
+ '/proc/uptime':()=>`${((Date.now()-t0)/1000).toFixed(2)} ${((Date.now()-t0)/1000*14.2).toFixed(2)}`,
+ '/proc/cpuinfo':()=>`processor	: 0
+vendor_id	: AuthenticAMD
+cpu family	: 26
+model		: 68
+model name	: AMD Ryzen 7 9800X3D 8-Core Processor
+cpu MHz		: 5271.000
+cache size	: 1024 KB
+cpu cores	: 8
+siblings	: 16
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov ... avx512f avx512_vnni
+bugs		: sleep_deprivation monster_overflow`,
+ '/proc/meminfo':()=>'MemTotal:       65536000 kB\nMemFree:        24117248 kB\nMemAvailable:   40894464 kB\nCached:         12582912 kB\nSwapTotal:      16777216 kB (zram)\nSleepTotal:            0 kB',
+ '/var/log/pacman.log':()=>`[2026-11-22T12:00:01+0000] [PACMAN] Running 'pacman -Syu'
+[2026-11-22T12:00:09+0000] [ALPM] upgraded linux-cachyos (7.3.4-1 -> 7.3.5-2)
+[2026-11-22T12:00:10+0000] [ALPM] upgraded fish (4.9.2-1 -> 4.9.3-1)
+[2026-11-22T12:00:10+0000] [ALPM] upgraded monster-energy (4.19-1 -> 4.20-1)
+[2026-11-22T12:00:11+0000] [ALPM] warning: sleep is not installed, skipping
+[2026-11-22T12:00:12+0000] [ALPM] transaction completed`,
+ '/boot/limine.conf':()=>`timeout: 3
+default_entry: 2
+
+/+CachyOS
+    //linux-cachyos
+        protocol: linux
+        kernel_path: boot():/vmlinuz-linux-cachyos
+        cmdline: quiet nowatchdog splash rw rootflags=subvol=/@
+        module_path: boot():/initramfs-linux-cachyos.img
+    //linux-cachyos-lts
+        protocol: linux
+        kernel_path: boot():/vmlinuz-linux-cachyos-lts`,
+ '/tmp/sleep-schedule.txt':()=>'monday: no\ntuesday: no\nwednesday: maybe (no)\nweekend: absolutely not',
+ '/usr/share/wallpapers/blossom.jpg':()=>null
+};
+const BINARY=p=>/\.(img|jpg)$|vmlinuz|^\/dev\//.test(p);
+function sysPath(p){if(p==null)return null;p=String(p);
+ if(p.startsWith('/home/cai'))return null;
+ if(p.startsWith('/'))return norm(p);
+ if(spath&&!p.startsWith('~'))return norm(spath+'/'+p);
+ if(!spath&&cwd<0&&p.startsWith('..'))return norm('/home/cai/'+p);
+ return null}
+function catSys(abs,orig){
+ if(abs==='/root'||abs.startsWith('/root/')){print(`<span class="err">cat: ${esc(orig)}: Permission denied</span>`);return}
+ if(VDIRS[abs]){print(`<span class="err">cat: ${esc(orig)}: Is a directory</span>`);return}
+ const f=VFILES[abs];
+ if(f){const t=f();if(t===null||BINARY(abs)){print('<span class="dim">'+esc(Array.from({length:3},()=>Array.from({length:60},()=>String.fromCharCode(0x2591+Math.random()*3|0)).join('')).join('\n'))+'</span>');print('<span class="dim">(binary file. your terminal survived, somehow)</span>');return}print(`<pre>${esc(t)}</pre>`);return}
+ const dir=abs.slice(0,abs.lastIndexOf('/'))||'/',name=abs.slice(abs.lastIndexOf('/')+1);
+ if(VDIRS[dir]&&VDIRS[dir].includes(name)){print(BINARY(abs)?'<span class="dim">(binary file)</span>':'<span class="dim">(empty)</span>');return}
+ print(`<span class="err">cat: ${esc(orig)}: No such file or directory</span>`);
+}
+function lsSys(abs){
+ if(abs==='/root'||abs.startsWith('/root/')){print(`<span class="err">ls: cannot open directory '${esc(abs)}': Permission denied</span>`);return}
+ if(abs==='/home/cai'){const s=spath;spath=null;const c=cwd;cwd=-1;ls([]);spath=s;cwd=c;return}
+ let items=VDIRS[abs];
+ if(abs==='/usr/bin'||abs==='/bin')items=Object.keys(CMD).filter(k=>/^[a-z][a-z0-9._-]*$/.test(k)).sort();
+ if(!items){if(VFILES[abs]){print(esc(abs));return}print(`<span class="err">ls: cannot access '${esc(abs)}': No such file or directory</span>`);return}
+ if(!items.length){return}
+ print(`<div class="grid">`+items.map(n=>{const p=abs==='/'?'/'+n:abs+'/'+n;
+  if(abs==='/home'&&n==='cai')return L('cai/','cd ~','bl b');
+  if(VDIRS[p]||p==='/root')return L(n+'/','cd '+p,p==='/root'?'rd b':'bl b');
+  if(abs==='/usr/bin'||abs==='/bin')return L(n,'which '+n,'mi');
+  return L(n,'cat '+p,BINARY(p)?'pe':'')}).join('')+`</div>`);
+}
+
+/* jobs: things that keep running until they finish or you press Ctrl+C */
+let job=null,ask=null;
+async function task(fn){if(job)return;job={c:false};document.body.classList.add('busy');try{await fn(job)}catch(e){print('<span class="err">'+esc(e.message)+'</span>')}job=null;ask=null;document.body.classList.remove('busy','asking');prompt();focusIn()}
+const nap=(ms,j)=>new Promise(r=>{const s=Date.now(),iv=setInterval(()=>{if((j&&j.c)||Date.now()-s>=ms){clearInterval(iv);r()}},Math.min(ms,25))});
+function askLine(label,hidden){return new Promise(r=>{ask={label,hidden,r};$('#askl').textContent=label;document.body.classList.add('asking');IN.value='';render();focusIn();IN.focus({preventScroll:true})})}
+function answer(v){const a=ask;ask=null;document.body.classList.remove('asking');$('#askl').textContent='';print(esc(a.label)+(a.hidden||v==null?'':esc(v)));a.r(v)}
+function cancelJob(){if(!job)return;job.c=true;if(ask)answer(null)}
+async function pbar(label,size,ms,j){const d=print('','pb'),W=22,n=Math.max(4,Math.round(ms/60));
+ for(let k=0;k<=n;k++){if(j&&j.c)return false;const p=k/n;d.textContent=` ${label.padEnd(30).slice(0,30)} ${String(size).padStart(10)} [${'#'.repeat(Math.round(p*W)).padEnd(W,'-')}] ${String(Math.round(p*100)).padStart(3)}%`;await nap(ms/n,j)}return true}
+
+function sudo(a){task(async j=>{
+ if(!a.length){print('usage: sudo -h | -K | -k | -V\nusage: sudo [-AbEHknPS] [-u user] command');return}
+ for(let n=0;n<3;n++){const pw=await askLine('[sudo] password for cai: ',true);if(pw==null||j.c)return;await nap(1100,j);if(j.c)return;if(n<2){print('Sorry, try again.');sfx('error')}}
+ print('sudo: 3 incorrect password attempts');sfx('error');
+ print('<span class="dim">(psst: you\'re a guest on Cai\'s machine. guests don\'t get root. this incident will be reported.)</span>');award('sudo');
+})}
+
+const UPG=[['linux-cachyos','7.3.5-2','7.3.6-1','148.4 MiB'],['linux-cachyos-headers','7.3.5-2','7.3.6-1','38.2 MiB'],['mesa','1:26.3.1-1','1:26.3.2-1','24.6 MiB'],['proton-cachyos','1:10.0-20261120','1:10.0-20261212','312.9 MiB'],['fish','4.9.3-1','4.9.3-2','3.1 MiB'],['alacritty','0.16.1-1','0.16.1-2','2.6 MiB'],['monster-energy','4.20-1','4.21-1','0.5 MiB'],['vibes','6.6.6-1','6.6.7-1','0.1 MiB']];
+async function syncDbs(j){print(':: Synchronizing package databases...');for(const r of ['cachyos-znver4','cachyos-core-znver4','cachyos-extra-znver4','core','extra','multilib']){if(!await pbar(r,(Math.random()*300+20|0)+'.'+(Math.random()*9|0)+' KiB',260,j))return false}return true}
+async function transact(list,j,verb){
+ print(`\n<span class="b">Packages (${list.length})</span> ${list.map(p=>esc(p[0])+'-'+esc(p[2])).join('  ')}`);
+ const tot=list.reduce((n,p)=>n+parseFloat(p[3]),0);
+ print(`\n<span class="b">Total Download Size:</span>   ${tot.toFixed(2)} MiB\n<span class="b">Total Installed Size:</span>  ${(tot*2.6).toFixed(2)} MiB`.replace(/\n/g,'<br>'));
+ const y=await askLine(':: Proceed with installation? [Y/n] ');if(y==null||j.c)return;
+ if(/^n/i.test(y.trim())){print('');return}
+ print(':: Retrieving packages...');for(const p of list){if(!await pbar(p[0]+'-'+p[2],p[3],Math.min(1400,240+parseFloat(p[3])*4),j))return}
+ for(const s of ['checking keys in keyring','checking package integrity','loading package files','checking for file conflicts','checking available disk space']){if(!await pbar(s,'',200,j))return}
+ print(':: Processing package changes...');let k=0;for(const p of list){k++;if(!await pbar(`(${k}/${list.length}) ${verb} ${p[0]}`,'',260,j))return}
+ print(':: Running post-transaction hooks...');
+ const hooks=['Arming ConditionNeedsUpdate...','Updating module dependencies...','Updating linux initcpios...','Reloading system manager configuration...','Updating the desktop file MIME type cache...'];
+ for(let i=0;i<hooks.length;i++){print(`(${i+1}/${hooks.length}) ${hooks[i]}`);await nap(170,j);if(j.c)return}
+ if(list.some(p=>p[0]==='linux-cachyos'))print('<span class="pe">==> reboot to use the new kernel (or don\'t, you never sleep anyway)</span>');
+}
+const AUR={steam:'1.0.0.85-1',discord:'1:0.0.120-1',spotify:'1:1.2.80-1',vrchat:'not a package, it is a lifestyle',obs:'32.0.4-1','obs-studio':'32.0.4-1',neovim:'0.12.0-1',btop:'1.4.5-1',cava:'0.10.6-1',kitty:'0.44.0-1',hyprland:'0.52.1-1','visual-studio-code-bin':'1.107.0-1',sleep:'0.0.1-1','monster-energy':'4.21-1',cmatrix:'2.0-4',sl:'5.05-4',cowsay:'3.8.4-1',lolcat:'100.0.1-6',fastfetch:'2.56.0-1'};
+function yay(a,cmd){
+ const op=(a[0]||'').toLowerCase(),pk=a.filter(x=>!x.startsWith('-'));
+ if(op==='-ss'||op==='-s'&&!pk.length&&false){}
+ if(/^-ss/i.test(op)){const q=(pk[0]||'').toLowerCase();const hits=Object.entries(AUR).filter(([n])=>n.includes(q));print(hits.length?hits.map(([n,v])=>`<span class="pk b">aur/${esc(n)}</span> <span class="mi">${esc(v)}</span>`).join('<br>'):'');return}
+ if(/^-r/i.test(op)){if(!pk.length){print('error: no targets specified (use -h for help)');return}if(pk.some(p=>/fish|linux|cachyos|glibc|pacman/.test(p))){print(`error: failed to prepare transaction (could not satisfy dependencies)\n:: removing ${esc(pk[0])} breaks dependency required by literally everything`.replace(/\n/g,'<br>'));return}
+  print(`checking dependencies...<br><br><span class="b">Packages (${pk.length})</span> ${pk.map(esc).join('  ')}`);print('<span class="dim">(just kidding, nothing was removed. it\'s a read-only universe)</span>');return}
+ if(/^-s$/i.test(op)&&pk.length){task(async j=>{print(`:: Checking for conflicts...`);const list=pk.map(p=>[p,'',AUR[p]||'1.0.0-1',(Math.random()*40+1).toFixed(1)+' MiB']);
+  if(pk.includes('sleep'))print('<span class="pe">warning: sleep is not compatible with Cai\'s lifestyle. installing anyway...</span>');
+  if(!await syncDbs(j))return;print('resolving dependencies...\nlooking for conflicting packages...'.replace('\n','<br>'));await transact(list,j,'installing');
+  if(pk.includes('sleep'))print('<span class="dim">sleep was installed, then immediately uninstalled itself.</span>')});return}
+ /* plain yay, yay -Syu: full upgrade */
+ task(async j=>{if(!await syncDbs(j))return;print(':: Searching AUR for updates...');await nap(500,j);print(':: Starting full system upgrade...');await nap(300,j);print('resolving dependencies...<br>looking for conflicting packages...');await nap(300,j);await transact(UPG,j,'upgrading')});
+}
+function pacman(a){
+ const op=a[0]||'';
+ if(/^-Q/.test(op)){const pk=['base 3-2','fish 4.9.3-1','alacritty 0.16.1-1','linux-cachyos 7.3.5-2','linux-cachyos-lts 6.18.64-1','mesa 1:26.3.1-1','nvidia-open 620.73.04-1','pipewire 1:1.6.0-1','hyprland 0.52.1-1','fastfetch 2.56.0-1','yay 12.5.2-1','steam 1.0.0.85-1','monster-energy 4.20-1','vibes 6.6.6-1'];
+  if(/q/.test(op.slice(2))){print(String(1337));return}print('<pre>'+pk.map(p=>{const [n,v]=p.split(' ');return `<span class="b">${esc(n)}</span> <span class="mi">${esc(v)}</span>`}).join('\n')+'</pre><span class="dim">... and 1323 more</span>');return}
+ if(/^-Ss/.test(op)){yay(a);return}
+ if(!op){print('error: no operation specified (use -h for help)');return}
+ sfx('error');print('<span class="err">error: you cannot perform this operation unless you are root.</span>');
+}
+const fakeIP=h=>{let x=0;for(const c of h)x=(x*31+c.charCodeAt(0))>>>0;return h==='localhost'?'127.0.0.1':h.includes('cachyos')?'185.59.221.'+(x%200+20):h.includes('google')?'142.250.'+(x%180)+'.'+(x>>8)%250:[(x%120)+64,(x>>8)%256,(x>>16)%256,(x>>24)%250+1].join('.')};
+function ping(a){
+ const host=a.filter(x=>!x.startsWith('-')).find(x=>!/^\d+$/.test(x));if(!host){print('ping: usage error: Destination address required');return}
+ const m=a.join(' ').match(/-c\s*(\d+)/),cnt=m?+m[1]:(matchMedia('(pointer:coarse)').matches?6:0);
+ task(async j=>{const ip=fakeIP(host),loc=host==='localhost'||ip.startsWith('127.');print(`PING ${esc(host)} (${ip}) 56(84) bytes of data.`);if(!cnt)print('<span class="dim">(Ctrl+C to stop, or tap</span> '+L('^C','^C','rd')+'<span class="dim">)</span>');
+  let n=0;const ts=[];while(!j.c&&(!cnt||n<cnt)){n++;const t=loc?.03+Math.random()*.04:(host.includes('cachyos')?24:9)+Math.random()*9;ts.push(t);print(`64 bytes from ${loc?'localhost':esc(host)} (${ip}): icmp_seq=${n} ttl=${loc?64:117} time=${t.toFixed(loc?3:1)} ms`);await nap(1000,j)}
+  const mn=Math.min(...ts),mx=Math.max(...ts),av=ts.reduce((x,y)=>x+y,0)/ts.length;
+  print(`<br>--- ${esc(host)} ping statistics ---<br>${ts.length} packets transmitted, ${ts.length} received, 0% packet loss, time ${ts.length*1000}ms<br>rtt min/avg/max/mdev = ${mn.toFixed(3)}/${av.toFixed(3)}/${mx.toFixed(3)}/${((mx-mn)/3).toFixed(3)} ms`)});
+}
+const KLOG=()=>[
+ `Linux version ${KVER} (linux-cachyos@cachyos) (clang version 21.1.6, LLD 21.1.6) ${BUILD}`,
+ `Command line: initrd=\\initramfs-linux-cachyos.img quiet nowatchdog splash rw rootflags=subvol=/@`,
+ 'BIOS-provided physical RAM map:','DMI: Cai\'s PC, BIOS 3.66 11/22/2026','tsc: Detected 4700.000 MHz processor',
+ 'CPU0: AMD Ryzen 7 9800X3D 8-Core Processor (family: 0x1a, model: 0x44, stepping: 0x0)','Memory: 65536000K/67108864K available',
+ 'sched_ext: BPF scheduler "scx_lavd" enabled','ACPI: Interpreter enabled','PCI: Using host bridge windows from ACPI',
+ 'pci 0000:01:00.0: [10de:2b85] type 00 class 0x030000 PCIe Legacy Endpoint','nvme nvme0: 16/0/0 default/read/poll queues',' nvme0n1: p1 p2',
+ 'BTRFS: device label cachyos devid 1 transid 6666 /dev/nvme0n1p2','zram0: detected capacity change from 0 to 33554432',
+ 'nvidia: loading out-of-tree module taints kernel.','nvidia-modeset: Loading NVIDIA Kernel Mode Setting Driver for UNIX platforms  620.73.04',
+ 'usb 1-4: New USB device found, idVendor=31e3, idProduct=1312 (Wooting 60HE)','usb 3-1: New USB device found: Valve Index HMD',
+ 'input: Logitech PRO X 2 as /devices/pci0000:00/input/input12','r8169 0000:0e:00.0 enp14s0: Link is Up - 2.5Gbps/Full',
+ 'systemd[1]: Detected architecture x86-64.','systemd[1]: Hostname set to <purr>.','sleep: module not found, skipping'];
+function dmesg(){let t=0;print('<pre>'+KLOG().map(l=>{t+=Math.random()*.09;return `<span class="mi">[${t.toFixed(6).padStart(12)}]</span> ${esc(l)}`}).join('\n')+'</pre>')}
+const JLINES=['kwin_wayland: compositor frame took 0.4ms, still frosted','pipewire[1337]: purr-audio: buffer happy','systemd[1]: Started Trophy Daemon.','kernel: sleep.exe: not found','NetworkManager[812]: <info> enp14s0: link connected (2.5 Gbit)','monster-energy[420]: level ok (always loaded)','fish[2048]: cai typed something cool','systemd-logind[701]: New session 2 of user cai.','kernel: nvidia: GPU 01:00.0 is having a great time','cava[999]: bars dancing'];
+function stamp(d){return d.toLocaleString('en-GB',{month:'short'})+' '+String(d.getDate()).padStart(2,'0')+' '+d.toLocaleTimeString('en-GB')}
+function journalctl(a){
+ const f=a.includes('-f');const now=Date.now();const rows=Array.from({length:12},(_,i)=>`${stamp(new Date(now-(12-i)*47000))} purr ${JLINES[i%JLINES.length]}`);
+ print('<pre>'+rows.map(esc).join('\n')+'</pre>');
+ if(f)task(async j=>{print('<span class="dim">(following... Ctrl+C or</span> '+L('^C','^C','rd')+'<span class="dim">)</span>');while(!j.c){await nap(1400+Math.random()*1600,j);if(j.c)break;print(esc(`${stamp(new Date())} purr ${JLINES[Math.random()*JLINES.length|0]}`))}});
+}
+const UNITS=[['purr-audio','Purr Audio Server'],['trophyd','Trophy Daemon'],['NetworkManager','Network Manager'],['bluetooth','Bluetooth service'],['sleep','Sleep'],['ananicy-cpp','Ananicy-Cpp Daemon'],['scx_loader','sched_ext scheduler loader'],['frosted-glass','Frosted Glass Compositor']];
+function systemctl(a){
+ const op=a[0]||'list-units',u=(a[1]||'').replace(/\.service$/,'');
+ if(op==='status'&&u){const x=UNITS.find(z=>z[0]===u);if(!x){print(`Unit ${esc(u)}.service could not be found.`);return}
+  if(u==='sleep'){print(`<span class="rd">×</span> sleep.service - Sleep<br>     Loaded: masked (Reason: Cai)<br>     Active: <span class="rd b">failed</span> (Result: never-attempted)`);return}
+  print(`<span class="mi">●</span> ${esc(u)}.service - ${esc(x[1])}<br>     Loaded: loaded (/usr/lib/systemd/system/${esc(u)}.service; enabled; preset: disabled)<br>     Active: <span class="mi b">active (running)</span> since ${stamp(new Date(t0))}<br>   Main PID: ${1000+u.length*37} (${esc(u)})<br>      Tasks: ${u.length+2}<br>     Memory: ${(u.length*1.7).toFixed(1)}M`);return}
+ if(/^(start|stop|restart|enable|disable)$/.test(op)){sfx('error');print(`<span class="err">Failed to ${op} ${esc(u||'unit')}.service: Access denied</span><br><span class="dim">See system logs and 'systemctl status ${esc(u)}.service' for details.</span>`);return}
+ print('<pre>  UNIT                          LOAD   ACTIVE SUB     DESCRIPTION\n'+UNITS.map(([n,d])=>n==='sleep'?`<span class="rd">● ${(n+'.service').padEnd(29)} masked failed failed  ${d}</span>`:`  ${(n+'.service').padEnd(29)} loaded active running ${esc(d)}`).join('\n')+`\n\n${UNITS.length} loaded units listed.</pre>`);
+}
+function procs(){return[['root',1,0.0,'/sbin/init'],['root',412,0.1,'/usr/lib/systemd/systemd-journald'],['root',701,0.0,'/usr/lib/systemd/systemd-logind'],['cai',1337,1.2,'/usr/bin/pipewire'],['cai',1420,6.6,'Hyprland'],['cai',2048,0.4,'/usr/bin/fish'],['cai',2049,1.1,'alacritty'],['cai',420,99.9,'monster-energy --always-loaded'],['cai',3333,42.0,'/opt/vrchat/VRChat.exe'],['cai',999,playing>=0?12.5:0.3,'cava'],['cai',4040,0.0,'sleep (zombie)']]}
+const PS=()=>print('<pre>USER         PID %CPU %MEM COMMAND\n'+procs().map(p=>`${p[0].padEnd(8)} ${String(p[1]).padStart(7)} ${p[2].toFixed(1).padStart(4)}  ${(Math.random()*3).toFixed(1).padStart(3)} ${esc(p[3])}`).join('\n')+'</pre>');
+function kill(a){const pid=+a.filter(x=>!x.startsWith('-'))[0];if(!pid){print('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid');return}const p=procs().find(x=>x[1]===pid);
+ if(!p){print(`kill: (${pid}) - No such process`);return}if(p[0]==='root'){print(`kill: (${pid}) - Operation not permitted`);return}
+ if(pid===420){print('kill: (420) - monster-energy respawned. it is always loaded.');return}if(pid===4040){print('kill: (4040) - you cannot kill what was never alive.');return}print(`<span class="dim">[${pid}] ${esc(p[3])} terminated. (it came back. it always comes back)</span>`)}
+const DF=()=>print(`<pre>Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  2.8T  1.2T  1.6T  43% /
+/dev/nvme0n1p2  2.8T  1.2T  1.6T  43% /home
+/dev/nvme0n1p1  2.0G  412M  1.6G  21% /boot
+tmpfs            32G  6.6M   32G   1% /tmp
+/dev/zram0       16G     0   16G   0% [SWAP]</pre>`);
+const FREE=()=>print(`<pre>               total        used        free      shared  buff/cache   available
+Mem:            62Gi        23Gi        23Gi       1.2Gi        16Gi        39Gi
+Swap:           16Gi          0B        16Gi
+Sleep:            0B          0B          0B</pre>`);
+const LSBLK=()=>print(`<pre>NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+zram0       253:0    0    16G  0 disk [SWAP]
+nvme0n1     259:0    0   2.7T  0 disk
+├─nvme0n1p1 259:1    0     2G  0 part /boot
+└─nvme0n1p2 259:2    0   2.7T  0 part /home
+                                      /</pre>`);
+const LSCPU=()=>print(`<pre>Architecture:             x86_64
+  CPU op-mode(s):         32-bit, 64-bit
+CPU(s):                   16
+  On-line CPU(s) list:    0-15
+Vendor ID:                AuthenticAMD
+  Model name:             AMD Ryzen 7 9800X3D 8-Core Processor
+    Thread(s) per core:   2
+    Core(s) per socket:   8
+    CPU max MHz:          5271.0000
+Caches (sum of all):
+  L3:                     96 MiB (1 instance)  # 3D V-Cache
+Vulnerabilities:
+  Sleep deprivation:      Vulnerable</pre>`);
+const IPA=()=>print(`<pre>1: <span class="mi">lo</span>: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN
+    inet 127.0.0.1/8 scope host lo
+2: <span class="mi">enp14s0</span>: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc fq_codel state UP
+    link/ether c4:1a:1d:b0:55:00 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.66/24 brd 192.168.1.255 scope global dynamic enp14s0
+    inet6 fe80::c41a:1dff:feb0:5500/64 scope link</pre>`);
+function uname(a){const s=a.join('');if(/a/.test(s)){print(esc(`Linux purr ${KVER} ${BUILD} x86_64 GNU/Linux`));return}if(/r/.test(s)){print(KVER);return}if(/n/.test(s)){print('purr');return}if(/m/.test(s)){print('x86_64');return}print('Linux')}
+async function slTrain(){
+ task(async j=>{const art=[
+'      ( ) (@@) ( )  (@)  ()    @@    O     @     O',
+'    (@@@)',
+'   ____  ',
+'  |    |_____     ____________________     ____________________',
+'  | [] |  P  |===|   PURR  EXPRESS    |===|   ~  ~  ~  ~  ~   |',
+' _|____|_____|___|_[]__[]__[]__[]__[]_|___|_[]__[]__[]__[]__[]_|',
+'   (o)(o)  (o)      (o)          (o)          (o)          (o)  ',
+'═══════════════════════════════════════════════════════════════════'].join('\n');
+  const w=document.createElement('div');w.className='slw';w.innerHTML=`<pre class="sl">${esc(art)}</pre>`;OUT.appendChild(w);SCR.scrollTop=SCR.scrollHeight;
+  if(SFX&&audio())for(let k=0;k<4;k++)blip(180+k*20,.25,.02,'square',k*.5);
+  await nap(5200);w.remove()});
+}
+const COW=t=>{const l=Math.min(48,t.length);const lines=[];for(let i=0;i<t.length;i+=48)lines.push(t.slice(i,i+48).padEnd(l));
+ return ' '+'_'.repeat(l+2)+'\n'+(lines.length===1?`< ${lines[0]} >`:lines.map((x,i)=>(i===0?'/ ':i===lines.length-1?'\\ ':'| ')+x+(i===0?' \\':i===lines.length-1?' /':' |')).join('\n'))+'\n '+'-'.repeat(l+2)+'\n        \\   (\\(\\\n         \\  ( -.-)\n            o_(")(")'};
+const FORTUNES=["The cake is a pie. It is also, somehow, 3am.","You will find a missing semicolon in an unexpected place.","A watched kernel never compiles.","Today's lucky package: monster-energy.","Somebody, somewhere, is still on Windows 7.","sleep.exe has been scheduled for never.","Your next commit will fix everything. Your commit after that will break it again.","Rice your terminal and the rest will follow.","It works on my machine. Ship my machine.","The real Linux was the configs we broke along the way.","btw, I use CachyOS.","Do not feed the kernel after midnight."];
+const MAN={
+ ls:'list directory contents\n\nSYNOPSIS\n  ls [OPTION]... [FILE]...\n\nDESCRIPTION\n  List information about the FILEs (the current directory by default).',
+ cd:'change the working directory\n\nSYNOPSIS\n  cd [DIRECTORY]\n\n  "cd -" goes back to the previous directory. "cd" alone goes home.',
+ yay:'Yet another yogurt. Pacman wrapper and AUR helper written in go.\n\nSYNOPSIS\n  yay [-Syu] [-S package] [-Ss search] [-R package]\n\n  yay with no arguments runs a full system upgrade.',
+ pacman:'package manager utility\n\nSYNOPSIS\n  pacman <operation> [options] [targets]\n\n  -Q  query the local database     -S  sync packages (needs root)\n  -Ss search                       -Syu upgrade everything (needs root)',
+ sudo:'execute a command as another user\n\nSYNOPSIS\n  sudo command\n\nBUGS\n  Does not work for guests. This incident will be reported.',
+ ping:'send ICMP ECHO_REQUEST to network hosts\n\nSYNOPSIS\n  ping [-c count] destination\n\n  Press Ctrl+C to stop.',
+ fish:'the friendly interactive shell\n\nSYNOPSIS\n  fish [OPTIONS] [FILE [ARG ...]]\n\n  version 4.9.3. The default shell on CachyOS.',
+ nano:"Nano's ANOther editor, inspired by Pico\n\nSYNOPSIS\n  nano [FILE]\n\n  ^S save, ^X exit.",
+ sl:'cure your bad habit of mistyping\n\nSYNOPSIS\n  sl\n\n  sl is a steam locomotive runs across your terminal when you type "sl" as you meant to type "ls".',
+ sleep:'No manual entry for sleep\n\n(Cai never installed it.)'
+};
+function man(a){const p=(a[0]||'').toLowerCase();if(!p){print('What manual page do you want?<br>For example, try \'man man\'.');return}
+ if(p==='man'){print('<pre><span class="b">MAN(1)</span>                     Manual pager utils                     <span class="b">MAN(1)</span>\n\n<span class="b">NAME</span>\n       man - an interface to the system reference manuals\n\n       you are reading it. nice.</pre>');return}
+ const m=MAN[p];if(!m||p==='sleep'){print(`No manual entry for ${esc(p)}`);return}
+ const [desc,...rest]=m.split('\n');print(`<pre><span class="b">${esc(p.toUpperCase())}(1)</span>                    User Commands                    <span class="b">${esc(p.toUpperCase())}(1)</span>\n\n<span class="b">NAME</span>\n       ${esc(p)} - ${esc(desc)}\n${esc(rest.join('\n')).replace(/^ {2}/gm,'       ')}</pre>`)}
+function which(a){const p=a[0];if(!p){return}if(['cd','echo','set','alias','history','exit','type'].includes(p)){print(`${esc(p)}: shell builtin`);return}if(CMD[p]){print('/usr/bin/'+esc(p));return}if(ALIASES[p]){print(`${esc(p)}: aliased to ${esc(ALIASES[p])}`);return}print(`<span class="err">which: no ${esc(p)} in (${esc(VARS.PATH)})</span>`)}
+function setVar(a){
+ if(!a.length){print('<pre>'+Object.entries(VARS).map(([k,v])=>`${k} ${esc(v)}`).join('\n')+'</pre>');return}
+ const args=a.filter(x=>!/^-[a-zA-Z]+$/.test(x));
+ if(args[0]&&args[0].includes('=')){const [k,...v]=args[0].split('=');VARS[k]=v.join('=');return}
+ if(args[0]){VARS[args[0]]=args.slice(1).join(' ')}}
+function alias(a,raw){
+ const body=raw.replace(/^\s*alias\s*/,'');if(!body){print('<pre>'+Object.entries(ALIASES).map(([k,v])=>`alias ${k} '${esc(v)}'`).join('\n')+'</pre>');return}
+ const m=body.match(/^([\w.-]+)\s*[= ]\s*['"]?(.*?)['"]?$/);if(!m){print('alias: invalid alias');return}ALIASES[m[1]]=m[2];print(`<span class="dim">alias ${esc(m[1])} → ${esc(m[2])}</span>`)}
+function git(a){const op=a[0]||'';
+ if(op==='status'){print('On branch main<br>Your branch is up to date with \'origin/main\'.<br><br>nothing to commit, working tree clean <span class="dim">(the vibes, however, are uncommitted)</span>');return}
+ if(op==='log'){const c=[['d24209e','Terminal: a riced Linux UI'],['1939df1','quieter startup sounds'],['3bfcb47','Piano: SUSTAIN is a real toggle'],['7e2656d','Piano: MIDI button plays your own .mid files'],['a1b2c3d','fix typo (third attempt)'],['c0ffee0','add more monster.dll']];
+  print('<pre>'+c.map(([h,m],i)=>`<span class="pe">commit ${h}${'0123456789abcdef'.repeat(2).slice(0,33)}</span>${i===0?' <span class="mi">(HEAD -> main, origin/main)</span>':''}\nAuthor: Cai &lt;caii26@users.noreply.github.com&gt;\n\n    ${esc(m)}\n`).join('\n')+'</pre>');return}
+ if(op==='push'){print('Everything up-to-date');return}if(op==='pull'){print('Already up to date.');return}
+ if(op==='commit'){print('On branch main<br>nothing to commit, working tree clean');return}
+ if(op==='blame'){print('<span class="dim">it was Cai, at 3am.</span>');return}
+ if(!op){print('usage: git [--version] [--help] &lt;command&gt; [&lt;args&gt;]');return}
+ print(`git: '${esc(op)}' is not a git command. See 'git --help'.`)}
+function ssh(a){const h=(a.filter(x=>!x.startsWith('-'))[0]||'').replace(/^.*@/,'');if(!h){print('usage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] destination [command]');return}
+ task(async j=>{await nap(1200,j);if(j.c)return;if(['hearth','garage','paddock','longhouse'].includes(h.toLowerCase())){print(`cai@${esc(h)}: Permission denied (publickey).`);print('<span class="dim">(Cai\'s servers only take Cai\'s key)</span>');return}print(`ssh: connect to host ${esc(h)} port 22: Connection refused`)})}
+function curl(a){const u=(a.filter(x=>!x.startsWith('-'))[0]||'');if(!u){print("curl: try 'curl --help' for more information");return}
+ if(/wttr\.in/.test(u)){print(`<pre>Weather report: purr
+
+      .-.      Overcast, cosy
+     (   ).    7 °C
+    (___(__)   ↘ 9 km/h
+               10 km
+               100% chance of staying up too late</pre>`);return}
+ if(/cachyos\.org/.test(u)){print('&lt;!doctype html&gt;&lt;title&gt;CachyOS - Blazingly Fast&lt;/title&gt;<span class="dim">... (truncated)</span>');return}
+ print(`curl: (6) Could not resolve host: ${esc(u.replace(/^https?:\/\//,'').split('/')[0])}`)}
+function touch(a){if(!a.length){print('touch: missing file operand');return}for(const f of a){if(spath||sysPath(f)){print(`<span class="err">touch: cannot touch '${esc(f)}': Permission denied</span>`);continue}
+ const n=f.replace(/^~\//,'');if(n.includes('/')||!n){print(`<span class="err">touch: cannot touch '${esc(f)}': No such file or directory</span>`);continue}const k=here()+'/'+n;if(UF[k]==null)UF[k]='';}saveUF()}
+function rmUser(a){const fs=a.filter(x=>!x.startsWith('-'));if(!fs.length){print('rm: missing operand');return}
+ if(a.join(' ').match(/-r?f?r?\s+\/(\s|$)|--no-preserve-root/)){sfx('error');print('<span class="err">rm: it is dangerous to operate recursively on \'/\'</span><br><span class="dim">rm: use --no-preserve-root to override this failsafe (you still can\'t. read-only universe)</span>');return}
+ for(const f of fs){const n=f.replace(/^~\//,''),k=here()+'/'+n;if(UF[k]!=null){delete UF[k];continue}print(`<span class="err">rm: cannot remove '${esc(f)}': ${resolve(n)||sysPath(f)?'Permission denied':'No such file or directory'}</span>`)}saveUF()}
+/* nano, in a floating window */
+function nano(a){const f=(a.filter(x=>!x.startsWith('-'))[0]||'');
+ if(f&&(spath||sysPath(f))){const abs=sysPath(f)||norm(spath+'/'+f);const t=VFILES[abs]?VFILES[abs]():'';openEditor(f,t,true);return}
+ const n=f.replace(/^~\//,'');if(n.includes('/')){print(`<span class="err">nano: ${esc(f)}: No such file or directory</span>`);return}
+ const k=n?here()+'/'+n:null;const e=n&&!UF[k]&&resolve(n);openEditor(n||'New Buffer',k?(UF[k]!=null?UF[k]:''):'',!!e&&UF[k]==null,k)}
+function openEditor(name,text,ro,key){
+ closeApp(true);$('#appt').textContent=`GNU nano 8.6 — ${name}${ro?' [read-only]':''}`;$('#app').hidden=false;$('#shade').hidden=false;
+ const b=$('#appb');b.innerHTML=`<textarea class="nano" spellcheck="false"></textarea><div class="nanof"><span><b>^S</b> Save</span><span><b>^X</b> Exit</span><span class="dim nst"></span></div>`;
+ const ta=b.querySelector('textarea'),st=b.querySelector('.nst');ta.value=text||'';ta.readOnly=!!ro;let dirty=false;
+ const save=()=>{if(ro){st.textContent='[ File is read-only ]';sfx('error');return}if(!key){st.textContent='[ No file name. Run nano <name> ]';return}UF[key]=ta.value;saveUF();dirty=false;st.textContent=`[ Wrote ${ta.value.split('\n').length} lines ]`;sfx('ok')};
+ ta.oninput=()=>{dirty=true;st.textContent='Modified';if(C.keys)sfx('key')};
+ ta.onkeydown=e=>{if(e.ctrlKey&&(e.key==='s'||e.key==='S'||e.key==='o'||e.key==='O')){e.preventDefault();save()}else if(e.ctrlKey&&(e.key==='x'||e.key==='X')){e.preventDefault();if(dirty&&key&&!ro)save();closeApp()}e.stopPropagation()};
+ setTimeout(()=>ta.focus(),30);
+}
+/* boot menu (Limine, like CachyOS) */
+let menuKey=null;
+function bootMenu(B){return new Promise(res=>{
+ const E=[['cachyos','CachyOS (linux-cachyos)'],['lts','CachyOS (linux-cachyos-lts)'],['snap','CachyOS Snapshots'],['win','Windows Boot Manager'],['uefi','UEFI Firmware Settings']];let i=0,t=3,stop=false;
+ B.innerHTML='<div class="lim"><div class="lt">Limine</div><div class="le"></div><div class="lh"></div></div>';
+ const draw=()=>{B.querySelector('.le').innerHTML=E.map((e,k)=>`<div class="${k===i?'on':''}" data-k="${k}">${esc(e[1])}</div>`).join('');B.querySelector('.lh').textContent=stop?'↑ ↓ to select · Enter to boot':`Booting automatically in ${t}, press any key to stop.`};
+ draw();const done=k=>{clearInterval(iv);menuKey=null;B.onclick=()=>skipBoot();sfx('ok');res(E[k][0])};
+ const iv=setInterval(()=>{if(stop)return;t--;if(t<=0)done(i);else draw()},1000);
+ B.onclick=e=>{const d=e.target.closest('[data-k]');if(d)done(+d.dataset.k);else{stop=true;draw()}};
+ menuKey=e=>{e.preventDefault();if(e.key==='ArrowUp'){i=(i+E.length-1)%E.length;stop=true;sfx('move')}else if(e.key==='ArrowDown'){i=(i+1)%E.length;stop=true;sfx('move')}else if(e.key==='Enter'||e.key===' '){done(i);return}else stop=true;draw()};
+})}
+/* pipes, redirects, variables, aliases */
+function runPiped(part){
+ const red=part.match(/^(.*?[^>])\s*(>>?)\s*([^\s>]+)\s*$/);
+ if(red&&red[1].trim()){const n0=OUT.children.length;runPiped(red[1]);const nodes=[...OUT.children].slice(n0);const txt=nodes.map(n=>n.innerText).join('\n');nodes.forEach(n=>n.remove());
+  const f=red[3];if(spath||sysPath(f)){print(`<span class="err">fish: ${esc(f)}: Permission denied</span>`);return}const nm=f.replace(/^~\//,'');if(nm.includes('/')){print(`<span class="err">fish: ${esc(f)}: No such file or directory</span>`);return}
+  const k=here()+'/'+nm;UF[k]=red[2]==='>>'&&UF[k]?UF[k]+'\n'+txt:txt;saveUF();return}
+ const segs=part.split(/\s*\|\s*/);if(segs.length===1){one(part);return}
+ const n0=OUT.children.length;one(segs[0]);let nodes=[...OUT.children].slice(n0);
+ for(const s of segs.slice(1)){const a=split(s),c=(a.shift()||'').toLowerCase();
+  if(c==='lolcat')nodes.forEach(n=>n.classList.add('lol'));
+  else if(c==='grep'){const i=a.includes('-i'),v=a.includes('-v'),q=a.filter(x=>!x.startsWith('-')).join(' ');
+   nodes.forEach(n=>{const lines=n.innerText.split('\n');const keep=lines.filter(l=>{const h=i?l.toLowerCase().includes(q.toLowerCase()):l.includes(q);return v?!h:h});
+    if(!keep.length)n.remove();else if(keep.length!==lines.length){n.innerHTML='<pre>'+keep.map(l=>esc(l).split(esc(q)).join(`<span class="rd b">${esc(q)}</span>`)).join('\n')+'</pre>'}else if(q)n.innerHTML=n.innerHTML});nodes=nodes.filter(n=>n.isConnected)}
+  else if(c==='head'||c==='tail'){const m=+(a.join(' ').match(/(\d+)/)||[0,10])[1];const all=nodes.flatMap(n=>n.innerText.split('\n'));const keep=c==='head'?all.slice(0,m):all.slice(-m);nodes.forEach(n=>n.remove());nodes=[print('<pre>'+esc(keep.join('\n'))+'</pre>')]}
+  else if(c==='wc'){const t=nodes.map(n=>n.innerText).join('\n');nodes.forEach(n=>n.remove());nodes=[print(a.includes('-l')?String(t.split('\n').length):`${t.split('\n').length} ${t.split(/\s+/).filter(Boolean).length} ${t.length}`)]}
+  else if(c==='sort'){const all=nodes.flatMap(n=>n.innerText.split('\n')).sort();nodes.forEach(n=>n.remove());nodes=[print('<pre>'+esc(all.join('\n'))+'</pre>')]}
+  else if(['less','more','cat','bat','tee'].includes(c)){}
+  else{nodes.forEach(n=>n.remove());print(`<span class="err">fish: Unknown command: ${esc(c)}</span>`);return}}
+}
+function expand(part){
+ part=part.replace(/\$\{?(\w+)\}?/g,(m,k)=>VARS[k]!=null?VARS[k]:'');
+ const w=part.trim().split(/\s+/)[0];if(ALIASES[w]&&!ALIASES[w].startsWith(w+' '))part=part.replace(w,ALIASES[w]);
+ return part}
+
 /* ---------- command table ---------- */
 const CMD={
  help:()=>help(),'?':()=>help(),man:()=>help(),
- ls:a=>ls(a),dir:a=>ls(a),ll:a=>ls(a),la:a=>ls(a),eza:a=>ls(a),tree:()=>tree(),pwd:()=>print('/home/cai'+path().slice(1)),
+ ls:a=>ls(a),dir:a=>ls(a),ll:a=>ls(a),la:a=>ls(a),eza:a=>ls(a),tree:()=>tree(), pwd:()=>print(esc(cwdAbs())),
  cd:a=>cd(a),
- cat:a=>{if(!a[0]){print('usage: cat <file>');return}const e=resolve(a[0]);if(!e){print(`<span class="err">cat: ${esc(a[0])}: No such file or directory</span>`);return}
+ cat:a=>{if(!a[0]){print('usage: cat <file>');return}{const sp=sysPath(a[0]);if(sp!==null){a.forEach(x=>catSys(sysPath(x)||norm(cwdAbs()+'/'+x),x));return}}const e=resolve(a[0].replace(/^\/home\/cai\//,'~/'));if(!e){print(`<span class="err">cat: ${esc(a[0])}: No such file or directory</span>`);return}
   if(e.txt)run(e);else if(e.k==='m')print(`<span class="dim">binary audio file. try</span> ${L('play '+(TRACKS.findIndex(t=>t.f===e.f)+1))}`);else print(`<span class="dim">${esc(e.f)}: ${esc(typeof e.d==='function'?e.d():e.d)}</span>`)},
  less:a=>CMD.cat(a),type:a=>CMD.cat(a),bat:a=>CMD.cat(a),
  clear:()=>{OUT.innerHTML=''},cls:()=>{OUT.innerHTML=''},
@@ -784,7 +1220,7 @@ const CMD={
  setup:()=>settings(),settings:()=>settings(),options:()=>settings(),theme:a=>theme(a),colors:a=>theme(a),
  vol:a=>{if(!a[0]){print(`volume: ${MUTE?'muted':VOL+'%'} · ${L('-10','vol -10')} ${L('+10','vol +10')} ${L('mute')}`);return}const s=a[0];const v=/^[+-]/.test(s)?VOL+ +s:+s;if(isNaN(v)){print('usage: vol <0-100>');return}setVol(v);print(`volume: ${VOL}%`)},
  volume:a=>CMD.vol(a),mute:()=>{audio();MUTE=!MUTE;saveShared();applyVol();print(MUTE?'muted':'unmuted')},unmute:()=>{MUTE=true;CMD.mute()},
- sound:()=>tog('sound'),keys:()=>tog('keys'),blur:()=>tog('blur'),panels:()=>tog('panels'),animations:()=>tog('animations'),saver:()=>tog('saver'),clock:()=>tog('clock'),reset:()=>reset(),
+ sound:()=>tog('sound'),keys:()=>tog('keys'),blur:()=>tog('blur'),panels:()=>tog('panels'),animations:()=>tog('animations'),saver:()=>tog('saver'),bootscreen:()=>tog('bootscreen'),clock:()=>tog('clock'),reset:()=>reset(),
  date:()=>print(new Date().toLocaleString('en-GB',{dateStyle:'full',timeStyle:'medium'})),
  uptime:()=>print(`up ${Math.max(1,Math.round((Date.now()-t0)/60000))} min, 1 user, load average: 6.66, 4.20, 0.00`),
  echo:(a,raw)=>print(esc(raw.replace(/^\s*echo\s?/i,''))),
@@ -797,12 +1233,37 @@ const CMD={
  vim:()=>print('<span class="dim">you are now trapped in vim. just kidding. type</span> '+L(':q')),':q':()=>print('phew.'),nano:()=>CMD.vim(),
  exit:()=>switchUser(),logout:()=>switchUser(),switch:()=>switchUser(),'switch-user':()=>switchUser(),
  reboot:()=>{stop(true);boot()},poweroff:()=>poweroff(),shutdown:()=>poweroff(),
- pigeon:()=>openApp('pigeon','pigeon'),msg:()=>openApp('pigeon','pigeon'),contact:()=>cd(['contact']),links:()=>cd(['network']),servers:()=>cd(['servers']),arcade:()=>cd(['arcade']),
+ pigeon:()=>openApp('pigeon','pigeon'),msg:()=>openApp('pigeon','pigeon'),contact:()=>cd(['~/contact']),links:()=>cd(['~/network']),servers:()=>cd(['~/servers']),arcade:()=>cd(['~/arcade']),
  gravesweeper:()=>openApp('sweeper','gravesweeper'),sweeper:()=>openApp('sweeper','gravesweeper'),typer:()=>openApp('typer','typer'),organ:()=>openApp('organ','organ'),
  omen:()=>openApp('omen','daily omen'),'daily-omen':()=>openApp('omen','daily omen'),runes:()=>openApp('runes','runes'),calendar:()=>openApp('calendar','calendar'),cal:()=>openApp('calendar','calendar'),
  piano:()=>piano(),do_not_click:()=>chaos(),'do_not_click.exe':()=>chaos()
 };
 
+Object.assign(CMD,{
+ uname:a=>uname(a),hostname:()=>print('purr'),id:()=>print('uid=1000(cai) gid=1000(cai) groups=1000(cai),969(gamers),666(nightowls)'),groups:()=>print('cai gamers nightowls'),
+ whoami:()=>{print('cai');whoami()},
+ yay:a=>yay(a),paru:a=>yay(a),pacman:a=>pacman(a),
+ apt:()=>{sfx('error');print('<span class="err">fish: Unknown command: apt</span><br><span class="dim">this is CachyOS (Arch, btw). try</span> '+L('yay'))},'apt-get':()=>CMD.apt(),dnf:()=>CMD.apt(),
+ ping:a=>ping(a),dmesg:()=>dmesg(),journalctl:a=>journalctl(a),systemctl:a=>systemctl(a),
+ ps:()=>PS(),kill:a=>kill(a),killall:a=>print(`${esc(a[0]||'')}: no process found`),df:()=>DF(),free:()=>FREE(),lsblk:()=>LSBLK(),lscpu:()=>LSCPU(),
+ ip:a=>/^a/.test(a[0]||'')?IPA():print('Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }'),ifconfig:()=>IPA(),
+ sl:()=>slTrain(),cowsay:(a,raw)=>print('<pre>'+esc(COW(raw.replace(/^\s*cowsay\s*/,'')||'moo? no. bunnies only.'))+'</pre>'),fortune:()=>print(esc(FORTUNES[Math.random()*FORTUNES.length|0])),
+ lolcat:(a,raw)=>{const d=print(esc(raw.replace(/^\s*lolcat\s*/,'')||'pipe something into me: fortune | lolcat'));d.classList.add('lol')},
+ man:a=>man(a),which:a=>which(a),type:a=>which(a),env:()=>setVar([]),printenv:()=>setVar([]),set:a=>setVar(a),export:a=>setVar(a),alias:(a,raw)=>alias(a,raw),
+ git:a=>git(a),ssh:a=>ssh(a),curl:a=>curl(a),wget:a=>curl(a),weather:()=>curl(['wttr.in']),
+ touch:a=>touch(a),rm:a=>rmUser(a),rmdir:a=>print(`rmdir: failed to remove '${esc(a[0]||'')}': Permission denied`),mkdir:a=>print(`<span class="err">mkdir: cannot create directory '${esc(a[0]||'')}': Read-only file system</span> <span class="dim">(use touch or nano to make files)</span>`),
+ mv:()=>print('<span class="err">mv: Read-only file system</span>'),cp:()=>print('<span class="err">cp: Read-only file system</span>'),chmod:()=>print('<span class="err">chmod: changing permissions: Operation not permitted</span>'),
+ nano:a=>nano(a),vim:a=>{print('<span class="dim">vim was too scary, opening nano instead</span>');nano(a)},vi:a=>CMD.vim(a),nvim:a=>CMD.vim(a),micro:a=>nano(a),
+ su:()=>task(async j=>{const pw=await askLine('Password: ',true);if(pw==null)return;await nap(1500,j);if(j.c)return;print('su: Authentication failure');sfx('error')}),
+ bash:()=>print('<span class="dim">bash is installed, but fish is friendlier. staying in fish.</span>'),zsh:()=>CMD.bash(),fish:()=>print('<span class="dim">you are already in fish 4.9.3 🐟</span>'),
+ chsh:()=>print("<span class=\"err\">chsh: you may not change the shell for 'cai'.</span>"),
+ 'cachyos-rate-mirrors':()=>task(async j=>{print('Ranking CachyOS mirrors...');for(const m of ['cdn77.cachyos.org','mirror.cachyos.org','de-nue.cachyos.org','uk-lon.cachyos.org']){if(!await pbar(m,(Math.random()*90+10).toFixed(1)+' MB/s',300,j))return}print('<span class="mi">done.</span> fastest: uk-lon.cachyos.org')}),
+ 'cachyos-hello':()=>print('<span class="dim">CachyOS Hello is a GUI app. this is a terminal. nice try.</span>'),
+ exit:()=>{print('logout');setTimeout(switchUser,400)},
+ yes:a=>task(async j=>{const w=esc(a.join(' ')||'y');while(!j.c){print(Array(8).fill(w).join('<br>'));await nap(120,j)}}),
+ neofetch:()=>{print("<span class=\"dim\">neofetch is archived. here's fastfetch:</span>");fastfetch()},
+ btw:()=>print('I use CachyOS, btw.')
+});
 /* ---------- input ---------- */
 function complete(){
  const v=IN.value,m=v.match(/(\S*)$/),w=m[1].toLowerCase(),first=!v.slice(0,v.length-w.length).trim();
@@ -813,7 +1274,8 @@ function complete(){
  else sfx('error');
 }
 IN.addEventListener('keydown',e=>{
- if(e.key==='Enter'){e.preventDefault();sfx('enter');const v=IN.value;IN.value='';render();exec(v);return}
+ if(e.ctrlKey&&(e.key==='c'||e.key==='C')&&job){e.preventDefault();print('<span class="rd">^C</span>');cancelJob();return}
+ if(e.key==='Enter'){e.preventDefault();sfx('enter');const v=IN.value;IN.value='';render();if(ask){answer(v);return}if(job)return;exec(v);return}
  if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;IN.value=hist[hi]||'';render();sfx('move')}return}
  if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length){hi++;IN.value=hist[hi]||'';render();sfx('move')}return}
  if(e.key==='Tab'){e.preventDefault();complete();return}
@@ -827,7 +1289,7 @@ const FKEY=['help','ls','music','arcade','friends','cava','trophies','theme','sw
 addEventListener('keydown',e=>{
  lastIn=Date.now();
  if(document.getElementById('cc'))return;
- if(booting){skipBoot();if(e.key==='Delete')wantSetup=true;e.preventDefault();return}
+ if(booting){if(menuKey){menuKey(e);return}skipBoot();if(e.key==='Delete')wantSetup=true;e.preventDefault();return}
  if(offOn){e.preventDefault();powerOn();return}
  if(mode){e.preventDefault();closeFX();return}
  if(slideOn){e.preventDefault();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){slideI=(slideI+(e.key==='ArrowRight'?1:-1)+photos.length)%photos.length;showSlide()}else closeSlides();return}
@@ -839,7 +1301,7 @@ addEventListener('keydown',e=>{
 },true);
 ['pointerdown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastIn=Date.now();if(mode==='saver'||mode==='matrix')closeFX()},{passive:true}));
 addEventListener('pointermove',()=>{lastIn=Date.now()},{passive:true});
-document.addEventListener('click',e=>{const a=e.target.closest('.lk[data-c]');if(a){e.preventDefault();sfx('ok');exec(a.dataset.c,true);focusIn()}});
+document.addEventListener('click',e=>{const a=e.target.closest('.lk[data-c]');if(a){e.preventDefault();if(a.dataset.c==='^C'){cancelJob();return}if(job)return;sfx('ok');exec(a.dataset.c,true);focusIn()}});
 SCR.addEventListener('click',e=>{if(e.target.closest('a,button,img,input'))return;if(String(getSelection()))return;IN.focus({preventScroll:true})});
 $('#boot').onclick=()=>skipBoot();
 
