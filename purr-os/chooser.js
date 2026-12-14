@@ -137,7 +137,7 @@ function open(o){
   if(u.id!==here)a.href=u.href;else a.type='button';
   a.style.animationDelay=(i*.14)+'s';a.dataset.i=i;
   var card=el('div','cc-c',ART[u.id]);
-  if(u.id==='term'){card.style.background='#2a2d40 url('+base+'wall/yuugure.jpg) 38% center/cover'}
+  if(u.id==='term'){card.style.background='#2a2d40 url('+base+'wall/blossom.jpg) 62% center/cover'}
   if(u.id==='aboutme'){var img=new Image();img.alt='';img.style.cssText='width:44%;height:auto;inset:auto;left:28%;top:30%;border:2px solid #6a1f8a;aspect-ratio:1';img.onload=function(){card.appendChild(img)};img.src='https://caii26.github.io/pfp.png'}
   a.appendChild(card);
   a.appendChild(el('div','cc-n','<b></b>'+(u.id===here?'<span class="cc-here">You are here</span>':'')));
