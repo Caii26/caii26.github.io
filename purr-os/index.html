@@ -73,7 +73,9 @@ button{font:inherit;color:inherit}
 .fr-st b{display:block;font-size:22px;font-weight:800;line-height:1.1}.fr-st small{font-size:12px;opacity:.65}
 .fr-t{font-size:15px;font-weight:500;margin:0 0 6px;opacity:.8}
 .fr-g{list-style:none;padding:0;margin:0}.fr-g li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}
-.fr-tile{width:44px!important;height:44px!important;flex:none;font-size:14px!important;border-radius:10px}
+.fr-art{position:relative;width:132px;aspect-ratio:460/215;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:15px;border:1px solid rgba(255,255,255,.22);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.fr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:600px){.fr-art{width:96px}}
 .fr-i{flex:1}.fr-r{display:flex;justify-content:space-between;gap:8px}.fr-r b{font-weight:500}.fr-r span{font-variant-numeric:tabular-nums;opacity:.85}
 .fr-bar{height:5px;border-radius:999px;background:rgba(0,0,0,.35);margin:6px 0 4px;overflow:hidden}.fr-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.5),#fff)}
 .fr-i small{font-size:12px;opacity:.6}.fr-i em{font-style:normal;color:#ffe08a;opacity:1}
@@ -346,12 +348,12 @@ const link=(u,txt)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">$
 const FRIENDS=[{
  name:'sleepy trippy',avatar:'friends/sleepy-trippy.jpg',status:'Friend · on Steam',asOf:'14 Dec 2026',games:114,completed:10,
  top:[
-  {n:'VRChat',h:10944.5,c:['#3c7cff','#0d1e4a']},
-  {n:'Counter-Strike 2',h:556.3,a:[1,1],c:['#f0a030','#3a2408']},
-  {n:'EA Sports FC 26',h:476,a:[13,43],c:['#3fd0a0','#0b2a22']},
-  {n:'Squad',h:416.9,c:['#b0a070','#2a2410']},
-  {n:'Marvel Rivals',h:292.7,a:[26,49],c:['#e04848','#3a0c0c']},
-  {n:'Grand Theft Auto V Legacy',h:220.1,a:[77,77],c:['#6ac060','#142a10']}
+  {id:438100,n:'VRChat',h:10944.5,c:['#3c7cff','#0d1e4a']},
+  {id:730,n:'Counter-Strike 2',h:556.3,a:[1,1],c:['#f0a030','#3a2408']},
+  {id:3405690,n:'EA Sports FC 26',h:476,a:[13,43],c:['#3fd0a0','#0b2a22']},
+  {id:393380,n:'Squad',h:416.9,c:['#b0a070','#2a2410']},
+  {id:2767030,n:'Marvel Rivals',h:292.7,a:[26,49],c:['#e04848','#3a0c0c']},
+  {id:271590,n:'Grand Theft Auto V Legacy',h:220.1,a:[77,77],c:['#6ac060','#142a10']}
  ]}];
 const nf=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
 function friendBody(f){
@@ -359,7 +361,7 @@ function friendBody(f){
  const ini=n=>n.split(/\s+/).filter(w=>/^[A-Za-z0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  return `<div class="fr-h"><img class="fr-av" src="${f.avatar}" alt=""><div><h2>${f.name}</h2><p class="k">${f.status}</p></div></div>
  <div class="fr-st"><div><b>${f.games}</b><small>games</small></div><div><b>${f.completed}</b><small>completed</small></div><div><b>${nf(Math.round(tot))}</b><small>hours, top ${f.top.length} games</small></div></div>
- <h3 class="fr-t">Most played</h3><ul class="fr-g">`+f.top.map(g=>`<li><div class="tile fr-tile" style="background:linear-gradient(140deg,${g.c[0]},${g.c[1]})">${ini(g.n)}</div><div class="fr-i"><div class="fr-r"><b>${g.n}</b><span>${nf(g.h)} h</span></div>
+ <h3 class="fr-t">Most played</h3><ul class="fr-g">`+f.top.map(g=>`<li><div class="fr-art" style="background:linear-gradient(140deg,${g.c[0]},${g.c[1]})"><span>${ini(g.n)}</span><img src="https://cdn.cloudflare.steamstatic.com/steam/apps/${g.id}/header.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div class="fr-i"><div class="fr-r"><b>${g.n}</b><span>${nf(g.h)} h</span></div>
   <div class="fr-bar"><i style="width:${Math.max(3,Math.sqrt(g.h/mx)*100)}%"></i></div>
   ${g.a?`<small>${g.a[0]}/${g.a[1]} achievements${g.a[0]===g.a[1]?' · <em>perfect</em>':''}</small>`:'<small>No achievements</small>'}</div></li>`).join('')+
  `</ul><p class="k">Snapshot from their Steam profile, ${f.asOf}.</p>`;
