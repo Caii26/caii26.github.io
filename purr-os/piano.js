@@ -81,6 +81,33 @@ var SONGS=[
 ];
 var SAMP=[];(function(){for(var o=2;o<=6;o++)['C','Ds','Fs','A'].forEach(function(n,k){SAMP.push({n:n+o,m:12*(o+1)+[0,3,6,9][k]})});SAMP.push({n:'C7',m:96})})();
 
+/* a small reader for standard MIDI files (.mid): notes, sustain pedal and tempo changes */
+function parseMidi(ab){
+ var d=new DataView(ab),p=0,txt=function(n){var s='';for(var i=0;i<n;i++)s+=String.fromCharCode(d.getUint8(p+i));p+=n;return s};
+ var vlq=function(){var v=0,b;do{b=d.getUint8(p++);v=(v*128)+(b&127)}while(b&128);return v};
+ if(txt(4)!=='MThd')throw new Error('not a MIDI file');
+ var hl=d.getUint32(p);p+=4;var ntr=d.getUint16(p+2),div=d.getUint16(p+4);p+=hl;
+ var ev=[],seq=0;
+ for(var t=0;t<ntr&&p<d.byteLength-8;t++){
+  var id=txt(4),len=d.getUint32(p);p+=4;var end=p+len;if(id!=='MTrk'){p=end;continue}
+  var tick=0,rs=0;
+  while(p<end){
+   tick+=vlq();var stt=d.getUint8(p);if(stt<128)stt=rs;else{p++;if(stt<240)rs=stt}
+   if(stt===255){var ty=d.getUint8(p++),l=vlq();if(ty===81&&l===3)ev.push({k:tick,s:seq++,tempo:(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2)});p+=l;if(ty===47)break}
+   else if(stt===240||stt===247){p+=vlq()}
+   else{var hi=stt&240,ch=stt&15,a=d.getUint8(p++),b=(hi===192||hi===208)?0:d.getUint8(p++);
+    if(ch===9)continue;/* channel 10 is drums */
+    if(hi===144&&b>0)ev.push({k:tick,s:seq++,on:1,n:a,v:b});
+    else if(hi===128||hi===144)ev.push({k:tick,s:seq++,on:0,n:a});
+    else if(hi===176&&a===64)ev.push({k:tick,s:seq++,sus:b>=64});}
+  }
+  p=end;
+ }
+ ev.sort(function(x,y){return x.k-y.k||((x.on===0?0:1)-(y.on===0?0:1))||x.s-y.s});
+ var tpq=div&32768?480:div,tempo=500000,last=0,ms=0,out=[];
+ ev.forEach(function(e){ms+=(e.k-last)*tempo/tpq/1000;last=e.k;if(e.tempo)tempo=e.tempo;else{e.t=ms;out.push(e)}});
+ return {ev:out,dur:ms,notes:out.filter(function(e){return e.on}).length};
+}
 var st=null;
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 
@@ -104,6 +131,7 @@ function open(o){
    '<div class="grp"><small>REVERB</small><button class="bt" data-a="rev" aria-label="Reverb"></button></div>'+
    '<div class="lcd"><div><b>PLAY</b><small></small></div></div>'+
    '<div class="grp"><small>SONGS</small><button class="bt" data-a="song" aria-label="Play a song"></button></div>'+
+   '<div class="grp"><small>MIDI</small><button class="bt" data-a="midi" aria-label="Play a MIDI file"></button><input type="file" accept=".mid,.midi,audio/midi" hidden></div>'+
    '<div class="grp"><small>TEMPO</small><div class="dia"><button data-a="bpm+" aria-label="Faster">+</button><button data-a="bpm-" aria-label="Slower">-</button></div></div>'+
    '<div class="grp"><small>METRO</small><button class="bt" data-a="metro" aria-label="Metronome"></button></div>'+
    '<div class="grp"><small><b>REC</b> — <i>PLAY</i></small><div class="row"><button class="bt rec" data-a="rec" aria-label="Record"></button><button class="bt" data-a="play" aria-label="Play recording"></button></div></div>'+
@@ -130,8 +158,8 @@ function open(o){
   var put=function(map){for(var c in map){var e=keyEl[map[c].m];if(!e)continue;var lb=e.querySelector('.lab');if(map[c].sh){lb.innerHTML='<span></span><br>+<br>⇧';lb.firstChild.textContent=map[c].l}else lb.textContent=map[c].l}};
   if(S.map==='real')put(REAL);else{put(MAX);put(MAXS)}
   var kn=B('map');kn.classList.toggle('max',S.map==='max');kn.classList.toggle('real',S.map==='real');
-  help.innerHTML=S.map==='real'?'<span><kbd>Z</kbd>–<kbd>/</kbd> lower octave (S D G H J L ; are the black keys)</span><span><kbd>Q</kbd>–<kbd>]</kbd> upper octaves (numbers are the black keys)</span><span><kbd>Space</kbd> sustain</span><span>Click or touch the keys too</span>':
-   '<span><kbd>1</kbd>–<kbd>M</kbd> white keys, all five octaves</span><span><kbd>Shift</kbd> + key for the black key above it</span><span><kbd>Space</kbd> sustain</span><span>Click or touch the keys too</span>';
+  help.innerHTML=S.map==='real'?'<span><kbd>Z</kbd>–<kbd>/</kbd> lower octave (S D G H J L ; are the black keys)</span><span><kbd>Q</kbd>–<kbd>]</kbd> upper octaves (numbers are the black keys)</span><span><kbd>Space</kbd> sustain</span><span>Click or touch the keys too</span><span><kbd>MIDI</kbd> play your own .mid file (or drop one on the piano)</span>':
+   '<span><kbd>1</kbd>–<kbd>M</kbd> white keys, all five octaves</span><span><kbd>Shift</kbd> + key for the black key above it</span><span><kbd>Space</kbd> sustain</span><span>Click or touch the keys too</span><span><kbd>MIDI</kbd> play your own .mid file (or drop one on the piano)</span>';
  }
  function scales(){
   var sc=SCALES[S.sc];keysEl.classList.toggle('sc',S.sc>0);
@@ -142,7 +170,7 @@ function open(o){
   lcdB.textContent=big;lcdS.textContent=small||'';clearTimeout(S.lcdT);
   if(ms)S.lcdT=setTimeout(idle,ms);
  }
- function idle(){lcd(S.rec?'REC':S.songOn?'SONG':'PLAY',SOUNDS[S.snd]+(S.tr?'  TR '+(S.tr>0?'+':'')+S.tr:'')+(S.metro?'  ♩='+S.bpm:''))}
+ function idle(){if(midiT)return;lcd(S.rec?'REC':S.songOn?'SONG':'PLAY',SOUNDS[S.snd]+(S.tr?'  TR '+(S.tr>0?'+':'')+S.tr:'')+(S.metro?'  ♩='+S.bpm:''))}
 
  /* ---- sound ---- */
  var buf={},loaded=0;
@@ -190,11 +218,11 @@ function open(o){
   v.srcs.forEach(function(s){try{s.stop(t+r+.05)}catch(e){}});
  }
  var held={},susp=[];
- function down(m0,src){
+ function down(m0,src,vel){
   var m=m0+S.tr;if(m<21||m>108)return;
   if(held[m0])return;
   if(voices[m]&&!held[m0])stopV(voices[m],true);
-  voices[m]=start(m);held[m0]=1;
+  voices[m]=start(m,vel);held[m0]=1;
   var e=keyEl[m0];if(e)e.classList.add('on');
   if(S.rec&&src!=='auto')S.recd.push([performance.now()-S.recT,m0,1]);
   S.notes++;if(S.notes===50&&o.award)o.award('pianist');
@@ -222,6 +250,33 @@ function open(o){
   sg[1].forEach(function(n){var m=n[0],d=n[1]*beat;auto.push(setTimeout(function(){down(m,'auto')},t));auto.push(setTimeout(function(){up(m,'auto')},t+d*.9));t+=d});
   auto.push(setTimeout(function(){stopAuto();idle()},t+200));
  }
+ /* ---- MIDI files: pick one (or drop it on the piano) and it plays here ---- */
+ var midiT=null,mi={};
+ function stopMidi(quiet){if(!midiT)return;clearInterval(midiT);midiT=null;for(var k in held)up(+k,'auto');setSus(false);B('midi').classList.remove('on');if(!quiet)idle()}
+ function playMidi(file){
+  stopAuto();stopMidi(true);if(S.rec)rec();
+  lcd('MIDI','READING…');
+  file.arrayBuffer().then(function(ab){
+   var md;try{md=parseMidi(ab)}catch(e){lcd('MIDI','CAN\'T READ THAT FILE',2200);return}
+   if(!md.notes){lcd('MIDI','NO NOTES FOUND',2200);return}
+   if(AC&&AC.state==='suspended')AC.resume();
+   var name=file.name.replace(/\.midi?$/i,'').toUpperCase(),i=0,t0=performance.now()+300,mm=function(x){x=Math.max(0,x/1000|0);return (x/60|0)+':'+('0'+x%60).slice(-2)};
+   mi={name:name};B('midi').classList.add('on');S.midiOn=true;if(o.award)o.award('pianist');
+   midiT=setInterval(function(){
+    var now=performance.now()-t0;
+    while(i<md.ev.length&&md.ev[i].t<=now){var e=md.ev[i++];
+     if(e.sus!=null)setSus(e.sus);
+     else if(e.on){if(held[e.n])up(e.n,'auto');down(e.n,'auto',.35+e.v/127*.65)}
+     else up(e.n,'auto');}
+    lcdB.textContent=name.length>12?name.slice(0,12):name;lcdS.textContent=mm(now)+' / '+mm(md.dur)+'  ·  MIDI';
+    if(i>=md.ev.length&&now>md.dur+400){stopMidi(true);S.midiOn=false;lcd('DONE',name,2000)}
+   },8);
+  });
+ }
+ var fileIn=root.querySelector('input[type=file]');
+ fileIn.addEventListener('change',function(){if(fileIn.files[0])playMidi(fileIn.files[0]);fileIn.value=''});
+ root.addEventListener('dragover',function(e){e.preventDefault()});
+ root.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer&&e.dataTransfer.files[0];if(f)playMidi(f)});
  function rec(){
   if(S.rec){S.rec=false;B('rec').classList.remove('on');lcd('SAVED',S.recd.filter(function(x){return x[2]}).length+' NOTES',1500);return}
   stopAuto();S.rec=true;S.recd=[];S.recT=performance.now();B('rec').classList.add('on');lcd('REC','PLAY SOMETHING!');
@@ -249,7 +304,8 @@ function open(o){
   else if(a==='rev'){S.rev=(S.rev+1)%REVS.length;setRev(S.rev);lcd('REVERB',REVS[S.rev][0],1400)}
   else if(a==='snd'){S.snd=(S.snd+1)%SOUNDS.length;lcd('SOUND',SOUNDS[S.snd],1400)}
   else if(a==='metro')metro(!S.metro);
-  else if(a==='song')playSong();
+  else if(a==='song'){stopMidi(true);playSong()}
+  else if(a==='midi'){if(midiT){stopMidi();S.midiOn=false}else fileIn.click()}
   else if(a==='rec')rec();
   else if(a==='play')playRec();
   keep();
@@ -281,7 +337,7 @@ function open(o){
  addEventListener('blur',blur);
 
  function close(){
-  if(!st)return;stopAuto();metro(false);blur();
+  if(!st)return;stopMidi(true);stopAuto();metro(false);blur();
   for(var m in voices)stopV(voices[m],true);
   removeEventListener('keydown',key,true);removeEventListener('keyup',keyUp,true);removeEventListener('pointerup',lift);removeEventListener('pointercancel',lift);removeEventListener('blur',blur);
   root.remove();st=null;if(o.onClose)o.onClose();
