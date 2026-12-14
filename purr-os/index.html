@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 </style>
 <canvas id="bg"></canvas>
 <div id="fx"></div>
-<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
+<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button><span id="volp"></span></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;z-index:2}
@@ -123,7 +123,17 @@ button{font:inherit;color:inherit}
 body.ps4,#p4,#p4set,#p4qm{font-family:'Open Sans','Segoe UI',system-ui,sans-serif}
 #p4{position:absolute;inset:0;display:none}
 body.ps4 #p4{display:block}
-body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top,body.ps4 #pcard{display:none}
+body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #pcard,body.ps4 #clockpill,body.ps4 #np{display:none}
+/* PS4 volume slider, bottom right */
+body.ps4 #top{top:auto;right:calc(108px*var(--u,.6));bottom:calc(36px*var(--u,.6));transition:bottom .3s}
+body.ps4:has(#panel.open) #top,body.ps4:has(#p4set.on) #top,body.ps4:has(#p4qm.on) #top{bottom:max(calc(9vh + 12px),58px)}
+body.ps4 #vol{gap:12px;padding:8px 10px 8px 16px;border-radius:2px;background:rgba(10,40,110,.6);border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 20px rgba(0,0,0,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:'Open Sans','Segoe UI',system-ui,sans-serif}
+body.ps4 #vol input{width:clamp(110px,10vw,170px);opacity:1;margin:0;order:2}
+body.ps4 #vol button{order:1;width:30px;height:30px}
+#volp{display:none;order:3;min-width:3.2ch;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;opacity:.85}
+body.ps4 #volp{display:block}
+body.ps4:has(#p4boot.on) #top{display:none}
+@media(max-width:700px){body.ps4 #top{right:12px;bottom:12px}body.ps4 #vol input{width:90px}body.ps4 #hint{display:none}}
 #p4 .p4t,#p4 .p4c,#p4 .p4f,#p4ttl,#p4cap,#p4fl,#p4bar{position:absolute;left:0;top:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
 .p4plus{color:#f6c90e;display:inline-flex}
 .p4plus svg{width:18px!important;height:18px!important}
@@ -1271,7 +1281,7 @@ I.vol1='<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5"/>';
 function applyVol(){
  const v=S.mute?0:S.vol/100;
  if(master&&AC)master.gain.setTargetAtTime(v*.8,AC.currentTime,.03);
- VOLR.value=S.mute?0:S.vol;VOLR.style.setProperty('--v',VOLR.value+'%');
+ VOLR.value=S.mute?0:S.vol;document.getElementById('volp').textContent=VOLR.value+'%';VOLR.style.setProperty('--v',VOLR.value+'%');
  VOLB.innerHTML=svg(v===0?I.vol0:v<.5?I.vol1:I.speaker);
  VOLB.setAttribute('aria-label',S.mute?'Unmute':'Mute');VOLR.setAttribute('aria-valuetext',Math.round(v*100)+'%');
 }
