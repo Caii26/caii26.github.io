@@ -378,11 +378,17 @@ function applyVol(){if(master)master.gain.value=MUTE?0:VOL/100*.9;if(sfxBus)sfxB
  $('#vol input').value=VOL;$('#mute').textContent=MUTE||!VOL?'🔇':VOL<40?'🔉':'🔊'}
 function blip(f,d,g,type,t0){const t=AC.currentTime+(t0||0),o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.005);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(sfxBus);o.start(t);o.stop(t+d+.02)}
 function tick(g,f,d){const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noiseB;b.type='bandpass';b.frequency.value=f;b.Q.value=1.4;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(a);a.connect(sfxBus);s.start(t,Math.random()*.3);s.stop(t+d+.01)}
+/* cute bubbly pop: a quick note that bends up, like a little bubble */
+const PENTA=[1047,1175,1319,1568,1760,2093,2349];
+function bub(f,g,t0,bend){const t=AC.currentTime+(t0||0),o=AC.createOscillator(),a=AC.createGain();o.type='triangle';
+ o.frequency.setValueAtTime(f*(bend||.82),t);o.frequency.exponentialRampToValueAtTime(f,t+.025);
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(a);a.connect(sfxBus);o.start(t);o.stop(t+.13)}
 function sample(n,v){if(!smp[n])return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=smp[n];g.gain.value=v;s.connect(g);g.connect(sfxBus);s.start();return true}
 /* all quiet on purpose: soft clicks and little sine blips */
 const SX={
- key:()=>tick(.035+Math.random()*.02,2400+Math.random()*1600,.016),
- enter:()=>tick(.06,1300,.028),
+ key:()=>{const f=PENTA[Math.floor(Math.random()*PENTA.length)];bub(f,.075);bub(f*2,.022,.012)},
+ del:()=>bub(523,.06,0,.7),
+ enter:()=>{[1047,1319,1568,2093].forEach((f,i)=>bub(f,.06,i*.045))},
  ok:()=>{blip(880,.09,.025);blip(1320,.12,.02,'sine',.05)},
  move:()=>blip(1180,.05,.012),
  cat:()=>blip(990,.07,.016),
@@ -815,7 +821,7 @@ IN.addEventListener('keydown',e=>{
  if(e.ctrlKey&&(e.key==='c'||e.key==='C')&&IN.selectionStart===IN.selectionEnd){e.preventDefault();print(`<div class="inl"><span class="h">╰─</span><span class="ar">❯</span>${esc(IN.value)}<span class="rd">^C</span></div>`);IN.value='';render();return}
  if(e.key==='PageUp'){SCR.scrollTop-=SCR.clientHeight*.8;e.preventDefault();return}
  if(e.key==='PageDown'){SCR.scrollTop+=SCR.clientHeight*.8;e.preventDefault();return}
- if(C.keys&&e.key.length===1||e.key==='Backspace'&&C.keys)sfx('key');
+ if(C.keys&&e.key.length===1)sfx('key');else if(C.keys&&e.key==='Backspace'&&IN.value)sfx('del');
 });
 const FKEY=['help','ls','music','arcade','friends','cava','trophies','theme','switch','poweroff'];
 addEventListener('keydown',e=>{
