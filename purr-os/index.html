@@ -175,6 +175,7 @@ body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top,body.ps4 #pcard{display:non
 /* function area (press up) */
 .p4f{width:var(--fs);height:var(--fs);display:grid;place-items:center;cursor:pointer}
 .p4f>svg{width:55%;height:55%}
+.p4f .p4plus svg{width:calc(var(--fs)*.55)!important;height:calc(var(--fs)*.55)!important}
 .p4f img{width:62%;height:62%;object-fit:cover;border-radius:2px}
 .p4f.on{box-shadow:0 0 0 1px rgba(230,240,255,.95);background:rgba(60,130,230,.35)}
 #p4fl{font-size:calc(34px*var(--u));font-weight:300;white-space:nowrap;translate:-50% 0}
@@ -222,6 +223,7 @@ body.ps4 #menu.dim{transform:none;opacity:0}
 .qcol li.sep{height:0;padding:0;margin:8px 12px;border-top:1px solid rgba(255,255,255,.22);pointer-events:none}
 /* PS4 notifications drop in at the top left */
 body.ps4 #toasts{top:calc(190px*var(--u,.6));left:calc(108px*var(--u,.6));right:auto;align-items:flex-start}
+body.ps4:has(#panel.open) #toasts,body.ps4:has(#p4set.on) #toasts{left:auto;right:calc(108px*var(--u,.6));align-items:flex-end}
 body.ps4 .toast{border-radius:2px;background:rgba(10,38,110,.96);border:1px solid rgba(255,255,255,.22);animation-name:tin4}
 body.ps4 .toast.bye{animation:tout4 .4s ease-in both}
 @keyframes tin4{from{opacity:0;translate:0 -18px}}
@@ -229,10 +231,18 @@ body.ps4 .toast.bye{animation:tout4 .4s ease-in both}
 body.ps4 #opts{background:rgba(12,44,135,.95);border-left:0}
 body.ps4 #opts button.on{box-shadow:inset 0 0 0 2px #fff;translate:0 0;padding-left:14px;margin-left:-14px;text-shadow:none}
 body.ps4 #hint{opacity:.45}
-body.ps4:has(#p4set.on) #hint,body.ps4:has(#panel.open) #hint,body.ps4:has(#p4qm.on) #hint{display:none}
+body.ps4:has(#p4set.on) #hint,body.ps4:has(#panel.open) #hint,body.ps4:has(#p4qm.on) #hint,body.ps4:has(#p4boot.on) #hint{display:none}
 body.ps4 #panel .p4ft{position:fixed;background:rgba(10,52,136,.92)}
 #panel .p4ft{display:none}body.ps4 #panel .p4ft{display:flex}
 body.saver #p4set,body.saver #p4qm{opacity:0!important}
+.frl{list-style:none;padding:0;margin:0}
+.frl button{display:flex;align-items:center;gap:calc(26px*var(--u,.6));width:100%;padding:calc(18px*var(--u,.6)) calc(20px*var(--u,.6));background:none;border:0;border-bottom:1px solid rgba(255,255,255,.2);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.frl button:hover,.frl button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px rgba(235,243,255,.95)}
+.frl img,.frl .fa{width:calc(96px*var(--u,.6));height:calc(96px*var(--u,.6));min-width:44px;min-height:44px;object-fit:cover;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.12)}
+.frl .fa svg{width:60%;height:60%}
+.frl b{display:block;font-weight:400;font-size:calc(34px*var(--u,.6));min-font-size:16px}
+.frl small{display:block;opacity:.75;font-size:calc(24px*var(--u,.6))}
+.frl .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .nl{list-style:none;padding:0;margin:0}.nl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15)}
 .nl .ti{width:38px;height:38px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.1)}.nl .ti svg{width:22px;height:22px}
 .nl b{display:block;font-weight:500}.nl small{opacity:.7}
@@ -357,6 +367,37 @@ body.saver #p4set,body.saver #p4qm{opacity:0!important}
 @keyframes pbdraw{to{stroke-dashoffset:0}}
 @keyframes pbflare{from{opacity:0;letter-spacing:.4em;filter:blur(8px)}60%{text-shadow:0 0 30px #fff}}
 </style>
+<style>
+/* PawStation4 start-up: logo, health warning, "press the PS button", who is using this controller */
+#p4boot{position:fixed;inset:0;z-index:41;display:none;font-family:'Open Sans','Segoe UI',system-ui,sans-serif;cursor:pointer;background:#000;transition:background 1s}
+#p4boot.on{display:block}
+#p4boot.s-press,#p4boot.s-user{background:transparent}
+#p4boot>div{position:absolute;inset:0;opacity:0;transition:opacity .9s;pointer-events:none}
+#p4boot.s-logo .lg,#p4boot.s-warn .wn,#p4boot.s-press .pr,#p4boot.s-user .us{opacity:1}
+#p4boot .lg,#p4boot .wn,#p4boot .us{display:grid;place-items:center;text-align:center}
+#p4boot .lg div{display:flex;align-items:center;gap:18px;font-weight:300;font-size:clamp(30px,4vw,56px);letter-spacing:.02em}
+#p4boot .lg svg{width:clamp(40px,5vw,72px);height:auto;color:#fff}
+#p4boot .wn p{font-size:clamp(15px,1.6vw,22px);font-weight:300;max-width:80vw;margin:0}
+#p4boot .brand{position:absolute;left:5.5%;top:7%;display:flex;align-items:center;gap:12px;font-weight:300;font-size:clamp(22px,2.4vw,36px)}
+#p4boot .brand svg{width:1.2em;height:1.2em;color:#fff}
+#p4boot .mid{position:absolute;left:0;right:0;top:44%;text-align:center}
+#p4boot .mid h1{margin:0 0 16px;font-weight:300;font-size:clamp(26px,3.2vw,48px);text-shadow:0 2px 10px #0004}
+#p4boot .mid p{margin:0;font-size:clamp(16px,1.6vw,24px);font-weight:300}
+#p4boot .mid small{display:block;margin-top:14px;font-size:clamp(12px,1vw,15px);opacity:.65}
+#p4boot.s-press .mid p{animation:p4pulse 2.4s ease-in-out infinite}
+@keyframes p4pulse{50%{opacity:.45}}
+#p4boot .us h2{margin:0 0 4vh;font-weight:300;font-size:clamp(24px,2.8vw,42px)}
+#p4boot .uc{display:inline-flex;flex-direction:column;align-items:center;gap:14px;padding:14px;box-shadow:0 0 0 2px rgba(235,243,255,.95),0 0 30px rgba(120,190,255,.5);background:rgba(60,130,230,.35)}
+#p4boot .uc img{width:clamp(110px,11vw,190px);aspect-ratio:1;object-fit:cover;display:block}
+#p4boot .uc b{font-weight:400;font-size:clamp(18px,1.6vw,26px)}
+#p4boot .us .ft{margin-top:4vh;font-size:15px;opacity:.75}
+</style>
+<div id="p4boot" role="button" aria-label="Start PawStation4">
+ <div class="lg"><div><span class="p4plus" style="color:#fff"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.3"/><ellipse cx="5.6" cy="10.2" rx="2.1" ry="2.7"/><ellipse cx="9.6" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="14.4" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="18.4" cy="10.2" rx="2.1" ry="2.7"/></svg></span>PawStation</div></div>
+ <div class="wn"><p>See important health and safety warnings in the Settings menu.</p></div>
+ <div class="pr"><div class="brand"><span><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.3"/><ellipse cx="5.6" cy="10.2" rx="2.1" ry="2.7"/><ellipse cx="9.6" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="14.4" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="18.4" cy="10.2" rx="2.1" ry="2.7"/></svg></span>PawStation4</div><div class="mid"><h1>Welcome Back to PawStation</h1><p>Press the PS button to use the controller.</p><small>or press any key, or click</small></div></div>
+ <div class="us"><div><h2>Who is using this controller?</h2><div class="uc"><img src="pfp.png" alt=""><b>Cai</b></div><p class="ft">✕ Enter</p></div></div>
+</div>
 <div id="pboot" role="button" aria-label="Start Purr OS"><div class="lg"><svg viewBox="0 0 260 60" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 34 C40 8, 70 8, 100 30 S160 54, 195 30 S240 14, 255 24"/><path d="M5 40 C45 22, 75 24, 105 38 S165 56, 200 38 S240 26, 255 32" opacity=".45"/></svg><h1>Purr OS</h1><p>Press any key or click to start</p></div></div>
 <style>
 .phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:14px}
@@ -656,6 +697,15 @@ function jump(cn){const[j]=find(cn);if(j<0)return;sfx('ok');cur=j;row=1;layout()
 const rest=()=>{saverOn=true;document.body.classList.add('saver');tickSaver()};
 const notes=[];
 function notesBody(){return `<h2>Notifications</h2>`+(notes.length?`<ul class="nl">`+notes.slice().reverse().map(n=>`<li><div class="ti">${svg(I[n.i]||I.star)}</div><div><b>${n.t}</b><small>${n.s} · ${n.at}</small></div></li>`).join('')+'</ul>':'<p class="k">No new notifications.</p>')}
+/* Friends opens straight into its own page, like the PS4's Friends app */
+function openFriends(){
+ if(!booted)return;sfx('ok');
+ const rows=FRIENDS.map((f,k)=>`<li><button type="button" data-fr="${k}"><img src="${f.avatar}" alt=""><span><b><span class="dot" style="background:${f.dot==='dnd'?'#e2403c':'#3fa0ff'}"></span></b><small></small></span></button></li>`).join('');
+ openPanel({open:'friends',body:`<h2>Friends</h2><p class="k">${FRIENDS.length} friend${FRIENDS.length===1?'':'s'}</p><ul class="frl">${rows}</ul>`});
+ P.querySelectorAll('[data-fr]').forEach(bt=>{const f=FRIENDS[+bt.dataset.fr];bt.querySelector('b').append(f.name);bt.querySelector('small').textContent=f.msg||f.status;
+  bt.onclick=()=>{sfx('ok');const[j,i]=find('Friends',f.name);openPanel(j>=0&&i>=0?CATS[j].items[i]:{body:friendBody(f)})}});
+ const fb=P.querySelector('[data-fr]');if(fb)setTimeout(()=>fb.focus({preventScroll:true}),60);
+}
 const showNotes=()=>{sfx('ok');notes.forEach(n=>n.new=0);p4Badge();openPanel({body:notesBody()})};
 const foot=()=>`<div class="p4ft"><span><span class="k">✕</span>Enter</span><span><span class="k">◯</span>Back</span><span class="me"><img src="pfp.png" alt="">Cai<span class="p4plus">${PAW}</span></span></div>`;
 const STAT=[['Online','#3fa0ff'],['Busy','#ff6060'],['Appear Offline','#8a96a8']];
@@ -663,7 +713,7 @@ const FN=[
  {t:"What's New",i:'star',run:()=>runItem('Projects','This menu')},
  {t:'PawStation Plus',paw:1,run:()=>runItem('Contact','About this site')},
  {t:'Notifications',i:'info',run:showNotes},
- {t:'Friends',i:'friends',run:()=>jump('Friends')},
+ {t:'Friends',i:'friends',run:openFriends},
  {t:'Messages',i:'chat',run:()=>runItem('Contact','Pigeon')},
  {t:'Party',i:'mail',run:()=>runItem('Contact','Discord')},
  {t:'Profile',img:'pfp.png',run:()=>runItem('Profile','Cai')},
@@ -690,7 +740,7 @@ const p4ttl=document.getElementById('p4ttl'),p4cap=document.getElementById('p4ca
 function p4Badge(){const b=p4bar.querySelector('.bd'),n=notes.filter(x=>x.new).length;b.textContent=n;b.classList.toggle('on',n>0)}
 function p4Stat(){document.getElementById('p4tc').textContent=tlevel().lv;const d=p4bar.querySelector('.dot');d.style.background=d.style.color=STAT[S.st||0][1]}
 p4bar.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||!booted)return;e.stopPropagation();
- ({plus:()=>runItem('Contact','About this site'),note:showNotes,fr:()=>jump('Friends'),me:()=>runItem('Profile','Cai'),tr:()=>runItem('Profile','Trophies')})[b.dataset.b]()});
+ ({plus:()=>runItem('Contact','About this site'),note:showNotes,fr:openFriends,me:()=>runItem('Profile','Cai'),tr:()=>runItem('Profile','Trophies')})[b.dataset.b]()});
 document.getElementById('p4clock').onclick=e=>{e.stopPropagation();if(booted)runItem('Profile','Calendar')};
 function p4Layout(){
  if(S.ui!=='ps4')return;
@@ -722,7 +772,7 @@ function p4Layout(){
  cardEls.forEach((els,j)=>els.forEach((el,i)=>{
   const vis=fold&&j===cur;
   el.style.transform=`translate(${ix+(i-off)*(cs+cg)}px,${vis?iy:iy+30}px)`;
-  el.style.opacity=!vis?0:row===0?.35:1;el.style.pointerEvents=vis?'auto':'none';
+  el.style.opacity=!vis||row===0?0:1;el.style.pointerEvents=vis?'auto':'none';
   el.classList.toggle('on',vis&&row===2&&i===s);
  }));
  const it=CATS[cur].items[s];
@@ -1082,7 +1132,8 @@ function move(dx,dy){
  if(!booted)return;
  if(qm){qmMove(dx,dy);return}
  if(opts){if(dy){opts.i=(opts.i+dy+opts.list.length)%opts.list.length;markOpts();sfx('list')}return}
- if(panel){if(panel.open==='theme'&&(dx||dy)){setTheme(thIdx()+(dx||dy));sfx('move')}return}
+ if(panel){if(panel.open==='theme'&&(dx||dy)){setTheme(thIdx()+(dx||dy));sfx('move')}
+  else if(panel.open==='friends'&&dy){const bs=[...P.querySelectorAll('[data-fr]')],k=bs.indexOf(document.activeElement),n=Math.max(0,Math.min(bs.length-1,k+dy));if(bs[n]&&n!==k){bs[n].focus();sfx('list')}}return}
  if(setOn){if(dy){const n=Math.max(0,Math.min(CATS[SETJ].items.length-1,setI+dy));if(n!==setI){setI=n;sfx('list');markSet()}}return}
  if(S.ui==='ps4'){p4Move(dx,dy);return}
  if(dx){const n=Math.max(0,Math.min(CATS.length-1,cur+dx));if(n!==cur){cur=n;sfx('cat');layout();cascade();visit()}}
@@ -1122,8 +1173,26 @@ function back(){if(qm){qmBack();return}if(opts){sfx('optsx');closeOpts()}else if
 function start(){}
 /* Purr OS's own start: press to start (only if the visitor hasn't clicked yet), logo + startup sound, then the menu */
 const PB=document.getElementById('pboot');let intro=null,introT=null;
+/* PawStation4: the PS4's own start-up sequence */
+const PB4=document.getElementById('p4boot');let p4T=[];
+function p4Stage(st){
+ intro='p4'+st;PB4.className='on s-'+st;
+ if(st==='press'){audio();playStartup(0)}
+}
+function p4Intro(){
+ intro='p4logo';PB4.className='on';void PB4.offsetWidth;p4Stage('logo');
+ const a=S.anim?1:.3;
+ p4T=[setTimeout(()=>{if(intro==='p4logo')p4Stage('warn')},2400*a),setTimeout(()=>{if(intro==='p4warn')p4Stage('press')},5200*a)];
+}
+function p4Finish(){
+ p4T.forEach(clearTimeout);intro=null;PB4.style.transition='opacity .8s';PB4.style.opacity=0;
+ setTimeout(()=>{PB4.className='';PB4.style.opacity='';PB4.style.transition=''},850);
+ openMenu();
+}
+PB4.addEventListener('click',()=>introInput());
 function enterMenu(skipped){
  if(booted||intro)return;
+ if(S.ui==='ps4'){p4Intro();return}
  PB.classList.remove('bye','play');PB.classList.add('on');PB.querySelector('h1').textContent=UNAME();PB.setAttribute('aria-label','Start '+UNAME());document.title=UNAME();
  if(skipped){intro='press'}else runIntro();
 }
@@ -1135,7 +1204,13 @@ function finishIntro(){
  clearTimeout(introT);intro=null;PB.classList.add('bye');setTimeout(()=>PB.classList.remove('on','play','bye'),1200);
  openMenu();
 }
-function introInput(){if(intro==='press')runIntro();else if(intro==='play')finishIntro()}
+function introInput(){
+ if(intro&&intro.startsWith('p4')){
+  if(intro==='p4logo'||intro==='p4warn'){p4T.forEach(clearTimeout);p4Stage('press')}
+  else if(intro==='p4press'){sfx('ok');p4Stage('user')}
+  else if(intro==='p4user'){sfx('ok');p4Finish()}
+  return;
+ }if(intro==='press')runIntro();else if(intro==='play')finishIntro()}
 PB.addEventListener('click',introInput);
 addEventListener('keydown',e=>{if(intro&&!document.getElementById('cc')){e.preventDefault();e.stopImmediatePropagation();introInput()}},true);
 function openMenu(){

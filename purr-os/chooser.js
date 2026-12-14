@@ -125,10 +125,10 @@ function open(o){
   var s=el('style');s.id='cc-css';s.textContent=CSS;document.head.appendChild(s);
   if(!document.querySelector('link[href*="M+PLUS+Rounded"]')){var l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;400;500;800&display=swap';document.head.appendChild(l)}
  }
- var root=el('div');root.id='cc';root.setAttribute('role','dialog');root.setAttribute('aria-label','Choose a user');
+ var root=el('div');root.id='cc';root.setAttribute('role','dialog');root.setAttribute('aria-label','Choose Website UI');
  var cv=el('canvas');root.appendChild(cv);root.appendChild(el('div','cc-spot'));
  
- root.appendChild(el('div','cc-q','Choose a user'));
+ root.appendChild(el('div','cc-q','Choose Website UI'));
  var row=el('div','cc-row');
  USERS.forEach(function(u,i){
   var a=el(u.id===here?'button':'a','cc-u');
@@ -137,8 +137,8 @@ function open(o){
   var card=el('div','cc-c',ART[u.id]);
   if(u.id==='aboutme'){var img=new Image();img.alt='';img.style.cssText='width:44%;height:auto;inset:auto;left:28%;top:30%;border:2px solid #6a1f8a;aspect-ratio:1';img.onload=function(){card.appendChild(img)};img.src='https://caii26.github.io/pfp.png'}
   a.appendChild(card);
-  a.appendChild(el('div','cc-n','<b></b><small></small>'+(u.id===here?'<span class="cc-here">You are here</span>':'')));
-  a.querySelector('b').textContent=u.name;a.querySelector('small').textContent=u.sub;
+  a.appendChild(el('div','cc-n','<b></b>'+(u.id===here?'<span class="cc-here">You are here</span>':'')));
+  a.querySelector('b').textContent=u.name;
   row.appendChild(a);
  });
  root.appendChild(row);
