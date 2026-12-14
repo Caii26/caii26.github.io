@@ -1436,7 +1436,7 @@ const SC=document.getElementById('saverclock');
 function tickSaver(){const d=new Date();SC.innerHTML='';SC.append(fmt(d));const sm=document.createElement('small');sm.textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});SC.appendChild(sm)}
 setInterval(()=>{if(saverOn)tickSaver()},10000);
 
-/* visualiser: a glowing mirrored spectrum ring, warp streaks, drifting colour, beat shockwaves */
+/* visualiser: a glowing mirrored spectrum ring, zooming trails, rainbow colour, a dancing paw, paw prints and shockwaves on the beat */
 const VZ=document.getElementById('viz'),vcv=VZ.querySelector('canvas'),vcx=vcv.getContext('2d'),vcap=VZ.querySelector('.cap');
 let vRaf=null,fbuf=null,tbuf=null,capT=null,vLast=0,vRot=0,vBass=0,vAvg=0,vBeatT=0,vT0=0,vKick=0;
 const VB=48,vSm=new Float32Array(VB),vStars=[],vShocks=[],vBlobs=[0,1,2].map(i=>({p:i*2.1,s:.07+i*.03}));
@@ -1446,18 +1446,26 @@ function openViz(){
  if(playing<0){const k=TRACKS.findIndex((t,i)=>songUrls['song'+i]);if(k>=0)play(k);else play(0,true)}
  vizOn=true;closeOpts();VZ.classList.add('on');sfx('ok');award('viz');
  const d=Math.min(2,devicePixelRatio||1);vcv.width=innerWidth*d;vcv.height=innerHeight*d;vcx.setTransform(d,0,0,d,0,0);
- fbuf=new Uint8Array(ana?ana.frequencyBinCount:256);tbuf=new Uint8Array(ana?ana.fftSize:512);vSm.fill(0);vShocks.length=0;
+ fbuf=new Uint8Array(ana?ana.frequencyBinCount:256);tbuf=new Uint8Array(ana?ana.fftSize:512);vSm.fill(0);vShocks.length=0;vPaws.length=0;
  vcap.textContent=playing>=0?'♪ '+TRACKS[playing].t+' · press any button to exit':'Nothing is playing. Play a song from Music first. Press any button to exit.';
  vcap.classList.remove('hide');clearTimeout(capT);capT=setTimeout(()=>vcap.classList.add('hide'),4000);
  vLast=0;vT0=performance.now();vRaf=requestAnimationFrame(vDraw);
 }
 function closeViz(){vizOn=false;VZ.classList.remove('on');cancelAnimationFrame(vRaf);sfx('back')}
 const vRGB=(c,al)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${al})`;
+/* paw shapes for the visualiser: a pad and four toes, toes can bounce on their own */
+function vPaw(c,x,y,s,rot,toes){
+ c.save();c.translate(x,y);c.rotate(rot||0);c.scale(s,s);c.beginPath();
+ c.ellipse(0,4,5,4.3,0,0,6.283);
+ [[-6.4,-1.8,2.1,2.7],[-2.4,-5.8,2.1,2.8],[2.4,-5.8,2.1,2.8],[6.4,-1.8,2.1,2.7]].forEach((tz,k)=>{const lift=toes?toes[k]:0,a=Math.atan2(tz[1]-2,tz[0]);c.moveTo(tz[0]+Math.cos(a)*lift+tz[2],tz[1]+Math.sin(a)*lift);c.ellipse(tz[0]+Math.cos(a)*lift,tz[1]+Math.sin(a)*lift,tz[2],tz[3],a+Math.PI/2,0,6.283)});
+ c.fill();c.restore();
+}
+const vHSL=(h,s,l)=>{h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+const vFB=document.createElement('canvas'),vfx=vFB.getContext('2d'),vPaws=[];let vHue=0;
 function vDraw(now){
  if(!vizOn)return;
  const dt=Math.min(.05,(now-(vLast||now))/1000)||.016;vLast=now;
- const W=innerWidth,H=innerHeight,X=W/2,Y=H*.47,M=Math.min(W,H),t=(now-vT0)/1000;
- const c1=col?col.w:[255,255,255],base=col?col.a:[120,90,140],c2=base.map(v=>Math.min(255,v*1.7+70)),c3=base.map(v=>v*.5);
+ const W=innerWidth,H=innerHeight,M=Math.min(W,H),t=(now-vT0)/1000;
  const live=ana&&playing>=0&&songEl&&!songEl.paused;
  if(live){ana.getByteFrequencyData(fbuf);ana.getByteTimeDomainData(tbuf)}
  /* spectrum: log-spaced bands, quick to rise, slow to fall */
@@ -1471,23 +1479,32 @@ function vDraw(now){
  vAvg+=(bass-vAvg)*Math.min(1,dt*1.5);
  vBass+=(bass-vBass)*Math.min(1,dt*(bass>vBass?14:4));
  vKick=Math.max(0,vKick-dt*3.2);
- if(live&&bass>vAvg*1.18+.04&&bass>.3&&t-vBeatT>.33){vBeatT=t;vKick=1;if(S.anim)vShocks.push({r:M*.18,a:.55})}
+ let beat=false;
+ if(live&&bass>vAvg*1.18+.04&&bass>.3&&t-vBeatT>.33){vBeatT=t;vKick=1;beat=true;if(S.anim)vShocks.push({r:M*.18,a:.55})}
  vRot+=dt*(.03+vBass*.16+vKick*.25);
- /* backdrop: deep fade plus slow drifting colour */
+ /* colours: drift round the rainbow, and jump a little on every beat */
+ vHue+=dt*(14+vBass*30)+(beat?38:0);
+ const c1=vHSL(vHue+40,100,90),c2=vHSL(vHue,85,64),c3=vHSL(vHue+180,60,14);
+ /* a little shake on the beat */
+ const sh=S.anim?vKick*vKick*M*.008:0,X=W/2+(Math.random()-.5)*sh,Y=H*.47+(Math.random()-.5)*sh;
+ const d=Math.min(2,devicePixelRatio||1);
+ if(vFB.width!==vcv.width||vFB.height!==vcv.height){vFB.width=vcv.width;vFB.height=vcv.height}
+ /* backdrop, then last frame zoomed and twisted on top: trails that fly towards you */
  vcx.globalCompositeOperation='source-over';
  const g=vcx.createRadialGradient(X,Y,0,X,Y,Math.max(W,H)*.75);g.addColorStop(0,vRGB(c3,1));g.addColorStop(1,'rgb(2,2,4)');vcx.fillStyle=g;vcx.fillRect(0,0,W,H);
+ if(S.anim){vcx.save();vcx.globalAlpha=.5;vcx.translate(X,Y);vcx.rotate(.006+vKick*.02);const z=1.025+vBass*.035+vKick*.03;vcx.scale(z,z);vcx.translate(-X,-Y);vcx.drawImage(vFB,0,0,W,H);vcx.restore()}
  vcx.globalCompositeOperation='lighter';
  vBlobs.forEach((b,i)=>{const bx=X+Math.cos(t*b.s+b.p)*W*.3,by=Y+Math.sin(t*b.s*1.3+b.p)*H*.25,br=M*(.45+.1*Math.sin(t*.3+i));
-  const bg=vcx.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,vRGB(i===1?c1:c2,.05+vBass*.09+vKick*.05));bg.addColorStop(1,vRGB(c2,0));vcx.fillStyle=bg;vcx.fillRect(0,0,W,H)});
+  const bg=vcx.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,vRGB(c2,.03+vBass*.04+vKick*.03));bg.addColorStop(1,vRGB(c2,0));vcx.fillStyle=bg;vcx.fillRect(0,0,W,H)});
  /* warp streaks */
  const warp=25+vBass*340+vKick*260,diag=Math.hypot(W,H)*.6;
  vcx.lineCap='round';
- vStars.forEach(st=>{
+ vStars.forEach((st,k)=>{
   if(S.anim)st.r+=warp*st.sp*dt*(st.r/260+.25);
   if(st.r>diag){st.r=20+Math.random()*60;st.a=Math.random()*6.283}
   const len=Math.min(40,3+warp*.045*st.sp*(st.r/300)),al=Math.min(1,st.r/400)*(.3+vBass*.3);
   const ca=Math.cos(st.a+vRot*.3),sa=Math.sin(st.a+vRot*.3);
-  vcx.strokeStyle=vRGB(c1,al);vcx.lineWidth=1+st.sp*.8;vcx.beginPath();vcx.moveTo(X+ca*st.r,Y+sa*st.r);vcx.lineTo(X+ca*(st.r+len),Y+sa*(st.r+len));vcx.stroke();
+  vcx.strokeStyle=vRGB(k%3?c1:c2,al);vcx.lineWidth=1+st.sp*.8;vcx.beginPath();vcx.moveTo(X+ca*st.r,Y+sa*st.r);vcx.lineTo(X+ca*(st.r+len),Y+sa*(st.r+len));vcx.stroke();
  });
  /* the ring: mirrored left/right so it's balanced */
  const R=M*(.165+vBass*.04+vKick*.02),N=VB*4,pts=[],inn=[];
@@ -1498,26 +1515,40 @@ function vDraw(now){
  }
  const smooth=(P)=>{vcx.beginPath();const L=P.length;let m=[(P[L-1][0]+P[0][0])/2,(P[L-1][1]+P[0][1])/2];vcx.moveTo(m[0],m[1]);
   for(let i=0;i<L;i++){const a=P[i],b=P[(i+1)%L];vcx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}vcx.closePath()};
- const fill=vcx.createRadialGradient(X,Y,R*.6,X,Y,R+M*.26);fill.addColorStop(0,vRGB(c1,.0));fill.addColorStop(.35,vRGB(c1,.2+vBass*.35+vKick*.15));fill.addColorStop(.7,vRGB(c2,.1+vBass*.1));fill.addColorStop(1,vRGB(c2,0));
+ const fill=vcx.createRadialGradient(X,Y,R*.6,X,Y,R+M*.26);fill.addColorStop(0,vRGB(c1,.0));fill.addColorStop(.35,vRGB(c2,.12+vBass*.16+vKick*.1));fill.addColorStop(.7,vRGB(c2,.06+vBass*.06));fill.addColorStop(1,vRGB(c2,0));
  smooth(pts);vcx.fillStyle=fill;vcx.fill();
- vcx.save();vcx.shadowColor=vRGB(c1,.9);vcx.shadowBlur=10+vBass*26+vKick*18;smooth(pts);vcx.strokeStyle=vRGB(c1,.65+vKick*.35);vcx.lineWidth=1.6+vKick*2;vcx.stroke();vcx.restore();
- /* fine light spikes */
+ vcx.save();vcx.shadowColor=vRGB(c2,.9);vcx.shadowBlur=10+vBass*26+vKick*18;smooth(pts);vcx.strokeStyle=vRGB(c1,.65+vKick*.35);vcx.lineWidth=1.6+vKick*2;vcx.stroke();vcx.restore();
  pts.forEach((p,i)=>{if(i%4)return;const r0=R+2,ca=Math.cos(p[2]),sa=Math.sin(p[2]);vcx.strokeStyle=vRGB(c2,.12+p[3]*.6);vcx.lineWidth=1+p[3];
   vcx.beginPath();vcx.moveTo(X+ca*r0,Y+sa*r0);vcx.lineTo(p[0]*.15+X*.85+(p[0]-X)*.85,p[1]*.15+Y*.85+(p[1]-Y)*.85);vcx.stroke()});
  smooth(inn);vcx.strokeStyle=vRGB(c2,.35);vcx.lineWidth=1.2;vcx.stroke();
- /* core */
- const core=vcx.createRadialGradient(X,Y,0,X,Y,R*.95);core.addColorStop(0,vRGB(c1,.35+vBass*.4+vKick*.2));core.addColorStop(.35,vRGB(c2,.14+vBass*.25));core.addColorStop(1,vRGB(c2,0));
+ /* core glow, and the paw: its toes bounce on their own part of the music */
+ const core=vcx.createRadialGradient(X,Y,0,X,Y,R*.95);core.addColorStop(0,vRGB(c2,.22+vBass*.22+vKick*.15));core.addColorStop(1,vRGB(c2,0));
  vcx.fillStyle=core;vcx.beginPath();vcx.arc(X,Y,R*.95,0,6.283);vcx.fill();
- vcx.strokeStyle=vRGB(c1,.6);vcx.lineWidth=1;vcx.beginPath();vcx.arc(X,Y,R*.72,vRot,vRot+Math.PI*1.4);vcx.stroke();
- vcx.strokeStyle=vRGB(c2,.5);vcx.beginPath();vcx.arc(X,Y,R*.62,-vRot*1.5,-vRot*1.5+Math.PI*.8);vcx.stroke();
- /* beat shockwaves */
- for(let i=vShocks.length-1;i>=0;i--){const sh=vShocks[i];sh.r+=dt*M*.7;sh.a-=dt*.8;if(sh.a<=0){vShocks.splice(i,1);continue}
-  vcx.strokeStyle=vRGB(c1,sh.a*.55);vcx.lineWidth=1+sh.a*2.5;vcx.beginPath();vcx.arc(X,Y,sh.r,0,6.283);vcx.stroke()}
- /* waveform along the bottom */
- if(live){vcx.beginPath();const by=H*.88,amp=H*.05;for(let i=0;i<tbuf.length;i+=4){const x=i/tbuf.length*W,y=by+(tbuf[i]-128)/128*amp;i?vcx.lineTo(x,y):vcx.moveTo(x,y)}
-  vcx.strokeStyle=vRGB(c1,.25+vBass*.25);vcx.lineWidth=1.2+vBass;vcx.stroke()}
+ vcx.strokeStyle=vRGB(c1,.6);vcx.lineWidth=1;vcx.beginPath();vcx.arc(X,Y,R*.8,vRot,vRot+Math.PI*1.4);vcx.stroke();
+ vcx.strokeStyle=vRGB(c2,.5);vcx.beginPath();vcx.arc(X,Y,R*.7,-vRot*1.5,-vRot*1.5+Math.PI*.8);vcx.stroke();
  vcx.globalCompositeOperation='source-over';
- const vg=vcx.createRadialGradient(X,Y,M*.4,X,Y,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');vcx.fillStyle=vg;vcx.fillRect(0,0,W,H);
+ {const band=k=>{let m=0;const a=6+k*9;for(let i=a;i<a+9&&i<VB;i++)m=Math.max(m,vSm[i]);return m};
+  const toes=[0,1,2,3].map(k=>band(k)*3.2),ps=R*.042*(1+vKick*.18+vBass*.1);
+  vcx.save();vcx.shadowColor=vRGB(c2,1);vcx.shadowBlur=18+vBass*30+vKick*30;vcx.fillStyle=vRGB(c1,.95);
+  vPaw(vcx,X,Y+R*.06,ps,Math.sin(t*.8)*.08,toes);vcx.restore();}
+ vcx.globalCompositeOperation='lighter';
+ /* beat shockwaves, and paw prints flying out */
+ if(beat&&S.anim){const n=6+Math.floor(vBass*6);for(let k=0;k<n;k++){const a=Math.random()*6.283,sp=M*(.25+Math.random()*.35);vPaws.push({x:X+Math.cos(a)*R,y:Y+Math.sin(a)*R,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:a+Math.PI/2,vr:(Math.random()-.5)*4,s:M*(.0016+Math.random()*.0018),l:1,h:Math.random()*80-40})}}
+ for(let i=vPaws.length-1;i>=0;i--){const p=vPaws[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.r+=p.vr*dt;p.l-=dt*.7;if(p.l<=0){vPaws.splice(i,1);continue}
+  vcx.fillStyle=vRGB(vHSL(vHue+p.h,95,72),p.l*.9);vPaw(vcx,p.x,p.y,p.s*(1.3-p.l*.5),p.r)}
+ if(vPaws.length>140)vPaws.splice(0,vPaws.length-140);
+ for(let i=vShocks.length-1;i>=0;i--){const s=vShocks[i];s.r+=dt*M*.7;s.a-=dt*.8;if(s.a<=0){vShocks.splice(i,1);continue}
+  vcx.strokeStyle=vRGB(c2,s.a*.6);vcx.lineWidth=1+s.a*3;vcx.beginPath();vcx.arc(X,Y,s.r,0,6.283);vcx.stroke()}
+ /* remember this frame for the trails (the floor bars stay out of them) */
+ vfx.globalCompositeOperation='copy';vfx.drawImage(vcv,0,0);
+ /* mirrored spectrum bars along the floor, with a reflection */
+ {const by=H*.9,n=VB*2,bw=W/n,hm=H*.13;
+  for(let i=0;i<n;i++){const k=Math.abs(i-n/2+.5)|0,v=vSm[Math.min(VB-1,k)],h=Math.max(2,v*hm),x=i*bw+bw*.15,w=bw*.7,cc=vHSL(vHue+k*4,90,62);
+   vcx.fillStyle=vRGB(cc,.35+v*.35);vcx.fillRect(x,by-h,w,h);vcx.fillStyle=vRGB(cc,.08+v*.08);vcx.fillRect(x,by+2,w,h*.45)}}
+ if(live){vcx.beginPath();const by=H*.9,amp=H*.04;for(let i=0;i<tbuf.length;i+=4){const x=i/tbuf.length*W,y=by+(tbuf[i]-128)/128*amp;i?vcx.lineTo(x,y):vcx.moveTo(x,y)}
+  vcx.strokeStyle=vRGB(c1,.2+vBass*.25);vcx.lineWidth=1.2+vBass;vcx.stroke()}
+ vcx.globalCompositeOperation='source-over';
+ const vg=vcx.createRadialGradient(X,Y,M*.4,X,Y,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');vcx.fillStyle=vg;vcx.fillRect(0,0,W,H);
  vRaf=requestAnimationFrame(vDraw);
 }
 
