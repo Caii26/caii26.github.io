@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Terminal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='3' width='22' height='18' rx='4' fill='%232a2d40'/%3E%3Cpath d='M6 9l3 3-3 3' fill='none' stroke='%23f6b6cb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 16h6' stroke='%23b9aef5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap">
+<style>
+/* Terminal: a riced Linux desktop. Frosted tiled windows over Cai's wallpaper. */
+:root{--fg:#ebe7f7;--dim:#a3a0c2;--ac:#b9aef5;--pk:#f6b6cb;--pe:#f8cba6;--mi:#a8e6cf;--bl:#9cc0f5;--rd:#f597a8;--win:rgba(28,30,48,.5);--solid:rgba(28,30,48,.9);--ink:#1b1c2b;--gap:12px;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1c2b}
+body{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--fg);font-size:clamp(12.5px,.92vw,15px);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+#wall{position:fixed;inset:-24px;background:#2a2d40 url(wall/yuugure.jpg) center/cover no-repeat;transition:filter 1.2s,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+body.boot #wall,body.off #wall{filter:brightness(.22) blur(8px) saturate(.6);transform:scale(1.05)}
+.glass{background:var(--win);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);backdrop-filter:blur(22px) saturate(1.6) brightness(.92);-webkit-backdrop-filter:blur(22px) saturate(1.6) brightness(.92);box-shadow:0 14px 44px rgba(10,8,30,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+.noblur .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--solid)}
+#desk{position:fixed;inset:0;padding:var(--gap);padding-top:max(var(--gap),env(safe-area-inset-top));display:grid;grid-template-rows:auto 1fr;gap:var(--gap);visibility:hidden}
+#desk.up{visibility:visible}
+#desk.up>*,#desk.up #main>*,#desk.up #side>*{animation:pop .7s cubic-bezier(.2,1.25,.35,1) backwards}
+#desk.up #main>.win{animation-delay:.12s}#desk.up #side>:nth-child(1){animation-delay:.24s}#desk.up #side>:nth-child(2){animation-delay:.34s}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.calm *{animation:none!important;transition:none!important}
+/* ---- bar ---- */
+#bar{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:999px;min-width:0}
+.mod{padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.07);white-space:nowrap;display:inline-flex;align-items:center;gap:8px;border:0}
+button.mod{cursor:pointer}button.mod:hover,button.mod:focus-visible{background:rgba(255,255,255,.17);outline:none}
+.ws{display:flex;gap:5px;padding:3px 6px}
+.ws button{height:22px;min-width:22px;padding:0 6px;border-radius:999px;border:0;background:rgba(255,255,255,.1);cursor:pointer;font-size:.8em;color:var(--dim);transition:min-width .3s,background .3s}
+.ws button.on{background:var(--ac);color:var(--ink);min-width:44px;font-weight:800}
+.ws button:hover{background:rgba(255,255,255,.22)}
+#bar .mid{margin:0 auto;font-weight:600}
+#np{max-width:26vw;overflow:hidden;text-overflow:ellipsis;color:var(--pk)}
+#np:empty{display:none}
+#vol input{width:88px;accent-color:var(--pk);cursor:pointer;height:14px}
+#lvl{color:var(--pe)}
+#pw{color:var(--rd)}
+/* ---- tiles ---- */
+#main{display:grid;grid-template-columns:1fr minmax(290px,29%);gap:var(--gap);min-height:0}
+.nopanels #main{grid-template-columns:1fr}.nopanels #side{display:none}
+#side{display:grid;grid-template-rows:minmax(150px,36%) 1fr;gap:var(--gap);min-height:0}
+.win{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.wh{display:flex;align-items:center;gap:8px;padding:9px 13px 3px;font-size:.82em;color:var(--dim);flex:none}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--rd);display:block}.dots i:nth-child(2){background:var(--pe)}.dots i:nth-child(3){background:var(--mi)}
+.wh .t{flex:1;text-align:center;margin-right:51px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---- terminal ---- */
+#scr{flex:1;overflow-y:auto;padding:4px 18px 16px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;overflow-wrap:anywhere;cursor:text}
+#out>div{animation:ln .18s ease-out backwards}
+@keyframes ln{from{opacity:0;transform:translateY(3px)}}
+pre{font:inherit;margin:0;white-space:pre-wrap}
+.ac{color:var(--ac)}.pk{color:var(--pk)}.pe{color:var(--pe)}.mi{color:var(--mi)}.bl{color:var(--bl)}.rd{color:var(--rd)}.dim{color:var(--dim)}.b{font-weight:800}
+.lk{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:3px;border-radius:4px}
+.lk:hover,.lk.sel{background:rgba(255,255,255,.14);text-decoration-color:currentColor;outline:none}
+.pr{display:flex;align-items:center;flex-wrap:wrap;margin-top:10px;row-gap:2px}
+.pr .h{color:var(--dim);margin-right:4px}
+.seg{display:inline-block;padding:0 13px 0 17px;margin-right:-3px;color:var(--ink);font-weight:800;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%,9px 50%)}
+.seg:first-of-type{padding-left:11px;border-radius:7px 0 0 7px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.s1{background:var(--pk)}.s2{background:var(--ac)}.s3{background:var(--pe)}
+.inl{display:flex;white-space:pre-wrap}
+.inl .h{color:var(--dim)}.inl .ar{color:var(--mi);font-weight:800;margin-right:.6em}
+#line{position:relative}
+#cmd{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;border:0;background:none;color:transparent;caret-color:transparent;padding:0}
+.cur{background:var(--pk);color:var(--ink);border-radius:2px;animation:blink 1.1s steps(1) infinite}
+.blur-in .cur{background:transparent;outline:1px solid var(--pk);color:inherit;animation:none}
+@keyframes blink{50%{background:transparent;color:inherit}}
+.ls{display:grid;grid-template-columns:max-content 1fr;gap:1px 2.2em;margin:4px 0}
+.ls .d{color:var(--dim)}
+.grid{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0}
+.box{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:8px 0;background:rgba(255,255,255,.04);max-width:820px}
+.ff{display:flex;gap:22px;align-items:flex-start;margin:8px 0;flex-wrap:wrap}
+.ff img.me{width:148px;height:148px;border-radius:16px;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:0 1em}
+.kv b{color:var(--ac)}
+.pal{display:flex;gap:4px;margin-top:8px}.pal i{width:26px;height:14px;border-radius:4px;display:block}
+.av{position:relative;flex:none}
+.av img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.av .st{position:absolute;right:2px;bottom:4px;width:22px;height:22px;border-radius:50%;background:#e8404a;border:3px solid #24263a}
+.av .st::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:3px;margin-top:-1.5px;background:#111;border-radius:2px}
+.bub{display:inline-block;background:rgba(255,255,255,.1);border-radius:12px 12px 12px 3px;padding:2px 12px;margin:4px 0}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.pills div{background:rgba(255,255,255,.07);border-radius:10px;padding:6px 14px;text-align:center}
+.pills b{display:block;font-size:1.25em;color:var(--pe)}.pills small{color:var(--dim)}
+.games{display:flex;flex-direction:column;gap:8px}
+.game{display:flex;gap:12px;align-items:center}
+.game .art{width:120px;height:56px;border-radius:8px;flex:none;position:relative;overflow:hidden;display:grid;place-items:center;font-weight:800;color:rgba(255,255,255,.85)}
+.game .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game .gi{flex:1;min-width:0}
+.hb{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:3px 0;overflow:hidden}
+.hb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pk),var(--ac))}
+.srv{display:flex;gap:16px;align-items:center}
+.srv img{width:72px;height:72px;border-radius:14px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.thumbs img{width:110px;height:76px;object-fit:cover;border-radius:8px;cursor:pointer}
+.err{color:var(--rd)}
+.pan{color:var(--rd);font-weight:600}
+.shake{animation:shk .08s linear 14!important}
+@keyframes shk{25%{translate:4px -2px}75%{translate:-4px 2px}}
+/* ---- side: cava + player ---- */
+#cava{flex:1;width:100%;min-height:0;cursor:zoom-in}
+#pl{flex:1;overflow:auto;padding:2px 14px 12px;scrollbar-width:thin}
+#pl .tr{display:flex;gap:10px;padding:5px 8px;border-radius:8px;cursor:pointer;align-items:baseline}
+#pl .tr:hover{background:rgba(255,255,255,.09)}
+#pl .tr.on{background:rgba(246,182,203,.16);color:var(--pk)}
+#pl .tr .n{color:var(--dim);width:1.6em;flex:none}
+#pl .tr small{display:block;color:var(--dim);font-size:.85em}
+#pl .now{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06)}
+#pl .now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pl .prog{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px 0 4px;overflow:hidden;cursor:pointer}
+#pl .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pk),var(--ac));border-radius:3px}
+#pl .tm{display:flex;justify-content:space-between;font-size:.82em;color:var(--dim)}
+#pl .ctl{display:flex;gap:6px;justify-content:center;margin-top:8px}
+#pl .ctl button{border:0;background:rgba(255,255,255,.08);border-radius:999px;padding:3px 13px;cursor:pointer}
+#pl .ctl button:hover{background:rgba(255,255,255,.18)}
+/* ---- floating windows (apps) ---- */
+#shade{position:fixed;inset:0;background:rgba(10,8,25,.25);z-index:20}
+#app{position:fixed;left:50%;top:52%;translate:-50% -50%;width:min(880px,94vw);max-height:86vh;z-index:21;animation:pop .45s cubic-bezier(.2,1.25,.35,1) backwards}
+#app .wh .dots i:first-child{cursor:pointer}
+#appb{overflow:auto;padding:10px 18px 18px;font-family:inherit}
+#shade[hidden],#app[hidden]{display:none}
+#appb .ap .chip:hover,#appb .ap .chip.on{background:rgba(255,255,255,.2)}
+#appb .ap input,#appb .ap textarea,#appb .ap select{background:rgba(10,10,25,.35)}
+/* ---- toasts ---- */
+#toasts{position:fixed;right:calc(var(--gap) + 4px);top:64px;z-index:40;display:flex;flex-direction:column;gap:8px;width:min(340px,86vw);pointer-events:none}
+.tst{padding:10px 14px;border-left:4px solid var(--ac);animation:tin .35s cubic-bezier(.2,1.2,.35,1) backwards}
+.tst b{display:block;color:var(--ac)}.tst span{color:var(--dim);font-size:.9em}
+.tst.bye{opacity:0;transform:translateX(20px);transition:.4s}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}}
+/* ---- full screen layers ---- */
+#fx,#sl,#off,#boot{position:fixed;inset:0;display:none}
+#fx{z-index:30;background:rgba(14,12,28,.5);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);cursor:zoom-out}
+#fx canvas{width:100%;height:100%;display:block}
+#fx .cap{position:absolute;left:28px;bottom:22px;color:var(--fg);opacity:.85}
+#fx .cap small{display:block;color:var(--dim)}
+#fx.saver{background:rgba(10,8,22,.82);cursor:none}
+#sl{z-index:30;background:#0c0b14;overflow:hidden}
+#sl .bg{position:absolute;inset:-40px;background:center/cover;filter:blur(30px) brightness(.5);transition:background-image .8s}
+#sl img{position:absolute;inset:0;margin:auto;max-width:92%;max-height:86%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:opacity .8s}
+#sl .cap{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:var(--dim)}
+#off{z-index:45;background:#000;place-items:center;text-align:center;color:#5a5870;cursor:pointer}
+#boot{z-index:44;padding:28px 34px;overflow:hidden;font-size:.95em}
+#boot .ok{color:var(--mi);font-weight:800}
+.on-l{display:block!important}#off.on-l{display:grid!important}
+@media (max-width:860px){#main{grid-template-columns:1fr}#side{display:none}.hs{display:none!important}#np{max-width:40vw}.wh .t{margin-right:0}}
+@media (max-width:520px){#bar .mid{display:none}.ws button{min-width:20px}.ff img.me{width:96px;height:96px}}
+</style>
+</head>
+<body class="boot">
+<div id="wall"></div>
+<div id="desk">
+ <div id="bar" class="glass">
+  <div class="mod ws" id="ws"></div>
+  <span class="mod hs dim" id="title">~</span>
+  <span class="mod mid" id="clock"></span>
+  <button class="mod" id="np" title="Music"></button>
+  <span class="mod" id="vol"><button id="mute" style="background:none;border:0;padding:0;cursor:pointer" aria-label="Mute">🔊</button><input type="range" min="0" max="100" aria-label="Volume"></span>
+  <button class="mod hs" id="lvl" title="Trophies"></button>
+  <button class="mod" id="pw" aria-label="Power menu" title="Power">⏻</button>
+ </div>
+ <div id="main">
+  <div class="win glass" id="term"><div class="wh"><div class="dots"><i></i><i></i><i></i></div><div class="t" id="wt">cai@purr: ~</div></div>
+   <div id="scr"><div id="out"></div>
+    <div class="pr" id="ps"></div>
+    <div class="inl" id="line"><span class="h">╰─</span><span class="ar">❯</span><span id="ty"></span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command"></div>
+   </div>
+  </div>
+  <div id="side">
+   <div class="win glass"><div class="wh"><div class="dots"><i></i><i></i><i></i></div><div class="t">cava</div></div><canvas id="cava" title="Full screen visualiser"></canvas></div>
+   <div class="win glass"><div class="wh"><div class="dots"><i></i><i></i><i></i></div><div class="t">ncmpcpp</div></div><div id="pl"></div></div>
+  </div>
+ </div>
+</div>
+<div id="toasts"></div>
+<div id="shade" hidden></div>
+<div id="app" class="win glass" hidden><div class="wh"><div class="dots"><i title="Close"></i><i></i><i></i></div><div class="t" id="appt"></div></div><div id="appb"></div></div>
+<div id="fx"><canvas></canvas><div class="cap"></div></div>
+<div id="sl"><div class="bg"></div><img alt=""><div class="cap"></div></div>
+<div id="boot"></div>
+<div id="off"><div><div style="font-size:2em;margin-bottom:10px">⏻</div>System halted.<br><small>Click or press any key to power on</small></div></div>
+<script src="apps.js"></script>
+<script src="piano.js"></script>
+<script src="chooser.js"></script>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- colour schemes (the wallpaper stays, the terminal colours change) ---------- */
+const SCHEMES={
+ sunset:{n:'Sunset (matches the wallpaper)',fg:'#ebe7f7',dim:'#a3a0c2',ac:'#b9aef5',pk:'#f6b6cb',pe:'#f8cba6',mi:'#a8e6cf',bl:'#9cc0f5',rd:'#f597a8',win:'rgba(28,30,48,.5)',solid:'rgba(28,30,48,.92)',ink:'#1b1c2b'},
+ catppuccin:{n:'Catppuccin Mocha',fg:'#cdd6f4',dim:'#9399b2',ac:'#cba6f7',pk:'#f5c2e7',pe:'#fab387',mi:'#a6e3a1',bl:'#89b4fa',rd:'#f38ba8',win:'rgba(30,30,46,.5)',solid:'rgba(30,30,46,.94)',ink:'#11111b'},
+ rosepine:{n:'Rosé Pine',fg:'#e0def4',dim:'#908caa',ac:'#c4a7e7',pk:'#ebbcba',pe:'#f6c177',mi:'#9ccfd8',bl:'#9ccfd8',rd:'#eb6f92',win:'rgba(25,23,36,.5)',solid:'rgba(25,23,36,.94)',ink:'#191724'},
+ nord:{n:'Nord',fg:'#eceff4',dim:'#9aa5b8',ac:'#88c0d0',pk:'#b48ead',pe:'#ebcb8b',mi:'#a3be8c',bl:'#81a1c1',rd:'#bf616a',win:'rgba(46,52,64,.5)',solid:'rgba(46,52,64,.94)',ink:'#2e3440'},
+ gruvbox:{n:'Gruvbox',fg:'#ebdbb2',dim:'#a89984',ac:'#d3869b',pk:'#d3869b',pe:'#fe8019',mi:'#b8bb26',bl:'#83a598',rd:'#fb4934',win:'rgba(40,40,40,.55)',solid:'rgba(40,40,40,.95)',ink:'#1d2021'}
+};
+const DEF={sc:'sunset',keys:true,blur:true,panels:true,saver:true,h24:true,anim:true};
+let C={...DEF};try{Object.assign(C,JSON.parse(LS.get('purrTerm','{}')))}catch(e){}
+if(!SCHEMES[C.sc])C.sc='sunset';
+const saveC=()=>LS.set('purrTerm',JSON.stringify(C));
+/* volume and sound effects are shared with Purr OS, PawStation4 and the Choose User screen */
+let shared={};try{shared=JSON.parse(LS.get('caiOS.v1','{}'))||{}}catch(e){}
+let VOL=shared.vol!=null?+shared.vol:Math.round(+LS.get('caiVol','0.8')*100||80),MUTE=!!shared.mute,SFX=LS.get('caiSfx','1')!=='0';
+function saveShared(){let j=null;try{j=JSON.parse(LS.get('caiOS.v1','null'))}catch(e){}
+ if(j){j.vol=VOL;j.mute=MUTE;j.sfx=SFX;LS.set('caiOS.v1',JSON.stringify(j))}
+ LS.set('caiVol',String(MUTE?0:VOL/100));LS.set('caiSfx',SFX?'1':'0')}
+function applyLook(){const s=SCHEMES[C.sc],r=document.documentElement.style;
+ for(const k of ['fg','dim','ac','pk','pe','mi','bl','rd','win','solid','ink'])r.setProperty('--'+k,s[k]);
+ document.body.classList.toggle('noblur',!C.blur);document.body.classList.toggle('nopanels',!C.panels);
+ document.documentElement.classList.toggle('calm',RM||!C.anim);fitCava()}
+
+/* ---------- data (the same things as Purr OS and about_me) ---------- */
+const TRACKS=[
+ {t:'Daidaiiro no Hi',s:'Aoi (Koi) cover',f:'daidaiiro-no-hi.mp3',file:'music/Aoi%2C%20Koi%2C%20Daidaiiro%20No%20Hi%20%5Bcover%5D.mp3'},
+ {t:'Lain is Lain, I am me',s:'Crystal Castles · Untrust Us',f:'lain-is-lain.mp3',file:'music/Lain%20is%20Lain%2C%20I%20am%20me%20%28%20Crystal%20castles%20-%20Untrust%20us%20%29.mp3'},
+ {t:'Take Me Back to Eden',s:'Sleep Token · MAPHRA vocal cover',f:'take-me-back-to-eden.mp3',file:'music/Sleep%20Token%20-%20Take%20Me%20Back%20To%20Eden%20%28MAPHRA%20Vocal%20Cover%29.mp3'}
+];
+/* keep this list the same as the one in index.html (trophies are shared between the UIs) */
+const TROPHIES=[
+ ['welcome','Welcome home','Sign in to Purr OS','b'],
+ ['explorer','Explorer','Visit every category','s'],
+ ['dj','Bedroom DJ','Play one of the music tracks','b'],
+ ['decorator','Interior designer','Change the theme colour','b'],
+ ['curious','Curious','Open the options menu','b'],
+ ['classic','Old soul','Switch to the classic start-up sound','b'],
+ ['night','Night owl','Visit between midnight and 4am','s'],
+ ['sweeper','Graveyard keeper','Clear a game of Gravesweeper','g'],
+ ['typer','Keyboard warrior','Finish a Typer run','s'],
+ ['organ','Phantom of the organ','Finish a song on the Organ','g'],
+ ['omen','Fortune seeker','Draw your Daily Omen','b'],
+ ['runes','Rune reader','Write something in runes','b'],
+ ['pigeon','Pigeon post','Send Cai a message','s'],
+ ['chaos','You were warned','Click do_not_click.exe','b'],
+ ['viz','Light show','Open the music visualiser','b'],
+ ['slides','Gallery opening','Watch a photo slideshow','b'],
+ ['pianist','Piano cat','Play 50 notes on the Piano','b'],
+ ['gen','Next generation','Sign in to PawStation4','b'],
+ ['rice','Riced','Sign in to Terminal','b'],
+ ['sudo','Not in the sudoers file','Try to become root in Terminal','b'],
+ ['plat','Completionist','Earn every other trophy','p']
+];
+const GRADE={b:['Bronze',15,'#d49a6a'],s:['Silver',30,'#c8d0dc'],g:['Gold',90,'#f3cf6a'],p:['Platinum',180,'#b9d6ff']};
+const loadGot=()=>{try{return JSON.parse(LS.get('caiOS.trophies','{}'))||{}}catch(e){return{}}};
+let got=loadGot();
+const tpoints=()=>TROPHIES.reduce((n,x)=>n+(got[x[0]]?GRADE[x[3]][1]:0),0);
+const tlevel=()=>{const p=tpoints();return{lv:1+Math.floor(p/100),pct:p%100,p}};
+const FRIENDS=[{
+ name:'sleepy trippy',id:'sleepy-trippy',avatar:'friends/sleepy-trippy.jpg',msg:'awtism.',status:'Do not disturb · on Steam',asOf:'14 Dec 2026',games:114,completed:10,
+ trophies:['welcome','explorer','dj','decorator','curious','night','sweeper','omen'],
+ top:[
+  {id:438100,n:'VRChat',h:10944.5,c:['#3c7cff','#0d1e4a']},
+  {id:730,n:'Counter-Strike 2',h:556.3,a:[1,1],c:['#f0a030','#3a2408']},
+  {id:3405690,n:'EA Sports FC 26',h:476,a:[13,43],c:['#3fd0a0','#0b2a22']},
+  {id:393380,n:'Squad',h:416.9,c:['#b0a070','#2a2410']},
+  {id:2767030,n:'Marvel Rivals',h:292.7,a:[26,49],c:['#e04848','#3a0c0c']},
+  {id:271590,n:'Grand Theft Auto V Legacy',h:220.1,a:[77,77],c:['#6ac060','#142a10']}
+ ]}];
+const SPECS=`========================================
+            CAI'S PC SPECS
+========================================
+
+CPU ......... AMD Ryzen 7 9800X3D
+GPU ......... ASUS ROG Astral RTX 5090 OC
+RAM ......... 64GB DDR5 6000MHz
+STORAGE ..... 3TB SSD
+
+MONITOR ..... LG 27" 1440p 480Hz
+
+VR .......... Valve Index
+TRACKERS .... 3x Vive Tracker 3.0
+
+KEYBOARD .... Wooting 60HE
+MOUSE ....... Logitech Pro X2 Superstrike
+WHEEL ....... Thrustmaster T150 (T-GT Edition)
+
+----------------------------------------
+sleep.exe ... not installed
+monster.dll . always loaded`;
+const nf=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
+const L=(label,cmd,cls)=>`<a class="lk${cls?' '+cls:''}" data-c="${esc(cmd==null?label:cmd)}" tabindex="-1">${esc(label)}</a>`;
+const ext=(u,label)=>`<a class="lk pe" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
+const denied=(n,d)=>`<span class="rd b">permission denied:</span> ${esc(n)} is private. Only Cai holds the key.<br><span class="dim">${esc(d)}</span>`;
+const srv=(n,img,a,d)=>`<div class="srv"><img src="${img}" alt=""><div><span class="ac b">${n}</span><br>${a}<br><span class="dim">${d}</span></div></div>`;
+
+/* the file system: each folder is one of the categories from the console menus */
+const FS=[
+ {n:'profile',items:()=>[
+  {f:'cai',k:'x',d:'Profile card',app:'profile',title:'profile'},
+  {f:'trophies',k:'x',d:()=>`Level ${tlevel().lv} · ${Object.keys(got).length} of ${TROPHIES.length} earned`,run:()=>trophies()},
+  {f:'specs.txt',k:'t',d:'pc_specs.txt',txt:()=>`<pre>${esc(SPECS)}</pre>`},
+  {f:'calendar',k:'x',d:'Days since Cai last slept: ∞',app:'calendar',title:'calendar'},
+  {f:'poweroff',k:'x',d:'Shut down',run:()=>poweroff()}]},
+ {n:'settings',items:()=>[
+  {f:'setup',k:'x',d:'Every setting on one page',run:()=>settings()},
+  {f:'theme',k:'c',d:()=>SCHEMES[C.sc].n,run:()=>theme([])},
+  {f:'sound-effects',k:'c',d:()=>SFX?'on':'off',run:()=>tog('sound')},
+  {f:'typing-clicks',k:'c',d:()=>C.keys?'on':'off',run:()=>tog('keys')},
+  {f:'frosted-glass',k:'c',d:()=>C.blur?'on':'off',run:()=>tog('blur')},
+  {f:'side-panels',k:'c',d:()=>C.panels?'on':'off',run:()=>tog('panels')},
+  {f:'animations',k:'c',d:()=>C.anim?'full':'calm',run:()=>tog('anim')},
+  {f:'screensaver',k:'c',d:()=>C.saver?'pipes after 3 minutes idle':'off',run:()=>tog('saver')},
+  {f:'clock',k:'c',d:()=>C.h24?'24-hour':'12-hour',run:()=>tog('clock')},
+  {f:'switch-user',k:'x',d:'Back to Choose Website UI',run:()=>switchUser()},
+  {f:'reset',k:'x',d:'Back to the defaults',run:()=>reset()}]},
+ {n:'photos',items:()=>[
+  {f:'slideshow',k:'x',d:()=>photos.length?photos.length+' photo'+(photos.length>1?'s':'')+' · with music':'Add some photos first',run:()=>slides()},
+  {f:'add-photos',k:'x',d:'Pick pictures from your PC (they stay in this browser)',run:()=>addPhotos()},
+  {f:'clear-photos',k:'x',d:'Remove them all',run:()=>clearPhotos()},
+  ...photos.map((p,i)=>({f:p.name.toLowerCase().replace(/\s+/g,'-'),k:'i',d:'image',run:()=>slides(i)}))]},
+ {n:'music',items:()=>[
+  ...TRACKS.map((t,k)=>({f:t.f,k:'m',d:()=>playing===k?'♪ now playing':t.t+' — '+t.s,run:()=>play(k)})),
+  {f:'cava',k:'x',d:'Full screen visualiser',run:()=>viz()},
+  {f:'mixtape',k:'l',d:'My desktop music app',txt:()=>denied('Mixtape','A comfy little desktop music app I made for my own PC. It lives on my computer, not on this site.')},
+  {f:'stop',k:'x',d:'Back to silence',run:()=>stop()},
+  {f:'load-songs',k:'x',d:()=>{const n=Object.keys(songUrls).length;return n?n+' of '+TRACKS.length+' loaded in this browser':'Play your own copies of these songs'},run:()=>loadHelp()}]},
+ {n:'servers',items:()=>[
+  {f:'hearth',k:'s',d:'Minecraft modded server dashboard',txt:()=>srv('Hearth','icons/hearth.png','Minecraft modded server dashboard.',"A comfy dark grey and pastel pink dashboard for running the group's modded Minecraft server.")},
+  {f:'garage',k:'s',d:'BeamMP server launcher',txt:()=>srv('Garage','icons/garage.png','BeamMP server launcher.','Starts the BeamNG multiplayer server and manages its mods.')},
+  {f:'paddock',k:'s',d:'Assetto Corsa server manager',txt:()=>srv('Paddock','icons/paddock.png','Assetto Corsa server manager.','Runs the Assetto Corsa servers for drift and touge nights.')},
+  {f:'longhouse',k:'s',d:'Valheim server manager',txt:()=>srv('Longhouse','icons/longhouse.png','Valheim server manager.','Keeps the busy Valheim world running, backups included.')}]},
+ {n:'arcade',items:()=>[
+  {f:'gravesweeper',k:'x',d:'Dig up the land, avoid the graves',app:'sweeper'},
+  {f:'typer',k:'x',d:'30-second typing test',app:'typer'},
+  {f:'piano',k:'x',d:'61 keys · real piano sounds',run:()=>piano()},
+  {f:'organ',k:'x',d:'Free play and a rhythm game',app:'organ'},
+  {f:'daily-omen',k:'x',d:'One card a day, same for everyone',app:'omen'},
+  {f:'runes',k:'x',d:'Plain text to runes and back',app:'runes'},
+  {f:'do_not_click',k:'x',d:'Do not run.',run:()=>chaos()}]},
+ {n:'projects',items:()=>[
+  {f:'osc-hub',k:'l',d:'private',txt:()=>denied("Cai's OSC Hub",'A comfy desktop app that launches and organises all my OSC apps.')},
+  {f:'drone-tricks',k:'l',d:'private',txt:()=>denied('Drone Tricks',"Tricks and levels for VRChat's Camera Drone, with an avatar level badge.")},
+  {f:'pedal-hud',k:'l',d:'private',txt:()=>denied('Pedal HUD','iRacing-style clutch, brake and throttle overlay.')},
+  {f:'kipfel',k:'l',d:'private',txt:()=>denied('Kipfel','A Tamagotchi-style desktop pet starring my character Kipfel.')},
+  {f:'graveyard.bin',k:'x',d:'7 object(s) · 0 regrets',app:'bin',title:'graveyard.bin'},
+  {f:'this-menu.txt',k:'t',d:'Terminal',txt:()=>`<span class="ac b">Terminal</span><br>A riced Linux desktop: frosted windows over a sunset street. The terminal twin of Purr OS, PawStation4 and about_me.`}]},
+ {n:'network',items:()=>[
+  {f:'steam',k:'u',d:'Caii26',url:'https://steamcommunity.com/id/Caii26/'},
+  {f:'vrchat',k:'u',d:'Come say hi in a world',url:'https://vrchat.com/home/user/usr_52a00d3c-9ac9-4c43-a58e-1ca5e859d94b'},
+  {f:'discord',k:'u',d:'Add me',url:'https://discord.com/users/239824816734076928'},
+  {f:'github',k:'u',d:'github.com/Caii26',url:'https://github.com/Caii26'},
+  {f:'about_me',k:'u',d:'The Win95 goth desktop version of this site',url:'https://caii26.github.io'}]},
+ {n:'friends',items:()=>[
+  {f:'message-box',k:'x',d:'Send Cai a message',app:'pigeon',title:'message box'},
+  {f:'you',k:'p',d:()=>'Level '+tlevel().lv+' · '+Object.keys(got).length+' trophies',run:()=>whoami()},
+  ...FRIENDS.map(fr=>({f:fr.id,k:'p',d:'“'+fr.msg+'” · do not disturb',run:()=>finger([fr.id])}))]},
+ {n:'contact',items:()=>[
+  {f:'pigeon',k:'x',d:'Send Cai a message on Discord',app:'pigeon'},
+  {f:'discord',k:'u',d:'Message me directly',url:'https://discord.com/users/239824816734076928'},
+  {f:'about.txt',k:'t',d:'Version 6.66 (build 3am)',txt:()=>`<span class="ac b">About Terminal</span><br>Version 6.66 (build 3am) · Made by Cai<br>This product is licensed to: <b>whoever is reading this</b><br><span class="dim">Physical memory available: not enough<br>Sleep available: 0 KB<br>© 2026 Cai. All souls reserved.</span>`}]}
+];
+const KIND={d:['bl b','/'],x:['mi b','*'],t:['fg',''],m:['pk',''],s:['ac b',''],l:['rd','  ⊘'],u:['pe',' ↗'],p:['pk b',''],c:['ac',''],i:['pe','']};
+const dirIx=n=>FS.findIndex(d=>d.n===n);
+let cwd=-1;const visited=new Set(JSON.parse(LS.get('purrTerm.seen','[]')||'[]'));
+
+/* ---------- audio ---------- */
+let AC=null,master,sfxBus,musBus,ana,fbuf,tbuf,noiseB,smp={};
+function audio(){
+ if(!AC){try{
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  master=AC.createGain();master.connect(AC.destination);
+  sfxBus=AC.createGain();sfxBus.connect(master);
+  musBus=AC.createGain();musBus.gain.value=.4;musBus.connect(master);
+  ana=AC.createAnalyser();ana.fftSize=2048;ana.smoothingTimeConstant=.5;musBus.connect(ana);
+  fbuf=new Uint8Array(ana.frequencyBinCount);tbuf=new Uint8Array(ana.fftSize);
+  noiseB=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);{const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  ['trophy','notify'].forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>smp[n]=b).catch(()=>{}));
+  applyVol();
+ }catch(e){AC=null}}
+ if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+ return AC;
+}
+function applyVol(){if(master)master.gain.value=MUTE?0:VOL/100*.9;if(sfxBus)sfxBus.gain.value=SFX?1:0;
+ $('#vol input').value=VOL;$('#mute').textContent=MUTE||!VOL?'🔇':VOL<40?'🔉':'🔊'}
+function blip(f,d,g,type,t0){const t=AC.currentTime+(t0||0),o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.005);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(sfxBus);o.start(t);o.stop(t+d+.02)}
+function tick(g,f,d){const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noiseB;b.type='bandpass';b.frequency.value=f;b.Q.value=1.4;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(a);a.connect(sfxBus);s.start(t,Math.random()*.3);s.stop(t+d+.01)}
+function sample(n,v){if(!smp[n])return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=smp[n];g.gain.value=v;s.connect(g);g.connect(sfxBus);s.start();return true}
+/* all quiet on purpose: soft clicks and little sine blips */
+const SX={
+ key:()=>tick(.035+Math.random()*.02,2400+Math.random()*1600,.016),
+ enter:()=>tick(.06,1300,.028),
+ ok:()=>{blip(880,.09,.025);blip(1320,.12,.02,'sine',.05)},
+ move:()=>blip(1180,.05,.012),
+ cat:()=>blip(990,.07,.016),
+ back:()=>blip(620,.1,.02),
+ error:()=>{blip(220,.16,.03,'triangle');blip(165,.22,.03,'triangle',.08)},
+ notify:()=>sample('notify',.35)||blip(1500,.1,.02),
+ trophy:()=>sample('trophy',.4)||(blip(1320,.12,.03),blip(1760,.16,.03,'sine',.1)),
+ chime:()=>{[523,659,784,1047].forEach((f,i)=>blip(f,.5,.018,'sine',i*.09))}
+};
+function sfx(k){if(!SFX||!audio())return;(SX[k]||SX.ok)()}
+
+/* ---------- songs and photos kept in this browser (same stores as Purr OS) ---------- */
+const songUrls={};let photos=[];
+function idb(name,store){const o={db:null,
+ open(){return new Promise(r=>{try{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore(store);q.onsuccess=()=>r(o.db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
+ put(k,v){return new Promise(r=>{if(!o.db)return r();try{const t=o.db.transaction(store,'readwrite'),s=t.objectStore(store);v?s.put(v,k):s.delete(k);t.oncomplete=r;t.onerror=r}catch(e){r()}})},
+ clear(){return new Promise(r=>{if(!o.db)return r();try{const t=o.db.transaction(store,'readwrite');t.objectStore(store).clear();t.oncomplete=r;t.onerror=r}catch(e){r()}})},
+ all(){return new Promise(r=>{if(!o.db)return r([]);try{const a=[],c=o.db.transaction(store).objectStore(store).openCursor();c.onsuccess=e=>{const x=e.target.result;if(x){a.push([x.key,x.value]);x.continue()}else r(a)};c.onerror=()=>r([])}catch(e){r([])}})}};return o}
+const MDB=idb('purrMusic','s'),PDB=idb('purrPhotos','p');
+MDB.open().then(()=>MDB.all()).then(a=>{a.forEach(([k,v])=>songUrls[k]=URL.createObjectURL(v.blob));drawPlayer()});
+PDB.open().then(()=>PDB.all()).then(a=>{photos=a.map(([k,v])=>({k,name:v.name,url:URL.createObjectURL(v.blob)}))});
+function pick(accept,multi){return new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multi;i.onchange=()=>r([...i.files]);i.click()})}
+
+/* ---------- music ---------- */
+let songEl=null,playing=-1;
+function play(k,auto){
+ if(!audio()||k<0||k>=TRACKS.length)return;
+ if(!songEl){songEl=new Audio();songEl.preload='auto';try{AC.createMediaElementSource(songEl).connect(musBus)}catch(e){}
+  songEl.onended=()=>{if(playing<0)return;play((playing+1)%TRACKS.length,true)}}
+ playing=k;const want=k;
+ songEl.onerror=()=>{if(playing!==want)return;playing=-1;bar();drawPlayer();
+  if(!auto)print(`<span class="err">mpv: cannot open ${esc(TRACKS[want].f)}</span> <span class="dim">· load your own copy with</span> ${L('load '+(want+1))}`)};
+ songEl.src=songUrls['song'+k]||TRACKS[k].file;songEl.play().catch(()=>{});
+ got=loadGot();award('dj');bar();drawPlayer();
+ if(!auto)print(`<span class="pk">♪</span> now playing <span class="b">${esc(TRACKS[k].t)}</span> <span class="dim">— ${esc(TRACKS[k].s)}</span>`);
+}
+function stop(quiet){if(songEl)songEl.pause();playing=-1;bar();drawPlayer();if(!quiet)print('<span class="dim">music stopped</span>')}
+function pause(){if(playing<0||!songEl)return;if(songEl.paused)songEl.play().catch(()=>{});else songEl.pause();drawPlayer()}
+async function loadSong(k){
+ if(!(k>=0&&k<TRACKS.length)){print('usage: load <1-'+TRACKS.length+'>');return}
+ const [f]=await pick('audio/*');if(!f)return;
+ await MDB.put('song'+k,{name:f.name,blob:f});if(songUrls['song'+k])URL.revokeObjectURL(songUrls['song'+k]);songUrls['song'+k]=URL.createObjectURL(f);
+ print(`<span class="mi">✓</span> loaded ${esc(f.name)} as ${esc(TRACKS[k].t)} <span class="dim">(kept in this browser only)</span>`);drawPlayer();play(k);
+}
+function loadHelp(){print('Pick your own copy of a song from your PC. It stays in this browser only and is never uploaded.');
+ print(TRACKS.map((t,k)=>L('load '+(k+1))+' <span class="dim">'+esc(t.t)+(songUrls['song'+k]?' · loaded':'')+'</span>').join('<br>'))}
+const mm=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+function drawPlayer(){
+ const t=playing>=0?TRACKS[playing]:null,paused=songEl&&songEl.paused;
+ $('#pl').innerHTML=`<div class="now"><b class="${t?'pk':'dim'}">${t?esc(t.t):'nothing playing'}</b><small class="dim">${t?esc(t.s):'pick a song below'}</small>
+  <div class="prog" id="prog"><i></i></div><div class="tm"><span id="tcur">0:00</span><span id="tdur">0:00</span></div>
+  <div class="ctl"><button data-c="prev" aria-label="Previous">⏮</button><button data-c="${t?'pause':'play 1'}" aria-label="Play or pause">${t&&!paused?'⏸':'▶'}</button><button data-c="next" aria-label="Next">⏭</button><button data-c="stop" aria-label="Stop">■</button><button data-c="cava" aria-label="Visualiser">✦</button></div></div>`+
+  TRACKS.map((x,k)=>`<div class="tr${k===playing?' on':''}" data-c="play ${k+1}"><span class="n">${k===playing?'♪':k+1}</span><div>${esc(x.t)}<small>${esc(x.s)}</small></div></div>`).join('');
+ $('#prog').onclick=e=>{if(!songEl||playing<0||!isFinite(songEl.duration))return;const r=e.currentTarget.getBoundingClientRect();songEl.currentTime=(e.clientX-r.left)/r.width*songEl.duration};
+}
+$('#pl').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){sfx('ok');exec(c.dataset.c,true)}});
+
+/* ---------- output ---------- */
+const OUT=$('#out'),SCR=$('#scr'),IN=$('#cmd'),TY=$('#ty');
+function print(html,cls){const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;OUT.appendChild(d);while(OUT.children.length>500)OUT.firstChild.remove();
+ requestAnimationFrame(()=>SCR.scrollTop=SCR.scrollHeight);return d}
+const path=()=>cwd<0?'~':'~/'+FS[cwd].n;
+function promptHTML(){return `<span class="h">╭─</span><span class="seg s1">cai@purr</span><span class="seg s2">${esc(path())}</span>${playing>=0?`<span class="seg s3">♪ ${esc(TRACKS[playing].t)}</span>`:''}`}
+function prompt(){$('#ps').innerHTML=promptHTML();$('#wt').textContent='cai@purr: '+path();$('#title').textContent=path();
+ $('#ws').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===(cwd<0?'~':FS[cwd].n)))}
+function render(){const v=IN.value,p=IN.selectionStart==null?v.length:IN.selectionStart;
+ TY.innerHTML=esc(v.slice(0,p))+'<span class="cur">'+(v[p]?esc(v[p]):' ')+'</span>'+esc(v.slice(p+1))}
+IN.addEventListener('focus',()=>document.body.classList.remove('blur-in'));
+IN.addEventListener('blur',()=>document.body.classList.add('blur-in'));
+['input','keyup','click','select'].forEach(ev=>IN.addEventListener(ev,render));
+const focusIn=()=>{if(matchMedia('(pointer:coarse)').matches)return;IN.focus({preventScroll:true})};
+
+/* ---------- running commands ---------- */
+const hist=JSON.parse(LS.get('purrTerm.hist','[]')||'[]');let hi=hist.length;
+function split(s){const a=[];s.replace(/"([^"]*)"|'([^']*)'|(\S+)/g,(m,x,y,z)=>{a.push(x!=null?x:y!=null?y:z)});return a}
+function exec(line,echo){
+ line=String(line).trim();
+ if(echo!==false)print(`<div class="pr" style="margin-top:8px">${promptHTML()}</div><div class="inl"><span class="h">╰─</span><span class="ar">❯</span>${esc(line)}</div>`);
+ if(!line){prompt();return}
+ if(hist[hist.length-1]!==line){hist.push(line);if(hist.length>80)hist.shift();LS.set('purrTerm.hist',JSON.stringify(hist))}hi=hist.length;
+ for(const part of line.split(/\s*(?:&&|;)\s*/)){if(part)one(part)}
+ prompt();
+}
+function one(part){
+ const a=split(part);let c=(a.shift()||'').toLowerCase();
+ if(c==='sudo'){sudo(a);return}
+ if(/^cd\.\.$/.test(c)){cd(['..']);return}
+ const f=CMD[c];if(f){f(a,part);return}
+ const e=resolve(c);if(e){run(e,a);return}
+ const d=dirFrom(c);if(d!==null){cd([c]);return}
+ sfx('error');print(`<span class="err">purrsh: command not found: ${esc(c)}</span> <span class="dim">· try</span> ${L('help')}`);
+}
+function dirFrom(p){p=String(p).toLowerCase().replace(/^~\/?|^\/+/,'').replace(/\/+$/,'');if(p===''||p==='~'||p==='home')return -1;const i=dirIx(p);return i<0?null:i}
+function entries(i){return FS[i].items()}
+function resolve(name){
+ name=String(name).toLowerCase().replace(/^\.\//,'').replace(/^~\//,'');
+ let di=cwd;if(name.includes('/')){const [d,f]=name.split('/');const x=dirFrom(d);if(x===null||x<0||!f)return null;di=x;name=f}
+ const m=(i)=>entries(i).find(e=>e.f===name||e.f.replace(/\.[a-z0-9]+$/,'')===name);
+ if(di>=0){const e=m(di);if(e)return e}
+ for(let i=0;i<FS.length;i++){const e=m(i);if(e)return e}
+ return null;
+}
+function run(e,args){
+ if(e.app)return openApp(e.app,e.title||e.f);
+ if(e.url){print(`opening ${ext(e.url,e.url.replace(/^https:\/\//,''))}`);try{window.open(e.url,'_blank','noopener')}catch(x){}return}
+ if(e.txt){const t=e.txt();print(e.k==='s'?`<div class="box">${t}</div>`:t);return}
+ if(e.run)return e.run(args||[]);
+}
+function visit(n){visited.add(n);LS.set('purrTerm.seen',JSON.stringify([...visited]));if(FS.every(d=>visited.has(d.n)))award('explorer')}
+function cd(a){
+ const p=(a[0]||'~');let i=p==='..'||p==='../'?-1:dirFrom(p);
+ if(p.startsWith('../')&&p.length>3)i=dirFrom(p.slice(3));
+ if(i===null){sfx('error');print(`<span class="err">cd: no such file or directory: ${esc(p)}</span>`);return}
+ cwd=i;sfx('cat');if(i>=0)visit(FS[i].n);prompt();ls([]);
+}
+function ls(a){
+ let i=cwd;if(a[0]&&!a[0].startsWith('-')){const x=dirFrom(a[0]);if(x===null){print(`<span class="err">ls: cannot access '${esc(a[0])}': No such file or directory</span>`);return}i=x}
+ if(i<0){print(`<div class="ls">`+FS.map(d=>`${L(d.n+'/','cd '+d.n,'bl b')}<span class="d">${entries(FS.indexOf(d)).length} items</span>`).join('')+`${L('readme.txt','help')}<span class="d">start here</span></div>`);return}
+ const pre=i===cwd?'':FS[i].n+'/';
+ print(`<div class="ls">`+entries(i).map(e=>{const k=KIND[e.k]||KIND.t,d=typeof e.d==='function'?e.d():e.d;
+  return `<a class="lk ${k[0]}" data-c="${esc('./'+pre+e.f)}" tabindex="-1">${esc(e.f)}${esc(k[1])}</a><span class="d">${esc(d||'')}</span>`}).join('')+`</div>`);
+}
+function tree(){let s='<span class="bl b">~</span>\n';FS.forEach((d,j)=>{const last=j===FS.length-1,es=entries(j);s+=(last?'└── ':'├── ')+L(d.n+'/','cd '+d.n,'bl b')+'\n';
+ es.forEach((e,k)=>{s+=(last?'    ':'│   ')+(k===es.length-1?'└── ':'├── ')+`<a class="lk ${(KIND[e.k]||KIND.t)[0]}" data-c="${esc('./'+d.n+'/'+e.f)}" tabindex="-1">${esc(e.f)}</a>\n`})});
+ print('<pre>'+s+'</pre>');print(`<span class="dim">${FS.length} directories</span>`)}
+
+/* ---------- views ---------- */
+const LOGO=[
+ ['pk','        ·  ✦   ·        '],
+ ['pk','     .-~~~~~~~~~~-.     '],
+ ['pe','   .\'   \\  |  /   \'.   '],
+ ['pe','  /   ---  o  ---    \\  '],
+ ['ac',' ~~~~~~~~~~~~~~~~~~~~~~ '],
+ ['ac','   ~~~~   ~~~~~~   ~~~  '],
+ ['bl','  ┃          ┃          '],
+ ['bl','──╂──────────╂────────  ']
+];
+const t0=Date.now();
+function fastfetch(){
+ got=loadGot();const up=Math.max(1,Math.round((Date.now()-t0)/60000)),s=SCHEMES[C.sc];
+ const rows=[['OS','Purr Linux x86_64'],['Host',"Cai's PC"],['Kernel','6.66-purr'],['Uptime',up+' min'],['Packages',TROPHIES.length+' trophies, '+TRACKS.length+' songs'],['Shell','purrsh 3.0'],['WM','tiled, frosted'],['Theme',s.n],['Terminal','terminal'],['CPU','AMD Ryzen 7 9800X3D'],['GPU','RTX 5090 OC'],['Memory','64 GiB DDR5'],['Sleep','not installed']];
+ const sw=['ac','pk','pe','mi','bl','rd','fg','dim'].map(k=>`<i style="background:var(--${k})"></i>`).join('');
+ const wide=SCR.clientWidth>560;
+ print(`<div class="ff">${wide?`<pre class="b">${LOGO.map(([c,l])=>`<span class="${c}">${esc(l)}</span>`).join('\n')}</pre>`:''}<img class="me" src="pfp.png" alt=""><div><span class="pk b">cai</span>@<span class="ac b">purr</span><br><span class="dim">─────────────</span><div class="kv">${rows.map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')}</div><div class="pal">${sw}</div></div></div>`);
+}
+function help(){
+ const g=(t,cs)=>`<span class="pe b">${t}</span>\n  `+cs.map(c=>Array.isArray(c)?L(c[0],c[1]):L(c)).join('  ');
+ print(`<pre>${[
+  `<span class="ac b">purrsh</span> · type a command, or click anything underlined. <span class="dim">Tab completes · ↑↓ history · F1–F10 shortcuts · Esc closes windows</span>\n`,
+  g('files',['ls','tree','pwd',['cd ~','cd ~'],['cd music','cd music'],'cat specs.txt','clear']),
+  g('you and me',['whoami','cai','fastfetch','trophies','friends',['finger sleepy-trippy','finger sleepy-trippy']]),
+  g('music',['music',['play 1','play 1'],'pause','next','prev','stop','cava','load']),
+  g('photos',['photos','slideshow','add-photos','clear-photos']),
+  g('arcade',['gravesweeper','typer','piano','organ','daily-omen','runes','do_not_click']),
+  g('servers',['hearth','garage','paddock','longhouse']),
+  g('say hi',['pigeon','links','discord','github','steam','vrchat']),
+  g('system',['setup','theme','vol','mute','date','uptime','htop','history','pipes','cmatrix','switch','reboot','poweroff'])
+ ].join('\n')}</pre>`);
+}
+function trophies(){
+ got=loadGot();const l=tlevel(),n=Object.keys(got).length,bar=12,f=Math.round(l.pct/100*bar);
+ print(`<div class="box"><span class="ac b">Trophies</span> · Level <span class="pe b">${l.lv}</span> <span class="pk">${'▰'.repeat(f)}</span><span class="dim">${'▱'.repeat(bar-f)}</span> <span class="dim">${l.pct}/100 · ${n} of ${TROPHIES.length} earned</span>
+ <div class="ls" style="margin-top:8px">${TROPHIES.map(t=>`<span style="color:${got[t[0]]?GRADE[t[3]][2]:'var(--dim)'}">${got[t[0]]?'✔':'·'} ${GRADE[t[3]][0].padEnd(8,' ')} ${esc(t[1])}</span><span class="d">${esc(t[2])}</span>`).join('')}</div></div>`);
+}
+const CARD_LINES=['Exploring Terminal','Just vibing','Collecting trophies','Listening to music','Typing all the commands'];
+function whoami(){got=loadGot();const l=tlevel();
+ print(`<div class="box"><span class="pk b">guest</span> <span class="dim">(that's you)</span><br>${esc(CARD_LINES[Math.floor(Math.random()*CARD_LINES.length)])}<div class="pills"><div><b>${l.lv}</b><small>level</small></div><div><b>${Object.keys(got).length}</b><small>trophies</small></div><div><b>${visited.size}/${FS.length}</b><small>folders seen</small></div></div>${L('trophies')} · ${L('cai')} <span class="dim">(Cai's profile)</span></div>`)}
+function friends(){print(`<div class="ls">${L('message-box','pigeon','mi b')}<span class="d">Send Cai a message</span>${L('you','whoami','pk b')}<span class="d">your own card</span>`+FRIENDS.map(f=>`${L(f.name,'finger '+f.id,'pk b')}<span class="d"><span class="rd">⛔</span> do not disturb · “${esc(f.msg)}”</span>`).join('')+`</div>`)}
+function finger(a){
+ const q=(a.join(' ')||'').toLowerCase().replace(/\s+/g,'-'),f=FRIENDS.find(x=>x.id===q||x.id.startsWith(q)&&q);
+ if(!f){print(q?`<span class="err">finger: ${esc(q)}: no such user</span>`:'usage: finger <name>');friends();return}
+ const tot=f.top.reduce((n,g)=>n+g.h,0),mx=Math.max(...f.top.map(g=>g.h));
+ const ini=n=>n.split(/\s+/).filter(w=>/^[A-Za-z0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ print(`<div class="box"><div class="ff" style="margin:0;align-items:center"><div class="av"><img src="${f.avatar}" alt=""><span class="st" title="Do not disturb"></span></div><div>
+  <span class="pk b" style="font-size:1.3em">${esc(f.name)}</span><br><span class="bub">${esc(f.msg)}</span><br><span class="dim">${esc(f.status)} · ${f.trophies.length} of ${TROPHIES.length} trophies</span></div></div>
+  <div class="pills"><div><b>${f.games}</b><small>games</small></div><div><b>${f.completed}</b><small>completed</small></div><div><b>${nf(Math.round(tot))}</b><small>hours, top ${f.top.length}</small></div></div>
+  <span class="pe b">most played</span><div class="games" style="margin-top:6px">${f.top.map(g=>`<div class="game"><div class="art" style="background:linear-gradient(140deg,${g.c[0]},${g.c[1]})">${ini(g.n)}<img src="https://cdn.cloudflare.steamstatic.com/steam/apps/${g.id}/header.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+   <div class="gi"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(g.n)}</b><span class="dim">${nf(g.h)} h</span></div><div class="hb"><i style="width:${Math.max(3,Math.sqrt(g.h/mx)*100)}%"></i></div>
+   <small class="dim">${g.a?`${g.a[0]}/${g.a[1]} achievements${g.a[0]===g.a[1]?' · <span class="pe">perfect</span>':''}`:'No achievements'}</small></div></div>`).join('')}</div>
+  <small class="dim">Snapshot from their Steam profile, ${esc(f.asOf)}.</small></div>`);
+}
+function music(){print(`<div class="ls">`+TRACKS.map((t,k)=>`${L((k===playing?'♪ ':'')+(k+1)+'  '+t.t,'play '+(k+1),'pk')}<span class="d">${esc(t.s)}</span>`).join('')+`</div>`+L('cava')+'  '+L('pause')+'  '+L('next')+'  '+L('stop')+'  '+L('load'))}
+function htop(){
+ const p=[['sleep.exe','0.0','not running'],['monster.dll','99.9','always loaded'],['vrchat','42.0','10,944 h'],['overthinking','88.8','background'],['purrsh','1.2','you are here'],['cava',playing>=0?'12.5':'0.3','♪'],['compositor','6.6','frosted glass']];
+ const b=v=>{const n=Math.round(v/100*20);return `<span class="mi">${'|'.repeat(n)}</span><span class="dim">${' '.repeat(20-n)}</span>`};
+ print(`<pre>  CPU [${b(73)}] 73%   Mem [${b(61)}] 39.1G/64G\n  Sleep [<span class="rd">${' '.repeat(20)}</span>] 0%   Tasks: ${p.length}, 1 running\n\n<span class="seg s2" style="clip-path:none;border-radius:4px;padding:0 8px">  PID  CPU%  COMMAND          NOTE            </span>\n${p.map((x,i)=>` ${String(1337+i*7).padStart(4)}  ${x[1].padStart(4)}  ${x[0].padEnd(16)} <span class="dim">${x[2]}</span>`).join('\n')}</pre>`)}
+function settings(){
+ award('curious');const on=v=>v?'<span class="mi">on</span>':'<span class="dim">off</span>';
+ const r=(k,v,c)=>`<span>${k}</span><span>${v}  ${c}</span>`;
+ print(`<div class="box"><span class="ac b">setup</span> <span class="dim">· click to change</span><div class="ls" style="margin-top:6px">${[
+  r('theme','<span class="pk">'+esc(SCHEMES[C.sc].n)+'</span>',Object.keys(SCHEMES).map(k=>L(k,'theme '+k)).join(' ')),
+  r('volume',(MUTE?'<span class="dim">muted</span>':VOL+'%'),L('-10','vol -10')+' '+L('+10','vol +10')+' '+L(MUTE?'unmute':'mute','mute')),
+  r('sound effects',on(SFX),L('toggle','sound')),r('typing clicks',on(C.keys),L('toggle','keys')),
+  r('frosted glass',on(C.blur),L('toggle','blur')),r('side panels',on(C.panels),L('toggle','panels')),
+  r('animations',C.anim?'<span class="mi">full</span>':'<span class="dim">calm</span>',L('toggle','animations')),
+  r('screensaver',on(C.saver),L('toggle','saver')),r('clock',C.h24?'24-hour':'12-hour',L('toggle','clock')),
+  r('user','',L('switch user','switch')),r('defaults','',L('reset','reset'))].join('')}</div></div>`)}
+function theme(a){const k=(a[0]||'').toLowerCase().replace(/[^a-z]/g,'');
+ if(!k){print(`<div class="ls">`+Object.entries(SCHEMES).map(([id,s])=>`${L((id===C.sc?'● ':'  ')+id,'theme '+id,id===C.sc?'pk b':'')}<span class="d">${esc(s.n)} <span style="color:${s.pk}">■</span><span style="color:${s.ac}">■</span><span style="color:${s.pe}">■</span><span style="color:${s.mi}">■</span></span>`).join('')+`</div>`);return}
+ if(!SCHEMES[k]){print(`<span class="err">theme: unknown scheme ${esc(k)}</span>`);return}
+ C.sc=k;saveC();applyLook();award('decorator');sfx('ok');print(`<span class="mi">✓</span> theme set to ${esc(SCHEMES[k].n)}`)}
+function tog(w,quiet){
+ const map={sound:()=>{SFX=!SFX;saveShared();applyVol();return['sound effects',SFX]},keys:()=>{C.keys=!C.keys;return['typing clicks',C.keys]},blur:()=>{C.blur=!C.blur;return['frosted glass',C.blur]},
+  panels:()=>{C.panels=!C.panels;return['side panels',C.panels]},animations:()=>{C.anim=!C.anim;return['animations',C.anim]},saver:()=>{C.saver=!C.saver;return['screensaver',C.saver]},clock:()=>{C.h24=!C.h24;return['24-hour clock',C.h24]}};
+ const r=map[w]();saveC();applyLook();clock();sfx('ok');if(!quiet)print(`${r[0]}: ${r[1]?'<span class="mi">on</span>':'<span class="dim">off</span>'}`)}
+function reset(){C={...DEF};saveC();applyLook();clock();sfx('back');print('<span class="mi">✓</span> settings back to the defaults')}
+function setVol(v){VOL=Math.max(0,Math.min(100,Math.round(v)));MUTE=false;saveShared();audio();applyVol()}
+
+/* ---------- floating app windows ---------- */
+let appClean=null;
+const ctx={sfx:k=>sfx(k),audio:()=>audio(),out:()=>(audio(),master),award:id=>award(id),toast:o=>toast(o.t,o.s,o.snd)};
+function openApp(name,title){
+ if(!window.CaiApps||!CaiApps[name]){print(`<span class="err">${esc(name)}: program not found</span>`);return}
+ closeApp(true);$('#appt').textContent=title||name;$('#app').hidden=false;$('#shade').hidden=false;sfx('ok');
+ try{appClean=CaiApps[name]($('#appb'),ctx)||null}catch(e){print(`<span class="err">${esc(name)} crashed: ${esc(e.message)}</span>`)}
+ print(`<span class="dim">[1] ${esc(title||name)} started · Esc closes it</span>`);
+}
+function closeApp(silent){if($('#app').hidden)return;if(appClean){try{appClean()}catch(e){}appClean=null}$('#appb').innerHTML='';$('#app').hidden=true;$('#shade').hidden=true;if(!silent)sfx('back');focusIn()}
+$('#app .dots i').onclick=()=>closeApp();$('#shade').onclick=()=>closeApp();
+function piano(){if(!window.CaiPiano){print('<span class="err">piano: not installed</span>');return}sfx('ok');CaiPiano.open({audio:()=>audio(),out:()=>(audio(),master),sfx:k=>sfx(k),award:id=>award(id),onClose:()=>focusIn()})}
+
+/* ---------- trophies and notifications ---------- */
+function toast(t,s,snd,col){const d=document.createElement('div');d.className='tst glass';if(col)d.style.borderLeftColor=col;d.innerHTML=`<b${col?` style="color:${col}"`:''}></b><span></span>`;d.querySelector('b').textContent=t;d.querySelector('span').textContent=s||'';
+ $('#toasts').appendChild(d);if(snd)sfx(snd);setTimeout(()=>{d.classList.add('bye');setTimeout(()=>d.remove(),450)},4200)}
+function award(id){got=loadGot();if(got[id])return;const tr=TROPHIES.find(x=>x[0]===id);if(!tr)return;
+ got[id]=Date.now();LS.set('caiOS.trophies',JSON.stringify(got));const g=GRADE[tr[3]];
+ toast(g[0]+' trophy · '+tr[1],tr[2],'trophy',g[2]);print(`<span style="color:${g[2]}">🏆 ${g[0]} trophy unlocked:</span> <span class="b">${esc(tr[1])}</span> <span class="dim">— ${esc(tr[2])}</span>`);bar();
+ if(id!=='plat'&&TROPHIES.every(x=>x[0]==='plat'||got[x[0]]))setTimeout(()=>award('plat'),900)}
+
+/* ---------- bar ---------- */
+const WS=[['~','~'],['music','2'],['arcade','3'],['friends','4'],['servers','5'],['photos','6']];
+$('#ws').innerHTML=WS.map(([d,n],i)=>`<button data-d="${d}" title="${d}">${i?n:'1'}</button>`).join('');
+$('#ws').onclick=e=>{const b=e.target.closest('button');if(b)exec('cd '+b.dataset.d,true)};
+function clock(){const d=new Date();$('#clock').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'  '+d.toLocaleTimeString(C.h24?'en-GB':'en-US',{hour:'2-digit',minute:'2-digit',hour12:!C.h24})}
+setInterval(clock,1000);
+function bar(){$('#np').textContent=playing>=0?'♪ '+TRACKS[playing].t:'';$('#lvl').textContent='★ Lv '+tlevel().lv;prompt()}
+$('#np').onclick=()=>exec('music',true);$('#lvl').onclick=()=>exec('trophies',true);
+$('#pw').onclick=()=>{sfx('ok');print(`<span class="rd b">⏻ power</span>  ${L('switch user','switch')}  ${L('reboot')}  ${L('poweroff')}`)};
+$('#vol input').addEventListener('input',e=>setVol(+e.target.value));
+$('#vol').addEventListener('wheel',e=>{e.preventDefault();setVol(VOL+(e.deltaY<0?5:-5))},{passive:false});
+$('#mute').onclick=()=>{audio();MUTE=!MUTE;saveShared();applyVol()};
+
+/* ---------- visualiser: shared analysis for the cava tile and full screen ---------- */
+const NB=64;const bands=new Float32Array(NB),peaks=new Float32Array(NB);let bassAvg=0,kick=0,lastBeat=0,bass=0;
+function analyse(t){
+ if(ana&&playing>=0&&songEl&&!songEl.paused){
+  ana.getByteFrequencyData(fbuf);const sr=AC.sampleRate,bin=f=>Math.min(fbuf.length-1,Math.round(f/sr*ana.fftSize));
+  for(let i=0;i<NB;i++){const a=bin(35*Math.pow(15000/35,i/NB)),b=Math.max(a+1,bin(35*Math.pow(15000/35,(i+1)/NB)));let m=0;for(let k=a;k<b;k++)if(fbuf[k]>m)m=fbuf[k];
+   let v=m/255*(1+i/NB*1.2);v=Math.max(0,(v-.12)/.88);v=Math.min(1,v**1.4*1.15);
+   bands[i]+=(v-bands[i])*(v>bands[i]?.8:.22)}
+  let s=0;for(let k=1;k<7;k++)s+=fbuf[k];bass=s/6/255;bassAvg=bassAvg*.96+bass*.04;
+  if(bass>bassAvg*1.18+.04&&bass>.3&&t-lastBeat>330){kick=1;lastBeat=t}
+ }else{for(let i=0;i<NB;i++){const v=.05+.035*Math.sin(t/700+i*.35)+.02*Math.sin(t/430-i*.6);bands[i]+=(v-bands[i])*.08}bass*=.95}
+ kick*=.9;for(let i=0;i<NB;i++)peaks[i]=Math.max(bands[i],peaks[i]-.012);
+}
+function cssv(k){return getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()}
+function bars(cx,W,H,n,big){
+ const s=SCHEMES[C.sc],gap=big?4:3,bw=(W-gap*(n-1))/n,base=big?H*.62:H-6,maxH=big?H*.5:H-14;
+ const gr=cx.createLinearGradient(0,base-maxH,0,base);gr.addColorStop(0,s.pk);gr.addColorStop(.55,s.ac);gr.addColorStop(1,s.bl);
+ const half=n/2;
+ for(let i=0;i<n;i++){const d=Math.abs(i-half+.5)/half,bi=Math.min(NB-1,Math.floor(d*NB*.92)),v=bands[bi]*(1+kick*.18*(1-d)),h=Math.max(3,v*maxH),x=i*(bw+gap);
+  cx.fillStyle=gr;cx.beginPath();cx.roundRect?cx.roundRect(x,base-h,bw,h,Math.min(4,bw/2)):cx.rect(x,base-h,bw,h);cx.fill();
+  if(big){cx.globalAlpha=.18;cx.fillRect(x,base+4,bw,h*.45);cx.globalAlpha=1;
+   const p=peaks[bi]*maxH;cx.fillStyle=s.fg;cx.fillRect(x,base-p-8,bw,3)}}
+}
+const CV=$('#cava'),cc=CV.getContext('2d');
+function fitCava(){const r=CV.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;CV.width=r.width*d;CV.height=r.height*d;cc.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',()=>{fitCava();fitFX()});
+CV.onclick=()=>exec('cava',true);
+const FX=$('#fx'),FC=FX.querySelector('canvas'),fc=FC.getContext('2d');let mode=null;
+function fitFX(){const d=Math.min(2,devicePixelRatio||1);FC.width=innerWidth*d;FC.height=innerHeight*d;fc.setTransform(d,0,0,d,0,0)}
+function viz(){audio();mode='viz';FX.className='';FX.classList.add('on-l');fitFX();award('viz');sfx('ok');
+ FX.querySelector('.cap').innerHTML=playing>=0?`♪ ${esc(TRACKS[playing].t)}<small>${esc(TRACKS[playing].s)} · Esc to close</small>`:`nothing playing<small>play a song first · Esc to close</small>`}
+function drawViz(t){
+ const W=innerWidth,H=innerHeight,s=SCHEMES[C.sc];fc.clearRect(0,0,W,H);
+ if(kick>.05){const g=fc.createRadialGradient(W/2,H*.62,0,W/2,H*.62,W*.6);g.addColorStop(0,`rgba(246,182,203,${.12*kick})`);g.addColorStop(1,'rgba(0,0,0,0)');fc.fillStyle=g;fc.fillRect(0,0,W,H)}
+ const n=Math.max(32,Math.min(128,Math.round(W/16/2)*2));bars(fc,W,H,n,true);
+ /* the waveform rides along the top */
+ if(ana&&playing>=0){ana.getByteTimeDomainData(tbuf);fc.strokeStyle=s.ac;fc.globalAlpha=.55;fc.lineWidth=2;fc.beginPath();
+  for(let x=0;x<=W;x+=4){const v=(tbuf[Math.floor(x/W*(tbuf.length-1))]-128)/128;const y=H*.2+v*H*.09*(1+kick);x?fc.lineTo(x,y):fc.moveTo(x,y)}fc.stroke();fc.globalAlpha=1}
+}
+/* pipes: the classic terminal screensaver */
+let pipes=[],pipeN=0;
+function saver(){if(mode)return;mode='saver';FX.className='saver on-l';fitFX();FX.querySelector('.cap').innerHTML='';fc.clearRect(0,0,innerWidth,innerHeight);pipes=[];pipeN=0}
+function drawPipes(){
+ const s=SCHEMES[C.sc],cols=[s.pk,s.ac,s.pe,s.mi,s.bl],G=18,W=innerWidth,H=innerHeight;
+ if(pipes.length<5)pipes.push({x:Math.floor(Math.random()*W/G)*G,y:Math.floor(Math.random()*H/G)*G,d:Math.floor(Math.random()*4),c:cols[Math.floor(Math.random()*cols.length)]});
+ fc.lineCap='round';fc.lineWidth=5;
+ for(let k=0;k<3;k++)pipes.forEach(p=>{const ox=p.x,oy=p.y;if(Math.random()<.14)p.d=(p.d+(Math.random()<.5?1:3))%4;
+  p.x+=[G,0,-G,0][p.d];p.y+=[0,G,0,-G][p.d];
+  if(p.x<0||p.y<0||p.x>W||p.y>H){p.x=Math.floor(Math.random()*W/G)*G;p.y=Math.floor(Math.random()*H/G)*G;p.c=cols[Math.floor(Math.random()*cols.length)];return}
+  fc.strokeStyle=p.c;fc.beginPath();fc.moveTo(ox,oy);fc.lineTo(p.x,p.y);fc.stroke();pipeN++});
+ if(pipeN>2600){fc.fillStyle='rgba(10,8,22,.9)';fc.fillRect(0,0,W,H);pipeN=0}
+}
+/* cmatrix, in the theme's colours */
+let drops=[];
+function matrix(){mode='matrix';FX.className='saver on-l';fitFX();FX.querySelector('.cap').innerHTML='';drops=Array.from({length:Math.ceil(innerWidth/16)},()=>Math.random()*-60)}
+function drawMatrix(){const s=SCHEMES[C.sc],W=innerWidth,H=innerHeight;fc.fillStyle='rgba(10,8,22,.12)';fc.fillRect(0,0,W,H);fc.font='15px "JetBrains Mono",monospace';
+ drops.forEach((y,i)=>{const ch=String.fromCharCode(Math.random()<.5?0x30A0+Math.random()*96:33+Math.random()*90);fc.fillStyle=Math.random()<.06?s.fg:(i%3?s.ac:s.pk);fc.fillText(ch,i*16,y*16);drops[i]=y*16>H&&Math.random()>.975?0:y+1})}
+function closeFX(){if(!mode)return;mode=null;FX.className='';focusIn()}
+FX.onclick=closeFX;
+let lastIn=Date.now();
+function loop(t){
+ analyse(t);
+ if(C.panels&&CV.width){const w=CV.width/Math.min(2,devicePixelRatio||1),h=CV.height/Math.min(2,devicePixelRatio||1);cc.clearRect(0,0,w,h);bars(cc,w,h,Math.max(16,Math.round(w/14/2)*2),false)}
+ if(mode==='viz')drawViz(t);else if(mode==='saver')drawPipes();else if(mode==='matrix')drawMatrix();
+ if(playing>=0&&songEl&&isFinite(songEl.duration)){const p=$('#prog i');if(p){p.style.width=(songEl.currentTime/songEl.duration*100)+'%';$('#tcur').textContent=mm(songEl.currentTime);$('#tdur').textContent=mm(songEl.duration)}}
+ if(C.saver&&!mode&&!booting&&!offOn&&$('#app').hidden&&!slideOn&&!(window.CaiPiano&&CaiPiano.isOpen())&&Date.now()-lastIn>180000)saver();
+ pad();requestAnimationFrame(loop);
+}
+
+/* ---------- photos ---------- */
+async function addPhotos(){const fs=await pick('image/*',true);let n=0;
+ for(const f of fs){if(!f.type.startsWith('image/'))continue;const k=Date.now()+'-'+Math.random().toString(36).slice(2,7);await PDB.put(k,{name:f.name,blob:f});photos.push({k,name:f.name,url:URL.createObjectURL(f)});n++}
+ if(n){print(`<span class="mi">✓</span> added ${n} photo${n>1?'s':''} <span class="dim">(kept in this browser only)</span>`);showPhotos()}}
+async function clearPhotos(){if(!photos.length){print('no photos to remove');return}await PDB.clear();photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];sfx('back');print('removed all photos')}
+function showPhotos(){if(!photos.length){print(`no photos yet · ${L('add-photos')}`);return}
+ const d=print(`<div class="thumbs"></div>${L('slideshow')}  ${L('add-photos')}  ${L('clear-photos')}`);
+ photos.forEach((p,i)=>{const im=new Image();im.src=p.url;im.alt=p.name;im.title=p.name;im.onclick=()=>slides(i);d.querySelector('.thumbs').appendChild(im)})}
+let slideOn=false,slideT=null,slideI=0;
+function slides(from){if(!photos.length){print(`slideshow: no photos yet · ${L('add-photos')}`);return}
+ slideOn=true;slideI=from||0;$('#sl').classList.add('on-l');award('slides');sfx('ok');if(playing<0)play(0,true);showSlide();clearInterval(slideT);slideT=setInterval(()=>{slideI=(slideI+1)%photos.length;showSlide()},5000)}
+function showSlide(){const p=photos[slideI],im=$('#sl img');im.style.opacity=0;setTimeout(()=>{im.src=p.url;$('#sl .bg').style.backgroundImage=`url("${p.url}")`;im.style.opacity=1},C.anim?350:0);$('#sl .cap').textContent=`${p.name} · ${slideI+1} / ${photos.length}`}
+function closeSlides(){slideOn=false;clearInterval(slideT);$('#sl').classList.remove('on-l');focusIn()}
+$('#sl').onclick=closeSlides;
+
+/* ---------- fun ---------- */
+function sudo(a){award('sudo');sfx('error');print(`[sudo] password for guest: <span class="dim">********</span>`);
+ setTimeout(()=>{print(`<span class="err">guest is not in the sudoers file. This incident will be reported.</span>`);if(a.join(' ').includes('rm'))print('<span class="dim">(and nice try)</span>');prompt()},700)}
+async function chaos(){award('chaos');sfx('error');const T=$('#term');T.classList.add('shake');
+ const g='▓▒░█▄▀■□◇◆※ψΩ#@$%&*!?ア카';for(let k=0;k<18;k++){print(`<span class="pan">${Array.from({length:40+Math.random()*50|0},()=>g[Math.random()*g.length|0]).join('')}</span>`);await sleep(45)}
+ print(`<pre class="pan">[ 66.666666] Kernel panic - not syncing: Attempted to kill the vibe!
+[ 66.666667] CPU: 0 PID: 1 Comm: do_not_click Tainted: G      D    6.66-purr
+[ 66.666668] ---[ end Kernel panic - not syncing ]---</pre>`);
+ await sleep(1600);T.classList.remove('shake');print('<span class="mi">…just kidding.</span> Please do not run that again.');prompt()}
+async function hack(){const steps=['bypassing frosted glass','decrypting monster.dll','downloading more RAM','locating sleep.exe','compiling vibes'];
+ for(const s of steps){const d=print(`<span class="dim">${s}</span> <span class="mi">[                    ]</span>`);for(let k=1;k<=20;k++){d.lastChild.textContent='['+'#'.repeat(k)+' '.repeat(20-k)+']';await sleep(18)}}
+ print('<span class="pk b">ACCESS GRANTED</span> <span class="dim">(to nothing. it was all an illusion)</span>');prompt()}
+
+/* ---------- power ---------- */
+let offOn=false,booting=false,skipping=false,waits=[],wantSetup=false;
+function poweroff(){stop(true);closeApp(true);closeFX();sfx('back');document.body.classList.add('off');$('#desk').classList.remove('up');
+ setTimeout(()=>{offOn=true;$('#off').classList.add('on-l')},C.anim?700:0)}
+$('#off').onclick=()=>powerOn();
+function powerOn(){if(!offOn)return;offOn=false;$('#off').classList.remove('on-l');document.body.classList.remove('off');boot()}
+function switchUser(){if(!window.CaiChooser){print('switch: not available here');return}stop(true);closeApp(true);sfx('back');CaiChooser.open({here:'term',base:'',onEnter:()=>focusIn()})}
+const wait=ms=>new Promise(r=>{if(skipping||RM||!C.anim)return r();const id=setTimeout(r,ms);waits.push([id,r])});
+function skipBoot(){skipping=true;waits.forEach(([id,r])=>{clearTimeout(id);r()});waits=[]}
+async function boot(){
+ if(booting)return;booting=true;skipping=false;audio();
+ const B=$('#boot');B.innerHTML='';B.classList.add('on-l');document.body.classList.add('boot');$('#desk').classList.remove('up');
+ const lines=['Reached target Local File Systems.','Started Network Manager.','Started Purr Audio Server.','Mounted /home/cai/music.','Started Trophy Daemon.','Started Frosted Glass Compositor.','Reached target Graphical Interface.'];
+ B.innerHTML=`<div class="dim">Purr Linux 6.66-purr (tty1)</div><br>`;
+ for(const l of lines){const d=document.createElement('div');d.innerHTML=`[<span class="ok">  OK  </span>] ${esc(l)}`;B.appendChild(d);await wait(110+Math.random()*90)}
+ await wait(260);B.classList.remove('on-l');document.body.classList.remove('boot');OUT.innerHTML='';cwd=-1;
+ await wait(120);$('#desk').classList.add('up');booting=false;setTimeout(fitCava,50);sfx('chime');
+ fastfetch();print(`<span class="dim">welcome to</span> <span class="pk b">Terminal</span><span class="dim">. new here? type</span> ${L('help')} <span class="dim">or click a workspace up top.</span>`);
+ prompt();focusIn();
+ setTimeout(()=>{toast('Signed in','Welcome to Terminal','notify');award('rice');if(new Date().getHours()<4)award('night')},900);
+ if(wantSetup){wantSetup=false;exec('setup')}
+}
+
+/* ---------- command table ---------- */
+const CMD={
+ help:()=>help(),'?':()=>help(),man:()=>help(),
+ ls:a=>ls(a),dir:a=>ls(a),ll:a=>ls(a),la:a=>ls(a),eza:a=>ls(a),tree:()=>tree(),pwd:()=>print('/home/cai'+path().slice(1)),
+ cd:a=>cd(a),
+ cat:a=>{if(!a[0]){print('usage: cat <file>');return}const e=resolve(a[0]);if(!e){print(`<span class="err">cat: ${esc(a[0])}: No such file or directory</span>`);return}
+  if(e.txt)run(e);else if(e.k==='m')print(`<span class="dim">binary audio file. try</span> ${L('play '+(TRACKS.findIndex(t=>t.f===e.f)+1))}`);else print(`<span class="dim">${esc(e.f)}: ${esc(typeof e.d==='function'?e.d():e.d)}</span>`)},
+ less:a=>CMD.cat(a),type:a=>CMD.cat(a),bat:a=>CMD.cat(a),
+ clear:()=>{OUT.innerHTML=''},cls:()=>{OUT.innerHTML=''},
+ open:a=>{const e=a[0]&&resolve(a[0]);if(e)run(e,a.slice(1));else print(`<span class="err">open: ${esc(a[0]||'')}: not found</span>`)},
+ run:a=>CMD.open(a),'xdg-open':a=>CMD.open(a),start:a=>CMD.open(a),
+ whoami:()=>whoami(),cai:()=>openApp('profile','profile'),profile:()=>openApp('profile','profile'),
+ fastfetch:()=>fastfetch(),neofetch:()=>fastfetch(),purrfetch:()=>fastfetch(),
+ trophies:()=>trophies(),friends:()=>friends(),finger:a=>finger(a),
+ music:()=>music(),ncmpcpp:()=>music(),mpc:a=>{const c=(a[0]||'').toLowerCase();if(c==='play')play((+a[1]||1)-1);else if(c==='stop')stop();else if(c==='next')CMD.next();else if(c==='prev')CMD.prev();else if(c==='toggle'||c==='pause')pause();else music()},
+ play:a=>{if(!a[0]){if(playing>=0&&songEl&&songEl.paused){pause();return}play(0);return}const n=+a[0];if(n>=1&&n<=TRACKS.length)play(n-1);else{const e=resolve(a.join(' '));const k=e?TRACKS.findIndex(t=>t.f===e.f):-1;k>=0?play(k):print(`<span class="err">play: no song ${esc(a.join(' '))}</span>`)}},
+ pause:()=>pause(),stop:()=>stop(),next:()=>play(((playing<0?-1:playing)+1)%TRACKS.length),prev:()=>play(((playing<0?1:playing)-1+TRACKS.length)%TRACKS.length),
+ cava:()=>viz(),viz:()=>viz(),visualiser:()=>viz(),visualizer:()=>viz(),
+ load:a=>a[0]?loadSong(+a[0]-1):loadHelp(),
+ photos:()=>showPhotos(),slideshow:()=>slides(),feh:()=>slides(),'add-photos':()=>addPhotos(),'clear-photos':()=>clearPhotos(),
+ setup:()=>settings(),settings:()=>settings(),options:()=>settings(),theme:a=>theme(a),colors:a=>theme(a),
+ vol:a=>{if(!a[0]){print(`volume: ${MUTE?'muted':VOL+'%'} · ${L('-10','vol -10')} ${L('+10','vol +10')} ${L('mute')}`);return}const s=a[0];const v=/^[+-]/.test(s)?VOL+ +s:+s;if(isNaN(v)){print('usage: vol <0-100>');return}setVol(v);print(`volume: ${VOL}%`)},
+ volume:a=>CMD.vol(a),mute:()=>{audio();MUTE=!MUTE;saveShared();applyVol();print(MUTE?'muted':'unmuted')},unmute:()=>{MUTE=true;CMD.mute()},
+ sound:()=>tog('sound'),keys:()=>tog('keys'),blur:()=>tog('blur'),panels:()=>tog('panels'),animations:()=>tog('animations'),saver:()=>tog('saver'),clock:()=>tog('clock'),reset:()=>reset(),
+ date:()=>print(new Date().toLocaleString('en-GB',{dateStyle:'full',timeStyle:'medium'})),
+ uptime:()=>print(`up ${Math.max(1,Math.round((Date.now()-t0)/60000))} min, 1 user, load average: 6.66, 4.20, 0.00`),
+ echo:(a,raw)=>print(esc(raw.replace(/^\s*echo\s?/i,''))),
+ history:()=>print('<pre>'+hist.map((h,i)=>String(i+1).padStart(4)+'  '+L(h,h)).join('\n')+'</pre>'),
+ htop:()=>htop(),top:()=>htop(),btop:()=>htop(),
+ pipes:()=>saver(),'pipes.sh':()=>saver(),cmatrix:()=>matrix(),hack:()=>hack(),
+ sleep:()=>print('<span class="err">sleep: command not found</span> <span class="dim">(it was never installed)</span>'),
+ coffee:()=>print('<span class="dim">monster.dll is already loaded.</span>'),monster:()=>CMD.coffee(),
+ rm:a=>{if(a.join(' ').includes('/')){sfx('error');print('<span class="err">rm: refusing to remove the vibes. try running it as root</span> <span class="dim">(you can\'t)</span>')}else print('rm: nothing removed. this is a read-only universe')},
+ vim:()=>print('<span class="dim">you are now trapped in vim. just kidding. type</span> '+L(':q')),':q':()=>print('phew.'),nano:()=>CMD.vim(),
+ exit:()=>switchUser(),logout:()=>switchUser(),switch:()=>switchUser(),'switch-user':()=>switchUser(),
+ reboot:()=>{stop(true);boot()},poweroff:()=>poweroff(),shutdown:()=>poweroff(),
+ pigeon:()=>openApp('pigeon','pigeon'),msg:()=>openApp('pigeon','pigeon'),contact:()=>cd(['contact']),links:()=>cd(['network']),servers:()=>cd(['servers']),arcade:()=>cd(['arcade']),
+ gravesweeper:()=>openApp('sweeper','gravesweeper'),sweeper:()=>openApp('sweeper','gravesweeper'),typer:()=>openApp('typer','typer'),organ:()=>openApp('organ','organ'),
+ omen:()=>openApp('omen','daily omen'),'daily-omen':()=>openApp('omen','daily omen'),runes:()=>openApp('runes','runes'),calendar:()=>openApp('calendar','calendar'),cal:()=>openApp('calendar','calendar'),
+ piano:()=>piano(),do_not_click:()=>chaos(),'do_not_click.exe':()=>chaos()
+};
+
+/* ---------- input ---------- */
+function complete(){
+ const v=IN.value,m=v.match(/(\S*)$/),w=m[1].toLowerCase(),first=!v.slice(0,v.length-w.length).trim();
+ let pool=[...FS.map(d=>d.n+'/')];if(cwd>=0)pool.push(...entries(cwd).map(e=>e.f));if(first)pool.push(...Object.keys(CMD));
+ const hits=[...new Set(pool.filter(p=>p.startsWith(w)))].sort();
+ if(hits.length===1){IN.value=v.slice(0,v.length-w.length)+hits[0]+(hits[0].endsWith('/')?'':' ');render()}
+ else if(hits.length>1){let p=hits[0];for(const h of hits)while(!h.startsWith(p))p=p.slice(0,-1);IN.value=v.slice(0,v.length-w.length)+p;render();print(`<div class="grid">${hits.slice(0,60).map(h=>`<span class="${h.endsWith('/')?'bl b':''}">${esc(h)}</span>`).join('')}</div>`)}
+ else sfx('error');
+}
+IN.addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();sfx('enter');const v=IN.value;IN.value='';render();exec(v);return}
+ if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;IN.value=hist[hi]||'';render();sfx('move')}return}
+ if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length){hi++;IN.value=hist[hi]||'';render();sfx('move')}return}
+ if(e.key==='Tab'){e.preventDefault();complete();return}
+ if(e.ctrlKey&&(e.key==='l'||e.key==='L')){e.preventDefault();OUT.innerHTML='';return}
+ if(e.ctrlKey&&(e.key==='c'||e.key==='C')&&IN.selectionStart===IN.selectionEnd){e.preventDefault();print(`<div class="inl"><span class="h">╰─</span><span class="ar">❯</span>${esc(IN.value)}<span class="rd">^C</span></div>`);IN.value='';render();return}
+ if(e.key==='PageUp'){SCR.scrollTop-=SCR.clientHeight*.8;e.preventDefault();return}
+ if(e.key==='PageDown'){SCR.scrollTop+=SCR.clientHeight*.8;e.preventDefault();return}
+ if(C.keys&&e.key.length===1||e.key==='Backspace'&&C.keys)sfx('key');
+});
+const FKEY=['help','ls','music','arcade','friends','cava','trophies','theme','switch','poweroff'];
+addEventListener('keydown',e=>{
+ lastIn=Date.now();
+ if(document.getElementById('cc'))return;
+ if(booting){skipBoot();if(e.key==='Delete')wantSetup=true;e.preventDefault();return}
+ if(offOn){e.preventDefault();powerOn();return}
+ if(mode){e.preventDefault();closeFX();return}
+ if(slideOn){e.preventDefault();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){slideI=(slideI+(e.key==='ArrowRight'?1:-1)+photos.length)%photos.length;showSlide()}else closeSlides();return}
+ if(window.CaiPiano&&CaiPiano.isOpen())return;
+ if(!$('#app').hidden){if(e.key==='Escape'){e.preventDefault();closeApp()}return}
+ const fk=/^F(\d\d?)$/.exec(e.key);if(fk&&+fk[1]>=1&&+fk[1]<=10){e.preventDefault();exec(FKEY[+fk[1]-1],true);return}
+ if(e.key==='Escape'){IN.value='';render();return}
+ if(document.activeElement!==IN&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key.length===1||e.key==='Enter'||e.key==='Backspace'||e.key.startsWith('Arrow')||e.key==='Tab')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))IN.focus({preventScroll:true});
+},true);
+['pointerdown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastIn=Date.now();if(mode==='saver'||mode==='matrix')closeFX()},{passive:true}));
+addEventListener('pointermove',()=>{lastIn=Date.now()},{passive:true});
+document.addEventListener('click',e=>{const a=e.target.closest('.lk[data-c]');if(a){e.preventDefault();sfx('ok');exec(a.dataset.c,true);focusIn()}});
+SCR.addEventListener('click',e=>{if(e.target.closest('a,button,img,input'))return;if(String(getSelection()))return;IN.focus({preventScroll:true})});
+$('#boot').onclick=()=>skipBoot();
+
+/* controller: d-pad picks underlined things, A runs, B goes back a folder, Y lists, Start is help */
+let held={},selI=-1;
+function pad(){
+ const ps=navigator.getGamepads?navigator.getGamepads():[];let g=null;for(const p of ps)if(p){g=p;break}if(!g)return;
+ const b=n=>g.buttons[n]&&g.buttons[n].pressed,ay=g.axes[1]||0;
+ const st={u:b(12)||ay<-.6,d:b(13)||ay>.6,a:b(0),bb:b(1),y:b(3),s:b(9)},edge=k=>st[k]&&!held[k];held=st;
+ if(Object.keys(st).some(k=>edge(k)))lastIn=Date.now();
+ if(mode&&(edge('a')||edge('bb'))){closeFX();return}
+ if(offOn&&edge('a')){powerOn();return}
+ if(!$('#app').hidden){if(edge('bb'))closeApp();return}
+ if(slideOn){if(edge('bb')||edge('a'))closeSlides();return}
+ const links=[...OUT.querySelectorAll('.lk[data-c]')].slice(-40);
+ if(edge('u')||edge('d')){if(!links.length)return;selI=selI<0?links.length-1:Math.max(0,Math.min(links.length-1,selI+(edge('d')?1:-1)));
+  links.forEach((l,i)=>l.classList.toggle('sel',i===selI));links[selI].scrollIntoView({block:'nearest'});sfx('move')}
+ if(edge('a')&&links[selI]){sfx('ok');const c=links[selI].dataset.c;selI=-1;exec(c,true)}
+ if(edge('bb')){sfx('back');exec('cd ..',true);selI=-1}
+ if(edge('y')){exec('ls',true);selI=-1}
+ if(edge('s')){exec('help',true);selI=-1}
+}
+
+/* ---------- start ---------- */
+if(window.CaiApps&&CaiApps.inject)CaiApps.inject();
+applyLook();applyVol();clock();bar();drawPlayer();render();requestAnimationFrame(loop);
+if(window.CaiChooser)CaiChooser.open({here:'term',base:'',onEnter:()=>boot()});else boot();
+})();
+</script>
+</body>
+</html>

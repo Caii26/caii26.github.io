@@ -1,13 +1,14 @@
 /* Cai's "Choose User" screen, shared by Purr OS and about_me.
    Its own look (a neutral dark grey studio), so it doesn't belong to either site's theme.
    Both sites load this one file, so they always behave the same.
-   CaiChooser.open({here:'caios'|'ps4'|'aboutme', base:'path to the folder holding snd/', fadeStartup:bool, onEnter(skipped){...}}) */
+   CaiChooser.open({here:'caios'|'ps4'|'aboutme'|'term', base:'path to the folder holding snd/', fadeStartup:bool, onEnter(skipped){...}}) */
 (function(){
 'use strict';
 var USERS=[
  {id:'caios',name:'Purr OS',sub:'Console menu',href:'https://caii26.github.io/purr-os/?ui=xmb'},
  {id:'ps4',name:'PawStation4',sub:'PS4 menu',href:'https://caii26.github.io/purr-os/?ui=ps4'},
- {id:'aboutme',name:'about_me',sub:'Desktop menu',href:'https://caii26.github.io/'}
+ {id:'aboutme',name:'about_me',sub:'Desktop menu',href:'https://caii26.github.io/'},
+ {id:'term',name:'Terminal',sub:'Riced terminal',href:'https://caii26.github.io/purr-os/term.html'}
 ];
 var F='"M PLUS Rounded 1c",system-ui,sans-serif';
 var CSS='\
@@ -45,7 +46,8 @@ var CSS='\
 @media (max-width:560px){#cc .cc-row{top:62%;gap:14px}#cc .cc-c{width:27vw}#cc .cc-n b{font-size:15px}#cc .cc-q{top:22%}#cc .cc-hint{display:none}}';
 
 var ART={
- ps4:'<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ccP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6cc0"/><stop offset=".6" stop-color="#0c2a5c"/><stop offset="1" stop-color="#030a1c"/></linearGradient></defs><rect width="150" height="200" fill="url(#ccP)"/>'+
+ term:'<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice" style="z-index:1"><rect x="14" y="10" width="122" height="12" rx="6" fill="rgba(28,30,48,.55)" stroke="rgba(255,255,255,.25)"/><circle cx="22" cy="16" r="2.5" fill="#b9aef5"/><circle cx="30" cy="16" r="2" fill="#a3a0c2"/><circle cx="37" cy="16" r="2" fill="#a3a0c2"/><rect x="14" y="30" width="122" height="104" rx="10" fill="rgba(28,30,48,.6)" stroke="rgba(255,255,255,.28)"/><circle cx="23" cy="39" r="2.6" fill="#f597a8"/><circle cx="31" cy="39" r="2.6" fill="#f8cba6"/><circle cx="39" cy="39" r="2.6" fill="#a8e6cf"/><rect x="22" y="50" width="22" height="8" rx="2" fill="#f6b6cb"/><rect x="46" y="50" width="30" height="8" fill="#b9aef5"/><text x="22" y="72" font-family="monospace" font-size="8" fill="#a8e6cf">❯</text><text x="31" y="72" font-family="monospace" font-size="8" fill="#ebe7f7">fastfetch</text><rect x="22" y="80" width="26" height="26" rx="5" fill="#f8cba6" opacity=".85"/><g fill="#ebe7f7" opacity=".75"><rect x="54" y="81" width="40" height="3" rx="1.5"/><rect x="54" y="88" width="60" height="3" rx="1.5"/><rect x="54" y="95" width="50" height="3" rx="1.5"/><rect x="54" y="102" width="56" height="3" rx="1.5"/></g><text x="22" y="124" font-family="monospace" font-size="8" fill="#a8e6cf">❯</text><rect x="31" y="117" width="5" height="9" fill="#f6b6cb"/><rect x="14" y="142" width="122" height="46" rx="10" fill="rgba(28,30,48,.55)" stroke="rgba(255,255,255,.25)"/><g fill="#f6b6cb"><rect x="24" y="172" width="7" height="8" rx="2"/><rect x="34" y="166" width="7" height="14" rx="2"/><rect x="44" y="158" width="7" height="22" rx="2"/><rect x="54" y="150" width="7" height="30" rx="2"/><rect x="64" y="156" width="7" height="24" rx="2"/><rect x="74" y="150" width="7" height="30" rx="2"/><rect x="84" y="158" width="7" height="22" rx="2"/><rect x="94" y="166" width="7" height="14" rx="2"/><rect x="104" y="172" width="7" height="8" rx="2"/><rect x="114" y="168" width="7" height="12" rx="2"/><rect x="124" y="174" width="7" height="6" rx="2"/></g></svg>',
+ps4:'<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ccP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6cc0"/><stop offset=".6" stop-color="#0c2a5c"/><stop offset="1" stop-color="#030a1c"/></linearGradient></defs><rect width="150" height="200" fill="url(#ccP)"/>'+
   '<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-5 170 C40 150,80 140,155 112" stroke-width="1.6" opacity=".7"/><path d="M-5 176 C42 158,82 150,155 120" opacity=".35"/><path d="M-5 182 C44 166,84 160,155 128" opacity=".2"/></g>'+
   '<g fill="#fff" opacity=".6"><circle cx="38" cy="26" r="3"/><circle cx="52" cy="26" r="3"/><circle cx="66" cy="26" r="3"/><circle cx="80" cy="26" r="3"/><circle cx="94" cy="26" r="3"/><circle cx="108" cy="26" r="3"/></g>'+
   '<rect x="14" y="56" width="44" height="44" rx="2" fill="#e86fa0" stroke="#fff" stroke-width="2"/><rect x="62" y="68" width="32" height="32" rx="2" fill="#6a4cc0"/><rect x="98" y="68" width="32" height="32" rx="2" fill="#2fa090"/><rect x="134" y="68" width="32" height="32" rx="2" fill="#c08a30"/>'+
@@ -135,6 +137,7 @@ function open(o){
   if(u.id!==here)a.href=u.href;else a.type='button';
   a.style.animationDelay=(i*.14)+'s';a.dataset.i=i;
   var card=el('div','cc-c',ART[u.id]);
+  if(u.id==='term'){card.style.background='#2a2d40 url('+base+'wall/yuugure.jpg) 38% center/cover'}
   if(u.id==='aboutme'){var img=new Image();img.alt='';img.style.cssText='width:44%;height:auto;inset:auto;left:28%;top:30%;border:2px solid #6a1f8a;aspect-ratio:1';img.onload=function(){card.appendChild(img)};img.src='https://caii26.github.io/pfp.png'}
   a.appendChild(card);
   a.appendChild(el('div','cc-n','<b></b>'+(u.id===here?'<span class="cc-here">You are here</span>':'')));
