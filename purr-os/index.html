@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 </style>
 <canvas id="bg"></canvas>
 <div id="fx"></div>
-<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button><span id="volp"></span></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
+<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button><span id="volp"></span><span id="volm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;z-index:2}
@@ -133,6 +133,28 @@ body.ps4 #vol button{order:1;width:30px;height:30px}
 #volp{display:none;order:3;min-width:3.2ch;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;opacity:.85}
 body.ps4 #volp{display:block}
 body.ps4:has(#p4boot.on) #top{display:none}
+/* the cool bits: glowing track, paw handle, live meter */
+body.ps4 #vol{transition:box-shadow .3s,border-color .3s,background .3s}
+body.ps4 #vol:hover,body.ps4 #vol:focus-within{border-color:rgba(160,210,255,.7);background:rgba(14,52,140,.75);box-shadow:0 6px 24px rgba(0,0,0,.3),0 0 22px rgba(120,190,255,.45)}
+body.ps4 #vol input{-webkit-appearance:none;appearance:none;height:26px;background:transparent}
+body.ps4 #vol input:focus-visible{outline:none}
+body.ps4 #vol input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#7fc0ff,#fff var(--v,50%),rgba(255,255,255,.16) var(--v,50%));box-shadow:0 0 calc(4px + var(--lv,0)*14px) rgba(140,200,255,calc(.35 + var(--lv,0)*.5))}
+body.ps4 #vol input::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
+body.ps4 #vol input::-moz-range-progress{height:6px;border-radius:3px;background:linear-gradient(90deg,#7fc0ff,#fff);box-shadow:0 0 calc(4px + var(--lv,0)*14px) rgba(140,200,255,.6)}
+body.ps4 #vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23f6c90e%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2216%22%20rx%3D%225%22%20ry%3D%224.3%22/%3E%3Cellipse%20cx%3D%225.6%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3Cellipse%20cx%3D%229.6%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2214.4%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2218.4%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(246,201,14,.75));transition:transform .2s cubic-bezier(.2,1.6,.4,1),filter .2s;cursor:grab}
+body.ps4 #vol input::-moz-range-thumb{width:24px;height:24px;border:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23f6c90e%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2216%22%20rx%3D%225%22%20ry%3D%224.3%22/%3E%3Cellipse%20cx%3D%225.6%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3Cellipse%20cx%3D%229.6%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2214.4%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2218.4%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(246,201,14,.75));cursor:grab}
+body.ps4 #vol:hover input::-webkit-slider-thumb{animation:pawwig .6s ease-in-out}
+body.ps4 #vol input:active::-webkit-slider-thumb{transform:scale(1.35,1.1) rotate(-8deg);filter:drop-shadow(0 0 10px rgba(246,201,14,1));cursor:grabbing}
+body.ps4 #vol input:active::-moz-range-thumb{transform:scale(1.3)}
+@keyframes pawwig{25%{transform:rotate(-14deg)}60%{transform:rotate(12deg)}}
+body.ps4 #vol.muted input::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%238a96a8%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2216%22%20rx%3D%225%22%20ry%3D%224.3%22/%3E%3Cellipse%20cx%3D%225.6%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3Cellipse%20cx%3D%229.6%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2214.4%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2218.4%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3C/svg%3E");filter:none}
+body.ps4 #vol.muted input::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%238a96a8%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2216%22%20rx%3D%225%22%20ry%3D%224.3%22/%3E%3Cellipse%20cx%3D%225.6%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3Cellipse%20cx%3D%229.6%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2214.4%22%20cy%3D%226.2%22%20rx%3D%222.1%22%20ry%3D%222.8%22/%3E%3Cellipse%20cx%3D%2218.4%22%20cy%3D%2210.2%22%20rx%3D%222.1%22%20ry%3D%222.7%22/%3E%3C/svg%3E");filter:none}
+body.ps4 #vol.muted #volp{opacity:.5}
+#volm{display:none;order:4;align-items:flex-end;gap:2px;height:18px}
+body.ps4 #volm{display:flex}
+#volm i{width:3px;height:3px;border-radius:1px;background:linear-gradient(0deg,#7fc0ff,#fff);box-shadow:0 0 6px rgba(140,200,255,.7);transition:height .08s}
+body.ps4 #volp.pop{animation:volpop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes volpop{40%{transform:scale(1.3);color:#f6c90e}}
 @media(max-width:700px){body.ps4 #top{right:12px;bottom:12px}body.ps4 #vol input{width:90px}body.ps4 #hint{display:none}}
 #p4 .p4t,#p4 .p4c,#p4 .p4f,#p4ttl,#p4cap,#p4fl,#p4bar{position:absolute;left:0;top:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
 .p4plus{color:#f6c90e;display:inline-flex}
@@ -934,7 +956,7 @@ function bgCheck(){
 }
 
 /* ---------- audio ---------- */
-let AC=null,master,sfxBus,musBus,ana=null,abuf=null,pulse=0;
+let outAna=null,outBuf=null,AC=null,master,sfxBus,musBus,ana=null,abuf=null,pulse=0;
 /* how loud the low end of the music is right now (0 to 1), from the frequency spectrum, which moves far less erratically than the raw wave */
 let lbuf=null;
 function level(){
@@ -952,6 +974,7 @@ function audio(){
   const len=AC.sampleRate*1.8,ir=AC.createBuffer(2,len,AC.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3.2}
   const cv=AC.createConvolver();cv.buffer=ir;const wet=AC.createGain();wet.gain.value=.32;sfxBus.connect(cv);cv.connect(wet);wet.connect(master);
+  outAna=AC.createAnalyser();outAna.fftSize=256;master.connect(outAna);
   noise=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   decodeAll();loadSamples();applyVol()}catch(e){}}
  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
@@ -1281,10 +1304,14 @@ I.vol1='<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5"/>';
 function applyVol(){
  const v=S.mute?0:S.vol/100;
  if(master&&AC)master.gain.setTargetAtTime(v*.8,AC.currentTime,.03);
- VOLR.value=S.mute?0:S.vol;document.getElementById('volp').textContent=VOLR.value+'%';VOLR.style.setProperty('--v',VOLR.value+'%');
+ VOLR.value=S.mute?0:S.vol;{const vp=document.getElementById('volp'),tx=S.mute?'Muted':VOLR.value+'%';if(vp.textContent&&vp.textContent!==tx){vp.classList.remove('pop');void vp.offsetWidth;vp.classList.add('pop')}vp.textContent=tx}VOL.classList.toggle('muted',!!S.mute||S.vol===0);VOLR.style.setProperty('--v',VOLR.value+'%');
  VOLB.innerHTML=svg(v===0?I.vol0:v<.5?I.vol1:I.speaker);
  VOLB.setAttribute('aria-label',S.mute?'Unmute':'Mute');VOLR.setAttribute('aria-valuetext',Math.round(v*100)+'%');
 }
+/* scroll over the slider, or + and -, to change the volume */
+function nudgeVol(d){S.vol=Math.max(0,Math.min(100,(S.mute?0:S.vol)+d));S.mute=S.vol===0;save();audio();applyVol();sfx('list')}
+VOL.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();nudgeVol(e.deltaY<0?5:-5)},{passive:false});
+addEventListener('keydown',e=>{if(document.getElementById('cc')||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;if(e.key==='+'||e.key==='='){nudgeVol(5)}else if(e.key==='-'||e.key==='_'){nudgeVol(-5)}});
 VOLR.addEventListener('input',()=>{S.vol=+VOLR.value;S.mute=S.vol===0;audio();applyVol()});
 VOLR.addEventListener('change',()=>{save();sfx('move')});
 VOLB.addEventListener('click',()=>{
@@ -1710,6 +1737,12 @@ function ps4Bg(t,wd,dt,calm){
 }
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const C=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const volBars=[...document.querySelectorAll('#volm i')],volLv=[0,0,0,0,0];
+function volMeter(){
+ let l=0;if(outAna){if(!outBuf)outBuf=new Uint8Array(outAna.fftSize);outAna.getByteTimeDomainData(outBuf);let m=0;for(let i=0;i<outBuf.length;i++){const d=Math.abs(outBuf[i]-128);if(d>m)m=d}l=Math.min(1,m/70)}
+ volBars.forEach((b,k)=>{const tg=Math.max(.12,l*(.55+.45*Math.sin(performance.now()/90+k*1.7)));volLv[k]+=(tg-volLv[k])*(tg>volLv[k]?.6:.15);b.style.height=(3+volLv[k]*15)+'px'});
+ VOL.style.setProperty('--lv',volLv[2].toFixed(2));
+}
 let last=0;
 function frame(now){
  const dt=Math.min(50,now-last||16);last=now;
@@ -1782,6 +1815,7 @@ function frame(now){
   }
  }
  cx.globalCompositeOperation='source-over';
+ if(S.ui==='ps4')volMeter();
  pollPad(now);
  requestAnimationFrame(frame);
 }
