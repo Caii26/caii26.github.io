@@ -460,6 +460,7 @@ body.saver{cursor:none}
 <div id="off" role="dialog" aria-live="polite"><div><p class="big"></p><p class="sm"></p><button type="button"></button></div></div>
 <script src="chooser.js"></script>
 <script src="apps.js"></script>
+<script src="piano.js"></script>
 <script>
 {
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -495,7 +496,8 @@ const I={
  code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
  vr:'<path d="M3 10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3.5l-2-2.5h-3L8.5 17H5a2 2 0 0 1-2-2z"/>',
  page:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
- back:'<path d="M15 5l-7 7 7 7"/>'
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ piano:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7.5 13v6M12 13v6M16.5 13v6"/><path d="M6 5h3v8H6zM10.5 5h3v8h-3zM15 5h3v8h-3z" fill="currentColor"/>'
 };
 
 const THEMES=[
@@ -572,6 +574,7 @@ const TROPHIES=[
  ['chaos','You were warned','Click do_not_click.exe','b'],
  ['viz','Light show','Open the music visualiser','b'],
  ['slides','Gallery opening','Watch a photo slideshow','b'],
+ ['pianist','Piano cat','Play 50 notes on the Piano','b'],
  ['gen','Next generation','Sign in to PawStation4','b'],
  ['plat','Completionist','Earn every other trophy','p']
 ];
@@ -669,6 +672,7 @@ const CATS=[
  {n:'Arcade',i:'joy',items:[
   {t:'Gravesweeper',s:'Dig up the land, avoid the graves',tile:['†','#6a4c8c','#1a1020'],app:'sweeper',title:'gravesweeper.exe'},
   {t:'Typer',s:'30-second typing test',tile:['Aa','#3c6ca4','#0c1a2c'],app:'typer',title:'typer.exe'},
+  {t:'Piano',s:'61 keys · real piano sounds',i:'piano',act:'piano'},
   {t:'Organ',s:'Free play and a rhythm game',tile:['♪','#8c3c5c','#200a14'],app:'organ',title:'organ.exe'},
   {t:'Daily Omen',s:'One card a day, same for everyone',tile:['XVI','#b08a3c','#2a1e08'],app:'omen',title:'daily_omen.exe'},
   {t:'Runes',s:'Plain text to runes and back',tile:['ᚱ','#4c7c6c','#0c1c18'],app:'runes',title:'runes.exe'},
@@ -1191,6 +1195,7 @@ function ok(){
  if(it.act==='trophies'){sfx('trophies');openPanel({body:trophyBody()});return}
  if(it.act==='chaos'){chaos();return}
  if(it.act==='viz'){openViz();return}
+ if(it.act==='piano'){openPiano();return}
  if(it.act==='slides'){openSlides();return}
  if(it.act==='off'){turnOff();return}
  if(it.act==='stop'){sfx('back');stopMusic();return}
@@ -1276,7 +1281,7 @@ function loadHome(){
   if(home.want!=null){const w=home.want;home.want=null;startHome(w)}
  }).catch(()=>{home.loading=false});
 }
-const homeOK=()=>S.ui==='ps4'&&S.bgm&&booted&&!offOn&&playing<0;
+const homeOK=()=>S.ui==="ps4"&&S.bgm&&booted&&!offOn&&playing<0&&!(window.CaiPiano&&CaiPiano.isOpen());
 function startHome(delay){
  delay=delay||0;if(!homeOK()||home.src||!audio())return;
  if(!home.buf){home.want=delay;loadHome();return}
@@ -1429,7 +1434,7 @@ function anyInput(){
 },true));
 ['pointermove','wheel'].forEach(ev=>addEventListener(ev,()=>{lastInput=Date.now();if(saverOn&&ev==='wheel')anyInput()},{passive:true}));
 setInterval(()=>{
- if(saverOn||vizOn||slideOn||!booted||intro||offOn||!S.saver||document.getElementById('cc'))return;
+ if(saverOn||vizOn||slideOn||!booted||intro||offOn||!S.saver||document.getElementById('cc')||pianoOpen())return;
  if(Date.now()-lastInput>180000){saverOn=true;document.body.classList.add('saver');tickSaver()}
 },2000);
 const SC=document.getElementById('saverclock');
@@ -1451,6 +1456,11 @@ function openViz(){
  vcap.classList.remove('hide');clearTimeout(capT);capT=setTimeout(()=>vcap.classList.add('hide'),4000);
  vLast=0;vT0=performance.now();vRaf=requestAnimationFrame(vDraw);
 }
+function openPiano(){
+ if(!window.CaiPiano||CaiPiano.isOpen())return;sfx('ok');audio();stopHome(.5);closeOpts();
+ CaiPiano.open({audio:()=>audio(),out:()=>master,award:id=>award(id),onClose:()=>{sfx('back');lastInput=Date.now();syncHome(.6)}});
+}
+const pianoOpen=()=>!!(window.CaiPiano&&CaiPiano.isOpen());
 function closeViz(){vizOn=false;VZ.classList.remove('on');cancelAnimationFrame(vRaf);sfx('back')}
 const vRGB=(c,al)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${al})`;
 /* paw shapes for the visualiser: a pad and four toes, toes can bounce on their own */
@@ -1596,7 +1606,7 @@ addEventListener('keydown',e=>{
 });
 let wheelT=0;
 addEventListener('wheel',e=>{
- if(panel||!booted)return;const n=performance.now();if(n-wheelT<130)return;wheelT=n;
+ if(panel||!booted||pianoOpen())return;const n=performance.now();if(n-wheelT<130)return;wheelT=n;
  if(Math.abs(e.deltaX)>Math.abs(e.deltaY))move(e.deltaX>0?1:-1,0);else move(0,e.deltaY>0?1:-1);
 },{passive:true});
 let px=0,py=0,swiped=false;
@@ -1626,6 +1636,7 @@ O.addEventListener('contextmenu',e=>e.preventDefault());
 /* gamepad */
 const held={},REP={12:[0,-1],13:[0,1],14:[-1,0],15:[1,0]};
 function pollPad(now){
+ if(pianoOpen())return;
  if(document.getElementById('cc'))return;
  if(vizOn||slideOn||saverOn){const p=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x);const any=p&&p.buttons.some(b=>b.pressed);if(any&&!held.any)anyInput();held.any=any;return}
  if(intro){const p=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x);const a=p&&p.buttons[0]?.pressed;if(a&&!held.ia)introInput();held.ia=a;return}
