@@ -1191,7 +1191,7 @@ function ok(){
  burst();
  if(it.tog){S[it.tog]=!S[it.tog];save();refreshSubs();applyAnim();sfx('ok',true);tickClock();if(it.tog==='bgm')syncHome();return}
  if(it.act==='play'){sfx('ok');if(playing===it.k)stopMusic();else{play(it.k);award('dj')}return}
- if(it.act==='startup'){const old=startupOld();try{localStorage.setItem('caiStartup',old?'new':'old')}catch(e){}refreshSubs();if(S.ui==='ps4'&&S.sfx&&audio()){const b=smp[old?'ps4startup1':'ps4startup2'];if(b)playBuf(b,1.25)}else sfx('ok');if(!old)award('classic');return}
+ if(it.act==='startup'){const old=startupOld();try{localStorage.setItem('caiStartup',old?'new':'old')}catch(e){}refreshSubs();if(S.ui==='ps4'&&S.sfx&&audio()){const b=smp[old?'ps4startup1':'ps4startup2'];if(b)playBuf(b,startVol('ps4'))}else sfx('ok');if(!old)award('classic');return}
  if(it.act==='trophies'){sfx('trophies');openPanel({body:trophyBody()});return}
  if(it.act==='chaos'){chaos();return}
  if(it.act==='viz'){openViz();return}
@@ -1266,9 +1266,11 @@ function openMenu(){
 }
 /* the startup sound belongs to Purr OS itself, so it plays as the menu opens */
 let startupEnd=0;
+/* startup sounds were too loud; PS4 ones are mastered hotter so get turned down more */
+const startVol=k=>k.startsWith('ps4')?.4:.6;
 function playStartup(n){
  if(!S.sfx||!audio())return;const k=S.ui==='ps4'?(startupOld()?'ps4startup2':'ps4startup1'):startupOld()?'oldstartup':'startup';
- if(smp[k]){playBuf(smp[k],1.25);startupEnd=AC.currentTime+smp[k].duration}else if(n<15)setTimeout(()=>playStartup(n+1),200);
+ if(smp[k]){playBuf(smp[k],startVol(k));startupEnd=AC.currentTime+smp[k].duration}else if(n<15)setTimeout(()=>playStartup(n+1),200);
 }
 /* PawStation4's home music: loops quietly under the menu, steps aside while you play a song */
 const home={buf:null,src:null,g:null,a:0,b:0,loading:false,want:null};
