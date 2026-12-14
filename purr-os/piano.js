@@ -235,7 +235,10 @@ function open(o){
   if(S.sus&&S.snd!==2&&S.snd!==3)susp.push(voices[m]);else stopV(voices[m]);
   if(!S.sus)delete voices[m];
  }
- function setSus(on){S.sus=on;B('sus').classList.toggle('on',on);if(!on){susp.forEach(function(v){stopV(v)});susp=[];for(var m in voices){var h=false;for(var k in held)if(+k+S.tr===+m)h=true;if(!h){stopV(voices[m]);delete voices[m]}}}}
+ /* sustain is on while ANY of these is on: the SUSTAIN button (a toggle), Space held down, or a MIDI file's pedal */
+ var susBtn=false,susKey=false,susMidi=false;
+ function susSync(){setSus(susBtn||susKey||susMidi)}
+ function setSus(on){if(on===S.sus)return;S.sus=on;B('sus').classList.toggle('on',on);if(!on){susp.forEach(function(v){stopV(v)});susp=[];for(var m in voices){var h=false;for(var k in held)if(+k+S.tr===+m)h=true;if(!h){stopV(voices[m]);delete voices[m]}}}}
 
  /* ---- metronome, songs, record/play ---- */
  var metT=null,beatN=0;
@@ -252,7 +255,7 @@ function open(o){
  }
  /* ---- MIDI files: pick one (or drop it on the piano) and it plays here ---- */
  var midiT=null,mi={};
- function stopMidi(quiet){if(!midiT)return;clearInterval(midiT);midiT=null;for(var k in held)up(+k,'auto');setSus(false);B('midi').classList.remove('on');if(!quiet)idle()}
+ function stopMidi(quiet){if(!midiT)return;clearInterval(midiT);midiT=null;for(var k in held)up(+k,'auto');susMidi=false;susSync();B('midi').classList.remove('on');if(!quiet)idle()}
  function playMidi(file){
   stopAuto();stopMidi(true);if(S.rec)rec();
   lcd('MIDI','READING…');
@@ -265,7 +268,7 @@ function open(o){
    midiT=setInterval(function(){
     var now=performance.now()-t0;
     while(i<md.ev.length&&md.ev[i].t<=now){var e=md.ev[i++];
-     if(e.sus!=null)setSus(e.sus);
+     if(e.sus!=null){susMidi=e.sus;susSync()}
      else if(e.on){if(held[e.n])up(e.n,'auto');down(e.n,'auto',.35+e.v/127*.65)}
      else up(e.n,'auto');}
     lcdB.textContent=name.length>12?name.slice(0,12):name;lcdS.textContent=mm(now)+' / '+mm(md.dur)+'  ·  MIDI';
@@ -293,14 +296,14 @@ function open(o){
  /* ---- panel buttons ---- */
  root.addEventListener('click',function(e){
   if(e.target.closest('.x')){close();return}
-  var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
+  var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;if(b.blur)b.blur();
   if(a==='keys'){b.classList.toggle('on');root.classList.toggle('nokeys',!b.classList.contains('on'))}
   else if(a==='notes'){b.classList.toggle('on');root.classList.toggle('notes',b.classList.contains('on'))}
   else if(a==='map'){S.map=S.map==='real'?'max':'real';labels();lcd(S.map==='real'?'REAL':'MAX',S.map==='real'?'3 OCTAVES':'5 OCTAVES · SHIFT',1200)}
   else if(a==='scales'){S.sc=(S.sc+1)%SCALES.length;scales();lcd('SCALE',SCALES[S.sc][0],1400)}
   else if(a==='tr+'||a==='tr-'){for(var k in held)up(+k);S.tr=Math.max(-12,Math.min(12,S.tr+(a==='tr+'?1:-1)));lcd('TRANSP',(S.tr>0?'+':'')+S.tr+' SEMITONES',1200)}
   else if(a==='bpm+'||a==='bpm-'){S.bpm=Math.max(40,Math.min(240,S.bpm+(a==='bpm+'?5:-5)));if(S.metro)metro(true);lcd('TEMPO','♩ = '+S.bpm,1200)}
-  else if(a==='sus')setSus(!S.sus);
+  else if(a==='sus'){susBtn=!susBtn;susSync();lcd('SUSTAIN',susBtn?'ON':'OFF',1000)}
   else if(a==='rev'){S.rev=(S.rev+1)%REVS.length;setRev(S.rev);lcd('REVERB',REVS[S.rev][0],1400)}
   else if(a==='snd'){S.snd=(S.snd+1)%SOUNDS.length;lcd('SOUND',SOUNDS[S.snd],1400)}
   else if(a==='metro')metro(!S.metro);
@@ -321,23 +324,23 @@ function open(o){
  function key(e){
   if(!st)return;e.stopImmediatePropagation();
   if(e.key==='Escape'){e.preventDefault();close();return}
-  if(e.code==='Space'){e.preventDefault();if(!e.repeat)setSus(true);return}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){susKey=true;susSync()}return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   var map=S.map==='real'?REAL:(e.shiftKey?MAXS:MAX),n=map[e.code];if(!n)return;
   e.preventDefault();if(e.repeat)return;codeNote[e.code]=n.m;down(n.m);
  }
  function keyUp(e){
   if(!st)return;e.stopImmediatePropagation();
-  if(e.code==='Space'){setSus(false);return}
+  if(e.code==='Space'){e.preventDefault();susKey=false;susSync();return}
   if(e.key==='Shift'){return}
   if(e.code in codeNote){up(codeNote[e.code]);delete codeNote[e.code]}
  }
  addEventListener('keydown',key,true);addEventListener('keyup',keyUp,true);
- function blur(){for(var k in held)up(+k);codeNote={};setSus(false)}
+ function blur(){for(var k in held)up(+k);codeNote={};susKey=false;susSync()}
  addEventListener('blur',blur);
 
  function close(){
-  if(!st)return;stopMidi(true);stopAuto();metro(false);blur();
+  if(!st)return;stopMidi(true);stopAuto();metro(false);susBtn=false;blur();for(var v=0;v<susp.length;v++)stopV(susp[v],true);
   for(var m in voices)stopV(voices[m],true);
   removeEventListener('keydown',key,true);removeEventListener('keyup',keyUp,true);removeEventListener('pointerup',lift);removeEventListener('pointercancel',lift);removeEventListener('blur',blur);
   root.remove();st=null;if(o.onClose)o.onClose();
