@@ -425,10 +425,10 @@ function bub(f,g,t0,bend){const t=AC.currentTime+(t0||0),o=AC.createOscillator()
 function sample(n,v){if(!smp[n])return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=smp[n];g.gain.value=v;s.connect(g);g.connect(sfxBus);s.start();return true}
 /* all quiet on purpose: soft clicks and little sine blips */
 const SX={
- key:()=>thock(1),
- up:()=>thock(.35,1),
- del:()=>thock(.95,0,.92),
- enter:()=>{thock(1.35,0,.78);thock(.5,1,.8,.075)},
+ key:()=>tick(.035+Math.random()*.02,2400+Math.random()*1600,.016),
+ up:()=>{},
+ del:()=>tick(.035,2000,.016),
+ enter:()=>tick(.06,1300,.028),
  ok:()=>{blip(880,.09,.025);blip(1320,.12,.02,'sine',.05)},
  move:()=>blip(1180,.05,.012),
  cat:()=>blip(990,.07,.016),
