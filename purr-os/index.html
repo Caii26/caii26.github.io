@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Purr OS</title>
-<meta name="claude:search" content="A personal website styled like a late-2000s handheld and console home menu. It opens on a choose-a-user screen that lets visitors pick between this console menu and a Windows 95 style desktop site. Categories run sideways with items stacked vertically over flowing waves and snow; visitors move with keys, mouse, touch or a controller, earn trophies, change theme colours and play ambient music.">
+<meta name="claude:search" content="A personal website styled like a late-2000s handheld and console home menu, with a PS4-style home screen as an alternative menu style. It opens on a choose-a-user screen that lets visitors pick between this console menu and a Windows 95 style desktop site. Categories run sideways with items stacked vertically over flowing waves and snow; visitors move with keys, mouse, touch or a controller, earn trophies, change theme colours and play ambient music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 </style>
 <canvas id="bg"></canvas>
 <div id="fx"></div>
-<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button></div><div class="pill" id="clockpill"><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
+<div id="top"><div class="trow"><div class="pill" id="vol"><input type="range" id="volr" min="0" max="100" step="1" aria-label="Volume"><button type="button" id="volb" aria-label="Mute"></button></div><div class="pill" id="clockpill"><img id="p4av" src="pfp.png" alt=""><span id="padi"></span><span id="clock">--/--  --:--</span></div></div><div id="np" class="pill"></div></div>
 
 <style>
 #menu{position:fixed;inset:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;z-index:2}
@@ -90,6 +90,60 @@ button{font:inherit;color:inherit}
 .it.on .itx small{opacity:.9}
 #menu.in .cat{animation:slide .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes slide{from{translate:60vw 0;opacity:0}}
+</style>
+<style>
+/* ---------- PS4 home screen ---------- */
+#p4{position:absolute;inset:0;display:none}
+body.ps4 #p4{display:block}
+body.ps4 #menu>.cat,body.ps4 #menu>.it{display:none}
+#p4 .p4t,#p4 .p4c,#p4 .p4f,#p4ttl,#p4fl{position:absolute;left:0;top:0;transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .34s,box-shadow .34s,background .3s;will-change:transform}
+.p4t{width:var(--ts);height:var(--ts);border-radius:4px;overflow:hidden;transform-origin:0 0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.p4t>svg{position:absolute;left:50%;top:50%;width:44%;height:44%;translate:-50% -50%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.p4t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p4t::after{content:'';position:absolute;inset:0;background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%);pointer-events:none}
+.p4t .nm{position:absolute;left:8%;bottom:7%;right:8%;font-size:calc(var(--ts)*.11);font-weight:500;text-shadow:0 1px 4px #000a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p4t.on{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(120,190,255,.35),0 0 30px rgba(120,190,255,.45),0 14px 30px rgba(0,0,0,.5);animation:p4glow 2.4s ease-in-out infinite}
+.p4t.on.away{animation:none;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 14px 30px rgba(0,0,0,.5)}
+@keyframes p4glow{50%{box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(120,190,255,.2),0 0 44px rgba(120,190,255,.6),0 14px 30px rgba(0,0,0,.5)}}
+#p4ttl{white-space:nowrap}
+#p4ttl b{display:block;font-weight:400;font-size:clamp(20px,2.2vw,28px);text-shadow:0 1px 8px #000a}
+#p4ttl small{display:block;font-size:14px;opacity:.7}
+#p4go{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;min-width:min(190px,40vw);height:44px;padding:0 28px;border-radius:3px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:17px;cursor:pointer;transition:opacity .3s,background .3s,box-shadow .3s}
+#p4go.on{background:linear-gradient(180deg,#fff,#dfe7f2);color:#0b1830;border-color:#fff;box-shadow:0 0 22px rgba(160,210,255,.5)}
+#p4go.hide{opacity:0;pointer-events:none}
+.p4c{width:var(--cw);height:var(--ch);display:flex;align-items:center;gap:14px;padding:0 16px;border-radius:3px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(4,10,24,.42);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.p4c .p4i{position:relative;width:calc(var(--ch)*.6);height:calc(var(--ch)*.6);flex:none;display:grid;place-items:center}
+.p4c .p4i>svg{width:72%;height:72%}
+.p4c .p4x{flex:1;min-width:0}
+.p4c b{display:block;font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p4c small{display:block;font-size:13px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p4c.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1)),rgba(4,10,24,.42);box-shadow:0 0 0 2px #fff,0 0 24px rgba(120,190,255,.45)}
+.p4f{width:52px;height:52px;display:grid;place-items:center;cursor:pointer;border-radius:4px}
+.p4f>svg{width:30px;height:30px;filter:drop-shadow(0 1px 4px #0008)}
+.p4f img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.6)}
+.p4f.on{background:rgba(255,255,255,.16);box-shadow:0 0 0 2px #fff,0 0 20px rgba(120,190,255,.5)}
+.p4f i{position:absolute;top:6px;right:6px;min-width:16px;height:16px;border-radius:8px;background:#2f8fff;font:500 11px/16px 'M PLUS Rounded 1c',sans-serif;font-style:normal;text-align:center;padding:0 4px;display:none}
+.p4f i.on{display:block}
+#p4fl{font-size:16px;white-space:nowrap;text-shadow:0 1px 6px #000a;translate:-50% 0}
+#p4shade{position:absolute;left:0;right:0;top:0;height:30vh;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent);opacity:0;transition:opacity .4s;pointer-events:none}
+body.ps4 .p4top #p4shade{opacity:1}
+#menu.in .p4t{animation:p4in .7s cubic-bezier(.2,.8,.2,1) both}
+#menu.in .p4t.on{animation:p4in .7s cubic-bezier(.2,.8,.2,1) both,p4glow 2.4s .8s ease-in-out infinite}
+@keyframes p4in{from{translate:40vw 0}}
+.p4c.drop{animation:p4up .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes p4up{from{translate:0 24px}}
+#menu .p4t.fall,#menu .p4c.fall{animation:fall 2.6s cubic-bezier(.5,0,.4,1) both!important}
+/* PS4 top-right: plain avatar + clock, no pills */
+body.ps4 #top .pill{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.ps4 #clock{font-size:20px;font-weight:400}
+#p4av{display:none;width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.7)}
+body.ps4 #p4av{display:block}
+body.ps4 #opts{background:linear-gradient(90deg,rgba(4,10,24,.6),rgba(4,10,24,.88));border-left:1px solid rgba(255,255,255,.18)}
+body.ps4 #opts button.on{background:rgba(255,255,255,.14);translate:0 0;padding-left:14px;margin-left:-14px}
+.nl{list-style:none;padding:0;margin:0}.nl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.nl .ti{width:38px;height:38px;flex:none;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.1)}.nl .ti svg{width:22px;height:22px}
+.nl b{display:block;font-weight:500}.nl small{opacity:.65}
+@media(max-width:600px){.p4c{padding:0 10px;gap:10px}.p4f{width:36px;height:36px}.p4f>svg{width:22px;height:22px}.p4f img{width:28px;height:28px}}
 </style>
 <div id="menu"></div>
 
@@ -287,6 +341,7 @@ const THEMES=[
  {n:'Violet',a:'#4b3580',b:'#0d0918',w:'#ebe1ff'},
  {n:'Gold',a:'#6e5a1e',b:'#120e04',w:'#fff0c8'},
  {n:'Midnight',a:'#181b22',b:'#000000',w:'#c8d2e6'},
+ {n:'PS4 Blue',a:'#1d5fae',b:'#020818',w:'#d6ecff'},
  {n:'Monthly',auto:true}
 ];
 /* my own colour for each month; the screen drifts toward next month's colour in the second half of the month */
@@ -312,9 +367,13 @@ const TRACKS=[
 ];
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEF={theme:8,sfx:true,snow:true,h24:true,anim:true,wave:'ribbon',saver:true,vol:80,mute:false};
+const DEF={ui:'xmb',theme:9,sfx:true,snow:true,h24:true,anim:true,wave:'ribbon',saver:true,vol:80,mute:false};
 let S={...DEF},raw={},custom={},songEl=null,songUrls={},songNames={},photos=[];
-try{const j=JSON.parse(localStorage.getItem('caiOS.v1')||'null');if(j)S={...DEF,...j}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('caiOS.v1')||'null');if(j){if(!('ui' in j)&&j.theme===8)j.theme=9;S={...DEF,...j}}}catch(e){}
+{const q=new URLSearchParams(location.search).get('ui');
+ if(q==='ps4'||q==='xmb'){S.ui=q;if(q==='ps4'&&S.theme===9)S.theme=8;try{localStorage.setItem('caiOS.v1',JSON.stringify(S))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
+const UNAME=()=>S.ui==='ps4'?'PawStation4':'Purr OS';
 const applyAnim=()=>document.documentElement.classList.toggle('calm',!S.anim);
 applyAnim();
 const save=()=>{try{localStorage.setItem('caiOS.v1',JSON.stringify(S));localStorage.setItem('caiSfx',S.sfx?'1':'0');localStorage.setItem('caiVol',String(S.mute?0:S.vol/100))}catch(e){}};
@@ -335,6 +394,7 @@ const TROPHIES=[
  ['chaos','You were warned','Click do_not_click.exe','b'],
  ['viz','Light show','Open the music visualiser','b'],
  ['slides','Gallery opening','Watch a photo slideshow','b'],
+ ['gen','Next generation','Sign in to PawStation4','b'],
  ['plat','Completionist','Earn every other trophy','p']
 ];
 let got={};try{got=JSON.parse(localStorage.getItem('caiOS.trophies')||'{}')}catch(e){}
@@ -398,7 +458,8 @@ const CATS=[
  ]},
  {n:'Settings',i:'gear',items:[
   {t:'Theme colour',s:()=>THEMES[S.theme].auto?'Monthly · '+monthName()+' colours':THEMES[S.theme].n,i:'palette',open:'theme'},
-  {t:'Wave style',s:()=>S.wave==='ribbon'?'Ribbon (home console)':'Big waves (handheld)',i:'star',act:'wave'},
+  {t:'Menu style',s:()=>S.ui==='ps4'?'PS4':'PS3 / PSP',i:'monitor',act:'ui'},
+  {t:'Wave style',s:()=>S.ui==='ps4'?'Only used by the PS3 / PSP menu':S.wave==='ribbon'?'Ribbon (home console)':'Big waves (handheld)',i:'star',act:'wave'},
   {t:'Sound effects',s:()=>S.sfx?'On':'Off',i:'speaker',tog:'sfx'},
   {t:'Custom sounds',s:()=>{const n=Object.keys(raw).length;return n?n+' loaded from your PC':'Load your own sound files'},i:'note',open:'sounds'},
   {t:'Animations',s:()=>S.anim?'Full':'Calm',i:'star',tog:'anim'},
@@ -459,7 +520,7 @@ const CATS=[
  ]}
 ];
 
-let cur=4,sel=CATS.map(()=>0),panel=null,booted=false,playing=-1;
+let cur=4,sel=CATS.map(()=>0),panel=null,booted=false,playing=-1,row=1,fi=5;
 
 /* ---------- build menu ---------- */
 const menu=document.getElementById('menu');
@@ -469,7 +530,84 @@ menu.innerHTML=CATS.map((c,j)=>`<div class="cat" data-j="${j}">${svg(I[c.i])}<di
  c.items.map((it,i)=>`<div class="it" data-j="${j}" data-i="${i}"><div class="iic">${icon(it)}</div><div class="itx"><b>${it.t}</b><small>${sub(it)}</small></div></div>`).join('')).join('');
 const catEls=[...menu.querySelectorAll('.cat')];
 const itEls=CATS.map((c,j)=>[...menu.querySelectorAll(`.it[data-j="${j}"]`)]);
-const refreshSubs=()=>CATS.forEach((c,j)=>c.items.forEach((it,i)=>{itEls[j][i].querySelector('small').textContent=sub(it)}));
+/* ---------- PS4 home screen: function area on top, content row of tiles, info cards below ---------- */
+const P4COL={Profile:['#4a6a9c','#101a2e'],Settings:['#5a6474','#14181f'],Photos:['#2f8ac0','#08203a'],Music:['#c0306e','#2c0818'],Servers:['#e86fa0','#2a1418'],Arcade:['#6a4cc0','#160c30'],Projects:['#c08a30','#2a1c06'],Network:['#2fa090','#062420'],Friends:['#3c7cff','#0d1e4a'],Contact:['#d05a4a','#2a0e0a']};
+const P4ART={Profile:'pfp.png',Friends:FRIENDS[0]&&FRIENDS[0].avatar};
+const find=(cn,t)=>{const j=CATS.findIndex(c=>c.n===cn);return[j,t==null?0:CATS[j].items.findIndex(x=>x.t===t)]};
+function runItem(cn,t){const[j,i]=find(cn,t);if(j<0||i<0)return;cur=j;sel[j]=i;row=2;layout();visit();ok()}
+function jump(cn){const[j]=find(cn);if(j<0)return;sfx('ok');cur=j;row=2;layout();cascade();visit()}
+const notes=[];
+function notesBody(){return `<h2>Notifications</h2>`+(notes.length?`<ul class="nl">`+notes.slice().reverse().map(n=>`<li><div class="ti">${svg(I[n.i]||I.star)}</div><div><b>${n.t}</b><small>${n.s} · ${n.at}</small></div></li>`).join('')+'</ul>':'<p class="k">No new notifications.</p>')}
+function powerMenu(){
+ opts={i:0,list:[['Turn Off '+UNAME(),turnOff],['Enter Rest Mode',()=>{saverOn=true;document.body.classList.add('saver');tickSaver()}],['Restart '+UNAME(),()=>{turnOff();setTimeout(powerOn,4400)}],['Log Out of Cai',showBoot]]};
+ O.innerHTML='<p style="margin:0 0 10px;font-size:14px;opacity:.6">Power</p>'+opts.list.map((o,k)=>`<button data-k="${k}">${o[0]}</button>`).join('');
+ O.querySelectorAll('button').forEach(b=>b.onclick=()=>pickOpt(+b.dataset.k));
+ markOpts();O.classList.add('open');sfx('opts');
+}
+const FN=[
+ {t:"What's New",i:'star',run:()=>runItem('Projects','This menu')},
+ {t:'Notifications',i:'info',run:()=>{sfx('ok');notes.forEach(n=>n.new=0);p4Badge();openPanel({body:notesBody()})}},
+ {t:'Friends',i:'friends',run:()=>jump('Friends')},
+ {t:'Messages',i:'chat',run:()=>runItem('Contact','Pigeon')},
+ {t:'Party',i:'mail',run:()=>runItem('Contact','Discord')},
+ {t:'Profile',img:'pfp.png',run:()=>runItem('Profile','Cai')},
+ {t:'Trophies',i:'trophy',run:()=>runItem('Profile','Trophies')},
+ {t:'Settings',i:'gear',run:()=>jump('Settings')},
+ {t:'Power',i:'power',run:()=>powerMenu()}
+];
+const p4=document.createElement('div');p4.id='p4';
+p4.innerHTML='<div id="p4shade"></div>'+
+ FN.map((f,k)=>`<div class="p4f" data-k="${k}">${f.img?`<img src="${f.img}" alt="">`:svg(I[f.i])}${f.t==='Notifications'?'<i></i>':''}</div>`).join('')+'<div id="p4fl"></div>'+
+ CATS.map((c,j)=>{const cc=P4COL[c.n]||['#3a4a6a','#0a0e18'];return `<div class="p4t" data-j="${j}" style="background:linear-gradient(150deg,${cc[0]},${cc[1]})">${P4ART[c.n]?`<img src="${P4ART[c.n]}" alt="">`:svg(I[c.i])}</div>`}).join('')+
+ '<div id="p4ttl"><b></b><small></small><div id="p4go" role="button">Start</div></div>'+
+ CATS.map((c,j)=>c.items.map((it,i)=>`<div class="p4c" data-j="${j}" data-i="${i}"><div class="p4i">${icon(it)}</div><div class="p4x"><b>${it.t}</b><small>${sub(it)}</small></div></div>`).join('')).join('');
+menu.appendChild(p4);
+const fnEls=[...p4.querySelectorAll('.p4f')],tileEls=[...p4.querySelectorAll('.p4t')],cardEls=CATS.map((c,j)=>[...p4.querySelectorAll(`.p4c[data-j="${j}"]`)]);
+const p4ttl=document.getElementById('p4ttl'),p4go=document.getElementById('p4go'),p4fl=document.getElementById('p4fl');
+function p4Badge(){const b=fnEls[1].querySelector('i'),n=notes.filter(x=>x.new).length;b.textContent=n;b.classList.toggle('on',n>0)}
+function p4Layout(){
+ if(S.ui!=='ps4')return;
+ const W=innerWidth,H=innerHeight,sm=W<600;
+ const ts=Math.max(70,Math.min(150,H*.17,W*.2)),big=ts*1.38,gap=sm?8:12,x0=sm?16:Math.max(40,W*.075);
+ const cw=Math.max(200,Math.min(320,W*.22)),ch=Math.max(70,Math.min(110,H*.12));
+ p4.style.setProperty('--ts',ts+'px');p4.style.setProperty('--cw',cw+'px');p4.style.setProperty('--ch',ch+'px');
+ p4.classList.toggle('p4top',row===0);
+ /* function area: small and quiet until you go up to it */
+ const fs=sm?36:52,fg=sm?4:18,fw=FN.length*fs+(FN.length-1)*fg,fx=Math.max(8,(W-fw)/2),fy=sm?(row===0?96:66):row===0?H*.12:H*.05;
+ fnEls.forEach((el,k)=>{el.style.transform=`translate(${fx+k*(fs+fg)}px,${fy}px)`;el.style.opacity=row===0?1:.55;el.classList.toggle('on',row===0&&k===fi)});
+ p4fl.textContent=FN[fi].t;p4fl.style.transform=`translate(${fx+fi*(fs+fg)+fs/2}px,${fy+fs+12}px)`;p4fl.style.opacity=row===0?1:0;
+ /* content row */
+ const ry=sm?(row===0?H*.36:row===1?H*.24:H*.19):row===0?H*.4:row===1?H*.25:H*.16;
+ tileEls.forEach((el,j)=>{
+  const d=j-cur;let x=d===0?x0:d>0?x0+big+gap+(d-1)*(ts+gap):x0-(-d)*(ts+gap);
+  el.style.transform=`translate(${x}px,${ry+(d===0?0:big-ts)}px) scale(${d===0?1.38:1})`;
+  el.style.opacity=d<-1?0:d<0?.35:row===0?.6:1;
+  el.classList.toggle('on',d===0);el.classList.toggle('away',d===0&&row!==1);
+ });
+ p4ttl.querySelector('b').textContent=CATS[cur].n;
+ const n=CATS[cur].items.length;p4ttl.querySelector('small').textContent=n+(n===1?' item':' items');
+ p4ttl.style.transform=`translate(${x0}px,${ry+big+16}px)`;p4ttl.style.opacity=row===0?.5:1;
+ p4go.classList.toggle('on',row===1);p4go.classList.toggle('hide',row===2);
+ /* info cards for the selected tile */
+ const cy=ry+big+(row===2?78:150),s=sel[cur];
+ cardEls.forEach((els,j)=>els.forEach((el,i)=>{
+  const vis=j===cur;
+  el.style.transform=`translate(${x0+(i-s)*(cw+gap)}px,${vis?cy:cy+40}px)`;
+  el.style.opacity=!vis?0:i<s?.25:row===2?1:row===1?.6:.3;
+  el.style.pointerEvents=vis?'auto':'none';
+  el.classList.toggle('on',vis&&row===2&&i===s);
+ }));
+}
+function p4Move(dx,dy){
+ if(row===0){if(dx){const n=Math.max(0,Math.min(FN.length-1,fi+dx));if(n!==fi){fi=n;sfx('move');layout()}}if(dy>0){row=1;sfx('cat');layout()}return}
+ if(row===1){
+  if(dx){const n=Math.max(0,Math.min(CATS.length-1,cur+dx));if(n!==cur){cur=n;sfx('move');layout();cascade();visit()}}
+  if(dy<0){row=0;sfx('cat');layout()}else if(dy>0){row=2;sfx('cat');layout()}return}
+ if(dx){const n=Math.max(0,Math.min(CATS[cur].items.length-1,sel[cur]+dx));if(n!==sel[cur]){sel[cur]=n;sfx('move');layout()}}
+ if(dy<0){row=1;sfx('cat');layout()}
+}
+function applyUI(){document.body.classList.toggle('ps4',S.ui==='ps4');document.title=UNAME();layout()}
+const refreshSubs=()=>CATS.forEach((c,j)=>c.items.forEach((it,i)=>{const t=sub(it);itEls[j][i].querySelector('small').textContent=t;if(cardEls[j]&&cardEls[j][i])cardEls[j][i].querySelector('small').textContent=t}));
 
 function layout(){
  const W=innerWidth,H=innerHeight;
@@ -497,13 +635,14 @@ function layout(){
    el.classList.toggle('on',j===cur&&i===s);
   });
  });
+ p4Layout();
  bgCheck();
 }
 /* hovering on a game for a moment fades its own backdrop in, like the old consoles did */
 const gb={a:0,to:0,c1:[0,0,0],c2:[0,0,0],txt:''};let gbT=null;
 function bgCheck(){
  clearTimeout(gbT);gb.to=0;
- const it=CATS[cur].items[sel[cur]];
+ const it=(S.ui!=='ps4'||row===2)&&CATS[cur].items[sel[cur]];
  const bgc=it&&(it.bg||(it.tile&&[it.tile[1],it.tile[2]]));
  if(bgc)gbT=setTimeout(()=>{gb.c1=rgb(bgc[0]);gb.c2=rgb(bgc[1]);gb.txt=it.tile?it.tile[0]:'';gb.to=1},650);
 }
@@ -536,10 +675,12 @@ let noise=null;
 /* custom sounds the visitor loads from their own computer, kept only in their browser (IndexedDB) */
 const SLOTS=[['move','Move up and down'],['cat','Change category'],['ok','Open / select'],['back','Back'],['opts','Options menu']];
 /* the site's own default sounds, shipped in the snd folder */
+/* PS4 menu: uses snd/ps4move.mp3, ps4ok.mp3, ps4back.mp3 if you add them, otherwise soft built-in clicks */
+const SAMP4={move:'ps4move',cat:'ps4move',ok:'ps4ok',opts:'ps4ok',back:'ps4back'};
 const SAMP={move:'scroll',cat:'nav',ok:'pop',opts:'popmenu',notify:'notify',trophy:'trophy',startup:'startup',oldstartup:'oldstartup'},smp={};
 function loadSamples(){
  if(!AC||loadSamples.done)return;loadSamples.done=true;
- Object.values(SAMP).forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{smp[n]=b}).catch(()=>{}));
+ [...Object.values(SAMP),...Object.values(SAMP4)].forEach(n=>fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{smp[n]=b}).catch(()=>{}));
 }
 const DB={db:null,
  open(){return new Promise(r=>{try{const q=indexedDB.open('caiOS',1);q.onupgradeneeded=()=>q.result.createObjectStore('snd');q.onsuccess=()=>r(DB.db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
@@ -570,6 +711,13 @@ function tone(f,t,dur,type,g,bus,cut){
 function sfx(k,force){
  if((!S.sfx&&!force)||!audio())return;const t=AC.currentTime;
  if(custom[k]){playBuf(custom[k]);return}
+ if(S.ui==='ps4'&&SAMP4[k]){
+  if(smp[SAMP4[k]]){playBuf(smp[SAMP4[k]],1.25);return}
+  /* the PS4's menu sounds are tiny, muted plucks rather than glassy chimes */
+  if(k==='move'||k==='cat'){tone(k==='cat'?880:1320,t,.07,'triangle',.11,sfxBus,2600);tone(k==='cat'?440:660,t,.05,'sine',.06,sfxBus);return}
+  if(k==='ok'||k==='opts'){tone(988,t,.12,'triangle',.1,sfxBus,3000);tone(1480,t+.06,.22,'sine',.07,sfxBus);return}
+  if(k==='back'){tone(1175,t,.1,'triangle',.09,sfxBus,2600);tone(784,t+.05,.16,'sine',.06,sfxBus);return}
+ }
  if(SAMP[k]&&smp[SAMP[k]]){playBuf(smp[SAMP[k]],1.25);return}
  if(k==='opts')k='ok';
  /* fallback sounds in the spirit of the era: tiny glassy ticks, soft airy whooshes, little bells */
@@ -688,7 +836,7 @@ function setTheme(k){
 /* options menu: the little side list you got from the triangle button */
 const O=document.getElementById('opts');let opts=null;
 function openOpts(){
- if(!booted||panel||opts)return;
+ if(!booted||panel||opts||(S.ui==='ps4'&&row!==2))return;
  const it=CATS[cur].items[sel[cur]];
  const main=it.act==='play'?(playing===it.k?'Stop':'Play'):it.tog||it.act==='wave'?'Change':it.act?'Select':'Open';
  opts={i:0,list:[[main,ok],['Information',()=>openPanel({body:`<h2>${it.t}</h2><p>${sub(it)}</p><p class="k">Category: ${CATS[cur].n}</p>`})]]};
@@ -703,6 +851,7 @@ function move(dx,dy){
  if(!booted)return;
  if(opts){if(dy){opts.i=(opts.i+dy+opts.list.length)%opts.list.length;markOpts();sfx('move')}return}
  if(panel){if(panel.open==='theme'&&(dx||dy)){setTheme(S.theme+(dx||dy));sfx('move')}return}
+ if(S.ui==='ps4'){p4Move(dx,dy);return}
  if(dx){const n=Math.max(0,Math.min(CATS.length-1,cur+dx));if(n!==cur){cur=n;sfx('cat');layout();cascade();visit()}}
  if(dy){const n=Math.max(0,Math.min(CATS[cur].items.length-1,sel[cur]+dy));if(n!==sel[cur]){sel[cur]=n;sfx('move');layout()}}
 }
@@ -711,6 +860,8 @@ function ok(){
  if(!booted)return;
  if(opts){pickOpt(opts.i);return}
  if(panel){const a=P.querySelector('a.btn');if(a)a.click();return}
+ if(S.ui==='ps4'&&row===0){burst();FN[fi].run();return}
+ if(S.ui==='ps4'&&row===1){burst();sfx('ok');row=2;layout();return}
  const it=CATS[cur].items[sel[cur]];
  burst();
  if(it.tog){S[it.tog]=!S[it.tog];save();refreshSubs();applyAnim();sfx('ok',true);tickClock();return}
@@ -722,12 +873,13 @@ function ok(){
  if(it.act==='slides'){openSlides();return}
  if(it.act==='off'){turnOff();return}
  if(it.act==='stop'){sfx('back');stopMusic();return}
- if(it.act==='reset'){S={...DEF};save();refreshSubs();applyAnim();sfx('ok');tickClock();return}
+ if(it.act==='reset'){const u=S.ui;S={...DEF,ui:u};save();refreshSubs();applyAnim();sfx('ok');tickClock();return}
  if(it.act==='boot'){sfx('ok');showBoot();return}
+ if(it.act==='ui'){S.ui=S.ui==='ps4'?'xmb':'ps4';if(S.ui==='ps4'&&S.theme===THEMES.length-1)S.theme=THEMES.length-2;row=2;save();applyUI();refreshSubs();sfx('ok');if(S.ui==='ps4')award('gen');return}
  if(it.act==='wave'){S.wave=S.wave==='ribbon'?'waves':'ribbon';save();refreshSubs();sfx('ok');return}
  sfx('ok');openPanel(it);
 }
-function back(){if(opts){sfx('back');closeOpts()}else if(panel){sfx('back');closePanel()}}
+function back(){if(opts){sfx('back');closeOpts()}else if(panel){sfx('back');closePanel()}else if(S.ui==='ps4'&&booted&&row!==1){sfx('back');row=1;layout()}}
 
 /* ---------- choose user, then into the menu ---------- */
 function start(){}
@@ -735,7 +887,7 @@ function start(){}
 const PB=document.getElementById('pboot');let intro=null,introT=null;
 function enterMenu(skipped){
  if(booted||intro)return;
- PB.classList.remove('bye','play');PB.classList.add('on');
+ PB.classList.remove('bye','play');PB.classList.add('on');PB.querySelector('h1').textContent=UNAME();PB.setAttribute('aria-label','Start '+UNAME());document.title=UNAME();
  if(skipped){intro='press'}else runIntro();
 }
 function runIntro(){
@@ -755,8 +907,8 @@ function openMenu(){
  catEls.forEach((el,j)=>el.style.animationDelay=(j*.06+.25)+'s');
  setTimeout(cascade,500);
  setTimeout(()=>{
-  toast({t:'Signed in',s:'Welcome to Purr OS',i:'user',snd:'notify'});
-  award('welcome');
+  toast({t:'Signed in',s:'Welcome to '+UNAME(),i:'user',snd:'notify'});
+  award('welcome');if(S.ui==='ps4')award('gen');
   if(new Date().getHours()<4)award('night');
   seen.add(cur);
  },1400);
@@ -768,7 +920,7 @@ function playStartup(n){
 }
 function showBoot(){
  closePanel();closeOpts();booted=false;menu.classList.add('hide');
- if(window.CaiChooser)CaiChooser.open({here:'caios',base:'',onEnter:enterMenu});else enterMenu();
+ if(window.CaiChooser)CaiChooser.open({here:S.ui==='ps4'?'ps4':'caios',base:'',onEnter:enterMenu});else enterMenu();
 }
 
 /* ---------- volume (top right) ---------- */
@@ -800,6 +952,7 @@ function nextToast(){
  d.innerHTML=`<div class="ti">${svg(I[o.i]||I.star)}</div><div><b></b><small></small></div>`;
  d.querySelector('b').textContent=o.t;d.querySelector('small').textContent=o.s;
  TB.appendChild(d);if(o.snd)sfx(o.snd);
+ notes.push({t:o.t,s:o.s,i:o.i,new:1,at:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});if(notes.length>30)notes.shift();p4Badge();
  setTimeout(()=>{d.classList.add('bye');setTimeout(()=>{d.remove();nextToast()},450)},3600);
 }
 const seen=new Set();
@@ -818,12 +971,13 @@ function trophyBody(){
   TROPHIES.map(x=>`<li class="${got[x[0]]?'got':''} g-${x[3]}"><div class="ti">${svg(I.trophy)}</div><div><b>${got[x[0]]?x[1]:'Locked trophy'}</b><small>${x[2]} · ${GRADE[x[3]][0]}</small></div></li>`).join('')+'</ul>';
 }
 function cascade(){
+ if(S.ui==='ps4'){cardEls[cur].forEach((el,i)=>{el.classList.remove('drop');void el.offsetWidth;el.style.animationDelay=(i*.04)+'s';el.classList.add('drop')});return}
  itEls[cur].forEach((el,i)=>{el.classList.remove('drop');void el.offsetWidth;el.style.animationDelay=(i*.045)+'s';el.classList.add('drop')});
 }
 const sparks=[];
 function burst(){
  if(!S.anim)return;
- const r=itEls[cur][sel[cur]].querySelector('.iic').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ const r=(S.ui!=='ps4'?itEls[cur][sel[cur]].querySelector('.iic'):row===0?fnEls[fi]:row===1?tileEls[cur]:cardEls[cur][sel[cur]].querySelector('.p4i')).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  for(let k=0;k<28;k++){const a=Math.random()*6.283,v=Math.random()*3+1.2;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,r:Math.random()*1.8+.6})}
 }
 menu.classList.add('hide');
@@ -834,7 +988,7 @@ const DNC_ERR=['gravity.dll has stopped working.','Error 404: floor not found.',
 let dncN=0,dncBusy=false;
 function chaos(){
  if(dncBusy)return;dncBusy=true;sfx('back');
- const els=[...catEls,...itEls[cur]];
+ const els=S.ui==='ps4'?[...tileEls,...cardEls[cur]]:[...catEls,...itEls[cur]];
  if(S.anim)els.forEach((el,k)=>{el.style.setProperty('--fx',(Math.random()*240-120)+'px');el.style.setProperty('--fr',(Math.random()*140-70)+'deg');el.style.animationDelay=(Math.random()*.25)+'s';el.classList.add('fall')});
  toast({t:DNC_LINES[Math.min(dncN,DNC_LINES.length-1)],s:DNC_ERR[Math.floor(Math.random()*DNC_ERR.length)],i:'info',snd:'notify'});
  dncN++;award('chaos');
@@ -846,7 +1000,7 @@ const OFF=document.getElementById('off');let offOn=false;
 function turnOff(){
  offOn=true;closePanel();closeOpts();stopMusic();sfx('back');
  const big=OFF.querySelector('.big'),sm=OFF.querySelector('.sm'),btn=OFF.querySelector('button');
- big.textContent='Purr OS is shutting down…';sm.textContent='Saving soul…';btn.innerHTML=svg(I.power)+'Power on';
+ big.textContent=UNAME()+' is shutting down…';sm.textContent='Saving soul…';btn.innerHTML=svg(I.power)+'Power on';
  OFF.classList.remove('safe');OFF.classList.add('on');
  const tasks=['Saving soul…','Closing graveyard.bin…','Putting Kipfel to bed…','Unloading monster.dll…'];let k=0;
  const iv=setInterval(()=>{k++;if(k<tasks.length)sm.textContent=tasks[k];else{clearInterval(iv);big.textContent="It's now safe to close the website.";sm.textContent='Or power it back on.';OFF.classList.add('safe');btn.focus()}},900);
@@ -1042,11 +1196,19 @@ menu.addEventListener('pointerup',e=>{
 });
 menu.addEventListener('click',e=>{
  if(swiped)return;
+ if(S.ui==='ps4'){
+  const t=e.target.closest('.p4t'),c=e.target.closest('.p4c'),f=e.target.closest('.p4f');
+  if(e.target.closest('#p4go')){if(row===1)ok();else{row=1;sfx('cat');layout()}}
+  else if(t){const j=+t.dataset.j;if(j!==cur||row!==1){cur=j;row=1;sfx('move');layout();cascade();visit()}else ok()}
+  else if(c){const i=+c.dataset.i;if(row!==2||i!==sel[cur]){row=2;sel[cur]=i;sfx('move');layout()}else ok()}
+  else if(f){const k=+f.dataset.k;if(row!==0||k!==fi){row=0;fi=k;sfx('move');layout()}else ok()}
+  return;
+ }
  const c=e.target.closest('.cat'),it=e.target.closest('.it');
  if(c){const j=+c.dataset.j;if(j!==cur){cur=j;sfx('cat');layout();cascade();visit()}}
  else if(it){const i=+it.dataset.i;if(i!==sel[cur]){sel[cur]=i;sfx('move');layout()}else ok()}
 });
-menu.addEventListener('contextmenu',e=>{const it=e.target.closest('.it');if(!it)return;e.preventDefault();sel[cur]=+it.dataset.i;layout();openOpts()});
+menu.addEventListener('contextmenu',e=>{const it=e.target.closest('.it,.p4c');if(!it)return;e.preventDefault();sel[cur]=+it.dataset.i;if(S.ui==='ps4')row=2;layout();openOpts()});
 O.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* gamepad */
@@ -1151,6 +1313,29 @@ function ribbon(t,midF,ampF,speed,seed,alpha){
  }
  return y;
 }
+/* PS4 style: broad, slow sheets of light sloping up to the right, with dust floating up */
+function sheet(t,midF,ampF,speed,seed,alpha,n){
+ const mid=H*(midF+(.5-midF)*saverAmp*.5),A=H*ampF*(1+pulse*.4)*(1+saverAmp*.8),f=Math.PI*1.05/W,tilt=-H*.2;
+ const y=(x,o)=>mid+tilt*(x/W-.5)+A*Math.sin(x*f+t*speed+seed+o*.06)+A*.55*Math.sin(x*f*.55-t*speed*.7+seed*1.9)+o*H*.012*(1.2+.6*Math.sin(x*f*.8+t*speed*.6+seed));
+ const lg=cx.createLinearGradient(0,mid-A*2,0,mid+A*2);lg.addColorStop(0,C(col.w,0));lg.addColorStop(.5,C(col.w,.06*alpha));lg.addColorStop(1,C(col.w,0));
+ cx.beginPath();for(let x=0;x<=W+12;x+=12)cx.lineTo(x,y(x,-n));for(let x=W+12;x>=0;x-=12)cx.lineTo(x,y(x,n));cx.closePath();cx.fillStyle=lg;cx.fill();
+ for(let k=-n;k<=n;k++){cx.beginPath();for(let x=0;x<=W+12;x+=12)cx.lineTo(x,y(x,k));cx.strokeStyle=C(col.w,(.02+.1*(1-Math.abs(k)/n)**2)*alpha);cx.lineWidth=k===0?1.4:1;cx.stroke()}
+ return y;
+}
+const dust=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.4,v:Math.random()*.02+.006,p:Math.random()*6.28,s:Math.random()*1.5+.5}));
+function ps4Bg(t,wd,dt,calm){
+ /* a soft beam of light from the top left */
+ const bm=cx.createLinearGradient(0,0,W*.6,H);bm.addColorStop(0,C(col.w,.09));bm.addColorStop(.5,C(col.w,.02));bm.addColorStop(1,C(col.w,0));cx.fillStyle=bm;cx.fillRect(0,0,W,H);
+ sheet(t,.74,.05,.07,2.2,.55*wd,6);
+ sheet(t,.66,.06,.09,1.3,.8*wd,7);
+ const main=sheet(t,.58,.07,-.11,4.2,1*wd,8);
+ for(const d of dust){
+  if(!calm){d.y-=d.v*dt/1000;d.x+=Math.sin(t*.3+d.p)*.00006*dt/16;if(d.y<-.02){d.y=1.02;d.x=Math.random()}}
+  const tw=.55+.45*Math.sin(t*d.s+d.p),R=d.r*(1+tw*.6),x=d.x*W,y=d.y*H;
+  const g=cx.createRadialGradient(x,y,0,x,y,R*3);g.addColorStop(0,C(col.w,.5*tw));g.addColorStop(1,C(col.w,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*3,0,6.283);cx.fill();
+ }
+ return main;
+}
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const C=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
 let last=0;
@@ -1191,7 +1376,8 @@ function frame(now){
   cx.fillStyle=og;cx.beginPath();cx.arc(b.x*W,b.y*H,R,0,6.283);cx.fill();
  }
  let main;
- if(S.wave==='waves'){
+ if(S.ui==='ps4'){main=ps4Bg(t,wd,dt,calm)}
+ else if(S.wave==='waves'){
   bigWave(t,.74,.09,-.12,3.1,.7*wd);
   main=bigWave(t,.62,.11,.16,0,1*wd);
  }else{
@@ -1227,7 +1413,7 @@ function frame(now){
  pollPad(now);
  requestAnimationFrame(frame);
 }
-size();requestAnimationFrame(frame);
+applyUI();size();requestAnimationFrame(frame);
 audio();showBoot();
 }
 </script>

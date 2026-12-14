@@ -1,11 +1,12 @@
 /* Cai's "Choose User" screen, shared by Purr OS and about_me.
    Its own look (a neutral dark grey studio), so it doesn't belong to either site's theme.
    Both sites load this one file, so they always behave the same.
-   CaiChooser.open({here:'caios'|'aboutme', base:'path to the folder holding snd/', fadeStartup:bool, onEnter(skipped){...}}) */
+   CaiChooser.open({here:'caios'|'ps4'|'aboutme', base:'path to the folder holding snd/', fadeStartup:bool, onEnter(skipped){...}}) */
 (function(){
 'use strict';
 var USERS=[
- {id:'caios',name:'Purr OS',sub:'Console menu',href:'https://caii26.github.io/purr-os/'},
+ {id:'caios',name:'Purr OS',sub:'Console menu',href:'https://caii26.github.io/purr-os/?ui=xmb'},
+ {id:'ps4',name:'PawStation4',sub:'PS4 menu',href:'https://caii26.github.io/purr-os/?ui=ps4'},
  {id:'aboutme',name:'about_me',sub:'Desktop menu',href:'https://caii26.github.io/'}
 ];
 var F='"M PLUS Rounded 1c",system-ui,sans-serif';
@@ -41,9 +42,15 @@ var CSS='\
 @keyframes ccrise{from{opacity:0;translate:0 14px;filter:blur(6px)}}\
 @keyframes ccin{from{opacity:0;translate:0 40px}}\
 @media (prefers-reduced-motion:reduce){#cc *{animation:none!important;transition:none!important}}\
-@media (max-width:560px){#cc .cc-row{top:62%}#cc .cc-c{width:38vw}#cc .cc-q{top:22%}#cc .cc-hint{display:none}}';
+@media (max-width:560px){#cc .cc-row{top:62%;gap:14px}#cc .cc-c{width:27vw}#cc .cc-n b{font-size:15px}#cc .cc-q{top:22%}#cc .cc-hint{display:none}}';
 
 var ART={
+ ps4:'<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ccP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6cc0"/><stop offset=".6" stop-color="#0c2a5c"/><stop offset="1" stop-color="#030a1c"/></linearGradient></defs><rect width="150" height="200" fill="url(#ccP)"/>'+
+  '<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-5 170 C40 150,80 140,155 112" stroke-width="1.6" opacity=".7"/><path d="M-5 176 C42 158,82 150,155 120" opacity=".35"/><path d="M-5 182 C44 166,84 160,155 128" opacity=".2"/></g>'+
+  '<g fill="#fff" opacity=".6"><circle cx="38" cy="26" r="3"/><circle cx="52" cy="26" r="3"/><circle cx="66" cy="26" r="3"/><circle cx="80" cy="26" r="3"/><circle cx="94" cy="26" r="3"/><circle cx="108" cy="26" r="3"/></g>'+
+  '<rect x="14" y="56" width="44" height="44" rx="2" fill="#e86fa0" stroke="#fff" stroke-width="2"/><rect x="62" y="68" width="32" height="32" rx="2" fill="#6a4cc0"/><rect x="98" y="68" width="32" height="32" rx="2" fill="#2fa090"/><rect x="134" y="68" width="32" height="32" rx="2" fill="#c08a30"/>'+
+  '<rect x="14" y="108" width="40" height="5" rx="2" fill="#fff" opacity=".9"/><rect x="14" y="120" width="44" height="11" rx="1.5" fill="#fff"/>'+
+  '<circle cx="120" cy="150" r="1.2" fill="#fff"/><circle cx="30" cy="160" r="1" fill="#fff" opacity=".7"/><circle cx="90" cy="44" r=".9" fill="#fff" opacity=".6"/></svg>',
  caios:'<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ccA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#525d76"/><stop offset=".6" stop-color="#1c212d"/><stop offset="1" stop-color="#090b10"/></linearGradient></defs><rect width="150" height="200" fill="url(#ccA)"/>'+
   '<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-5 138 C30 112,58 112,82 130 S128 150,155 126" stroke-width="2" opacity=".9"/><path d="M-5 144 C32 122,60 124,84 136 S130 154,155 134" opacity=".45"/><path d="M-5 150 C34 132,62 134,86 142 S132 158,155 142" opacity=".25"/></g>'+
   '<g fill="none" stroke="#fff" stroke-width="1.6" opacity=".55"><circle cx="22" cy="58" r="6"/><rect x="44" y="52" width="12" height="12" rx="3"/><circle cx="110" cy="58" r="6"/><path d="M128 52l4 6-4 6"/></g>'+
