@@ -432,7 +432,7 @@ const TRACKS=[
 ];
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEF={ui:'xmb',st:0,theme:9,sfx:true,snow:true,h24:true,anim:true,wave:'ribbon',saver:true,vol:80,mute:false};
+const DEF={ui:'xmb',st:0,bgm:true,theme:9,sfx:true,snow:true,h24:true,anim:true,wave:'ribbon',saver:true,vol:80,mute:false};
 let S={...DEF},raw={},custom={},songEl=null,songUrls={},songNames={},photos=[];
 try{const j=JSON.parse(localStorage.getItem('caiOS.v1')||'null');if(j){if(!('ui' in j)&&j.theme===8)j.theme=9;S={...DEF,...j}}}catch(e){}
 {const q=new URLSearchParams(location.search).get('ui');
@@ -526,12 +526,13 @@ const CATS=[
   {t:'Menu style',s:()=>S.ui==='ps4'?'PS4':'PS3 / PSP',i:'monitor',act:'ui'},
   {t:'Wave style',s:()=>S.ui==='ps4'?'Only used by the PS3 / PSP menu':S.wave==='ribbon'?'Ribbon (home console)':'Big waves (handheld)',i:'star',act:'wave'},
   {t:'Sound effects',s:()=>S.sfx?'On':'Off',i:'speaker',tog:'sfx'},
+  {t:'Home music',s:()=>S.ui!=='ps4'?'Only used by the PawStation4 menu':S.bgm?'On':'Off',i:'note',tog:'bgm'},
   {t:'Custom sounds',s:()=>{const n=Object.keys(raw).length;return n?n+' loaded from your PC':'Load your own sound files'},i:'note',open:'sounds'},
   {t:'Animations',s:()=>S.anim?'Full':'Calm',i:'star',tog:'anim'},
   {t:'Snowfall',s:()=>S.snow?'On':'Off',i:'snow',tog:'snow'},
   {t:'Screensaver',s:()=>S.saver?'After 3 minutes idle':'Off',i:'monitor',tog:'saver'},
   {t:'Clock format',s:()=>S.h24?'24-hour':'12-hour',i:'clock',tog:'h24'},
-  {t:'Start-up sound',s:()=>startupOld()?'Classic':'New',i:'speaker',act:'startup'},
+  {t:'Start-up sound',s:()=>S.ui==='ps4'?(startupOld()?'Startup Sound 2':'Startup Sound 1'):startupOld()?'Classic':'New',i:'speaker',act:'startup'},
   {t:'Switch user',s:'Back to the Choose User screen',i:'user',act:'boot'},
   {t:'Reset settings',s:'Back to the defaults',i:'redo',act:'reset'}
  ]},
@@ -697,7 +698,7 @@ const SWOOSH='<svg class="p4sw" viewBox="0 0 1000 300" preserveAspectRatio="none
 let setOn=false,setI=0;
 function openSet(){if(!booted)return;setOn=true;setI=sel[SETJ];
  SET.innerHTML=SWOOSH+`<h1>Settings</h1><div class="ls"><ul>`+CATS[SETJ].items.map((it,i)=>`<li data-i="${i}">${svg(I[it.i])}<span></span><span class="v"></span></li>`).join('')+`</ul></div><div class="sb"><i></i></div>`+foot();
- SET.querySelectorAll('li').forEach((li,i)=>{li.children[1].textContent=CATS[SETJ].items[i].t;li.onclick=()=>{if(i!==setI){setI=i;sfx('move');markSet()}else ok()}});
+ SET.querySelectorAll('li').forEach((li,i)=>{li.children[1].textContent=CATS[SETJ].items[i].t;li.onclick=()=>{if(i!==setI){setI=i;sfx('list');markSet()}else ok()}});
  setVals();SET.classList.add('on');markSet();
 }
 function setVals(){if(setOn)SET.querySelectorAll('li').forEach((li,i)=>li.querySelector('.v').textContent=sub(CATS[SETJ].items[i]))}
@@ -722,7 +723,7 @@ const QI=[
  {sep:1},
  {t:'Online Status',i:'user',sub:()=>STAT.map((x,k)=>({t:x[0],v:()=>(S.st||0)===k?'✓':'',run:()=>{S.st=k;save();p4Stat()}}))},
  {t:'Online Friends',i:'friends',sub:()=>FRIENDS.map(f=>({t:f.name,v:()=>'Online',run:()=>{closeQM();runItem('Friends',f.name)}}))},
- {t:'Power',i:'power',sub:()=>[{t:'Turn Off '+UNAME(),run:()=>{closeQM();turnOff()}},{t:'Enter Rest Mode',run:()=>{closeQM();rest()}},{t:'Restart '+UNAME(),run:()=>{closeQM();turnOff();setTimeout(powerOn,4400)}},{t:'Log Out of Cai',run:()=>{closeQM();showBoot()}}]},
+ {t:'Power',i:'power',sub:()=>[{t:'Turn Off '+UNAME(),snd:'none',run:()=>{closeQM();turnOff()}},{t:'Enter Rest Mode',run:()=>{closeQM();rest()}},{t:'Restart '+UNAME(),snd:'none',run:()=>{closeQM();turnOff();setTimeout(powerOn,4400)}},{t:'Log Out of Cai',snd:'logoff',run:()=>{closeQM();showBoot()}}]},
  {t:'Customise',i:'palette',sub:()=>[{t:'Theme colour',run:()=>{closeQM();runItem('Settings','Theme colour')}},{t:'Menu style',v:()=>'PS4',run:()=>{closeQM();runItem('Settings','Menu style')}},{t:'Animations',v:()=>S.anim?'Full':'Calm',run:()=>{S.anim=!S.anim;save();applyAnim();refreshSubs()}}]}
 ];
 const qOK=k=>!QI[k].sep&&!(QI[k].off&&QI[k].off());
@@ -736,24 +737,24 @@ function renderQM(){
  QM.innerHTML=`<h1>Quick Menu</h1><div class="hr"></div><div class="cols"><ul class="qcol qa">`+QI.map((x,k)=>x.sep?'<li class="sep"></li>':`<li data-k="${k}" class="${k===qm.i?'cur':''}${qm.a===0&&k===qm.i?' on':''}${qOK(k)?'':' off'}">${svg(I[x.i])}<span>${x.t}</span></li>`).join('')+
   `</ul><ul class="qcol qb">`+subs.map((x,k)=>`<li data-s="${k}" class="${qm.a===1&&k===qm.k?'on':''}"><span></span>${x.v?`<span class="v">${x.v()}</span>`:''}</li>`).join('')+`</ul></div>`+foot();
  QM.querySelectorAll('.qb li').forEach((li,k)=>li.firstChild.textContent=subs[k].t);
- QM.querySelectorAll('.qa li[data-k]').forEach(li=>li.onclick=()=>{const k=+li.dataset.k;if(!qOK(k))return;if(qm.i===k&&qm.a===0){qmOk();return}qm.i=k;qm.a=0;qm.k=0;sfx('move');renderQM()});
+ QM.querySelectorAll('.qa li[data-k]').forEach(li=>li.onclick=()=>{const k=+li.dataset.k;if(!qOK(k)){sfx('error');return}if(qm.i===k&&qm.a===0){qmOk();return}qm.i=k;qm.a=0;qm.k=0;sfx('move');renderQM()});
  QM.querySelectorAll('.qb li').forEach(li=>li.onclick=()=>{qm.a=1;qm.k=+li.dataset.s;qmOk()});
 }
 function qmMove(dx,dy){
  if(qm.a===0){
-  if(dy){let k=qm.i;do{k+=dy}while(k>=0&&k<QI.length&&!qOK(k));if(k>=0&&k<QI.length){qm.i=k;qm.k=0;sfx('move');renderQM()}}
-  if(dx>0&&QI[qm.i].sub){qm.a=1;qm.k=0;sfx('move');renderQM()}
+  if(dy){let k=qm.i;do{k+=dy}while(k>=0&&k<QI.length&&!qOK(k));if(k>=0&&k<QI.length){qm.i=k;qm.k=0;sfx('list');renderQM()}}
+  if(dx>0&&QI[qm.i].sub){qm.a=1;qm.k=0;sfx('list');renderQM()}
  }else{
   const n=QI[qm.i].sub().length;
-  if(dy){const k=Math.max(0,Math.min(n-1,qm.k+dy));if(k!==qm.k){qm.k=k;sfx('move');renderQM()}}
-  if(dx<0){qm.a=0;sfx('move');renderQM()}
+  if(dy){const k=Math.max(0,Math.min(n-1,qm.k+dy));if(k!==qm.k){qm.k=k;sfx('list');renderQM()}}
+  if(dx<0){qm.a=0;sfx('list');renderQM()}
  }
 }
 function qmOk(){const x=QI[qm.i];if(qm.a===0){if(x.run){x.run();return}if(x.sub){qm.a=1;qm.k=0;sfx('ok');renderQM()}return}
- sfx('ok');x.sub()[qm.k].run();if(qm)renderQM()}
-function qmBack(){sfx('back');if(qm.a===1){qm.a=0;renderQM()}else closeQM()}
+ const y=x.sub()[qm.k];sfx(y.snd||'ok');y.run();if(qm)renderQM()}
+function qmBack(){if(qm.a===1){sfx('list');qm.a=0;renderQM()}else{sfx('optsx');closeQM()}}
 function closeQM(){qm=null;QM.classList.remove('on')}
-function applyUI(){document.body.classList.toggle('ps4',S.ui==='ps4');document.title=UNAME();if(S.ui!=='ps4'){closeSet();closeQM()}hintMode='';setHint(matchMedia('(pointer:coarse)').matches?'touch':'key');layout();p4Stat()}
+function applyUI(){document.body.classList.toggle('ps4',S.ui==='ps4');syncHome(.4);document.title=UNAME();if(S.ui!=='ps4'){closeSet();closeQM()}hintMode='';setHint(matchMedia('(pointer:coarse)').matches?'touch':'key');layout();p4Stat()}
 const refreshSubs=()=>{CATS.forEach((c,j)=>c.items.forEach((it,i)=>{itEls[j][i].querySelector('small').textContent=sub(it)}));setVals();if(S.ui==='ps4'){p4Layout();p4Stat()}};
 
 function layout(){
@@ -822,8 +823,10 @@ let noise=null;
 /* custom sounds the visitor loads from their own computer, kept only in their browser (IndexedDB) */
 const SLOTS=[['move','Move up and down'],['cat','Change category'],['ok','Open / select'],['back','Back'],['opts','Options menu']];
 /* the site's own default sounds, shipped in the snd folder */
-/* PS4 menu: uses snd/ps4move.mp3, ps4ok.mp3, ps4back.mp3 if you add them, otherwise soft built-in clicks */
-const SAMP4={move:'ps4move',cat:'ps4move',ok:'ps4ok',opts:'ps4ok',back:'ps4back'};
+/* PawStation4's own sounds, cut from Cai's PS4 sound compilation */
+const SAMP4={move:'ps4nav1',cat:'ps4nav2',ok:'ps4nav2',list:'ps4nav3',opts:'ps4options',optsx:'ps4optionsexit',back:'ps4optionsexit',notify:'ps4notify',trophy:'ps4trophy',error:'ps4error',trophies:'ps4trophies',logoff:'ps4logoff',ps4startup1:'ps4startup1',ps4startup2:'ps4startup2'};
+/* the PS3/PSP menu has no sound of its own for these, so they borrow one */
+const SALIAS={list:'move',optsx:'back',error:'back',trophies:'ok',logoff:'back'};
 const SAMP={move:'scroll',cat:'nav',ok:'pop',opts:'popmenu',notify:'notify',trophy:'trophy',startup:'startup',oldstartup:'oldstartup'},smp={};
 function loadSamples(){
  if(!AC||loadSamples.done)return;loadSamples.done=true;
@@ -857,6 +860,7 @@ function tone(f,t,dur,type,g,bus,cut){
 }
 function sfx(k,force){
  if((!S.sfx&&!force)||!audio())return;const t=AC.currentTime;
+ if(S.ui!=='ps4'&&SALIAS[k])k=SALIAS[k];
  if(custom[k]){playBuf(custom[k]);return}
  if(S.ui==='ps4'&&SAMP4[k]){
   if(smp[SAMP4[k]]){playBuf(smp[SAMP4[k]],1.25);return}
@@ -888,7 +892,7 @@ const MDB={db:null,
 };
 MDB.open().then(()=>MDB.all()).then(o=>{for(const k in o){songUrls[k]=URL.createObjectURL(o[k].blob);songNames[k]=o[k].name}refreshSubs()});
 function play(k,auto){
- if(!audio())return;stopMusic(true);playing=k;
+ if(!audio())return;stopMusic(true);stopHome(.4);playing=k;
  if(!songEl){
   songEl=new Audio();songEl.preload='auto';
   try{AC.createMediaElementSource(songEl).connect(musBus)}catch(e){}
@@ -900,7 +904,7 @@ function play(k,auto){
  musBus.gain.cancelScheduledValues(AC.currentTime);musBus.gain.setValueAtTime(1,AC.currentTime);
  const want=k;
  songEl.onerror=()=>{if(playing!==want)return;stopMusic(true);
-  if(!auto)toast({t:"Can't find "+TRACKS[want].t,s:'Load it under Music → Load songs from your PC',i:'note',snd:'notify'})};
+  if(!auto)toast({t:"Can't find "+TRACKS[want].t,s:'Load it under Music → Load songs from your PC',i:'note',snd:'error'})};
  songEl.src=songUrls['song'+k]||TRACKS[k].file;
  songEl.play().catch(()=>{});
  nowPlaying();refreshSubs();
@@ -908,6 +912,7 @@ function play(k,auto){
 function stopMusic(quiet){
  if(songEl){songEl.pause()}
  playing=-1;nowPlaying();refreshSubs();
+ if(!quiet)syncHome(.6);
 }
 const np=document.getElementById('np');
 function nowPlaying(){np.innerHTML=playing<0?'':svg(I.note)+'<span></span>';if(playing>=0)np.querySelector('span').textContent=TRACKS[playing].t;np.classList.toggle('on',playing>=0)}
@@ -997,9 +1002,9 @@ function closeOpts(){opts=null;O.classList.remove('open')}
 function move(dx,dy){
  if(!booted)return;
  if(qm){qmMove(dx,dy);return}
- if(opts){if(dy){opts.i=(opts.i+dy+opts.list.length)%opts.list.length;markOpts();sfx('move')}return}
+ if(opts){if(dy){opts.i=(opts.i+dy+opts.list.length)%opts.list.length;markOpts();sfx('list')}return}
  if(panel){if(panel.open==='theme'&&(dx||dy)){setTheme(S.theme+(dx||dy));sfx('move')}return}
- if(setOn){if(dy){const n=Math.max(0,Math.min(CATS[SETJ].items.length-1,setI+dy));if(n!==setI){setI=n;sfx('move');markSet()}}return}
+ if(setOn){if(dy){const n=Math.max(0,Math.min(CATS[SETJ].items.length-1,setI+dy));if(n!==setI){setI=n;sfx('list');markSet()}}return}
  if(S.ui==='ps4'){p4Move(dx,dy);return}
  if(dx){const n=Math.max(0,Math.min(CATS.length-1,cur+dx));if(n!==cur){cur=n;sfx('cat');layout();cascade();visit()}}
  if(dy){const n=Math.max(0,Math.min(CATS[cur].items.length-1,sel[cur]+dy));if(n!==sel[cur]){sel[cur]=n;sfx('move');layout()}}
@@ -1017,22 +1022,22 @@ function ok(){
  if(setOn){cur=SETJ;sel[cur]=setI}
  const it=CATS[cur].items[sel[cur]];
  burst();
- if(it.tog){S[it.tog]=!S[it.tog];save();refreshSubs();applyAnim();sfx('ok',true);tickClock();return}
+ if(it.tog){S[it.tog]=!S[it.tog];save();refreshSubs();applyAnim();sfx('ok',true);tickClock();if(it.tog==='bgm')syncHome();return}
  if(it.act==='play'){sfx('ok');if(playing===it.k)stopMusic();else{play(it.k);award('dj')}return}
- if(it.act==='startup'){const old=startupOld();try{localStorage.setItem('caiStartup',old?'new':'old')}catch(e){}refreshSubs();sfx('ok');if(!old)award('classic');return}
- if(it.act==='trophies'){sfx('ok');openPanel({body:trophyBody()});return}
+ if(it.act==='startup'){const old=startupOld();try{localStorage.setItem('caiStartup',old?'new':'old')}catch(e){}refreshSubs();if(S.ui==='ps4'&&S.sfx&&audio()){const b=smp[old?'ps4startup1':'ps4startup2'];if(b)playBuf(b,1.25)}else sfx('ok');if(!old)award('classic');return}
+ if(it.act==='trophies'){sfx('trophies');openPanel({body:trophyBody()});return}
  if(it.act==='chaos'){chaos();return}
  if(it.act==='viz'){openViz();return}
  if(it.act==='slides'){openSlides();return}
  if(it.act==='off'){turnOff();return}
  if(it.act==='stop'){sfx('back');stopMusic();return}
  if(it.act==='reset'){const u=S.ui;S={...DEF,ui:u};save();refreshSubs();applyAnim();sfx('ok');tickClock();return}
- if(it.act==='boot'){sfx('ok');showBoot();return}
+ if(it.act==='boot'){sfx('logoff');showBoot();return}
  if(it.act==='ui'){closeSet();closeQM();S.ui=S.ui==='ps4'?'xmb':'ps4';if(S.ui==='ps4'&&S.theme===THEMES.length-1)S.theme=THEMES.length-2;row=1;save();applyUI();refreshSubs();sfx('ok');if(S.ui==='ps4')award('gen');return}
  if(it.act==='wave'){S.wave=S.wave==='ribbon'?'waves':'ribbon';save();refreshSubs();sfx('ok');return}
- sfx('ok');openPanel(it);
+ sfx(it.i==='lock'?'error':'ok');openPanel(it);
 }
-function back(){if(qm){qmBack();return}if(opts){sfx('back');closeOpts()}else if(panel){sfx('back');closePanel()}else if(setOn){sfx('back');closeSet()}else if(S.ui==='ps4'&&booted&&row!==1){sfx('back');row=1;layout()}}
+function back(){if(qm){qmBack();return}if(opts){sfx('optsx');closeOpts()}else if(panel){sfx('back');closePanel()}else if(setOn){sfx('back');closeSet()}else if(S.ui==='ps4'&&booted&&row!==1){sfx('back');row=1;layout()}}
 
 /* ---------- choose user, then into the menu ---------- */
 function start(){}
@@ -1056,6 +1061,7 @@ PB.addEventListener('click',introInput);
 addEventListener('keydown',e=>{if(intro&&!document.getElementById('cc')){e.preventDefault();e.stopImmediatePropagation();introInput()}},true);
 function openMenu(){
  if(booted)return;booted=true;audio();
+ if(S.ui==='ps4'){loadHome();startHome(Math.max(.3,startupEnd-AC.currentTime-.5))}
  menu.classList.remove('hide');menu.classList.remove('in');void menu.offsetWidth;menu.classList.add('in');
  catEls.forEach((el,j)=>el.style.animationDelay=(j*.06+.25)+'s');
  setTimeout(cascade,500);
@@ -1067,12 +1073,40 @@ function openMenu(){
  },1400);
 }
 /* the startup sound belongs to Purr OS itself, so it plays as the menu opens */
+let startupEnd=0;
 function playStartup(n){
- if(!S.sfx||!audio())return;const k=startupOld()?'oldstartup':'startup';
- if(smp[k])playBuf(smp[k],1.25);else if(n<15)setTimeout(()=>playStartup(n+1),200);
+ if(!S.sfx||!audio())return;const k=S.ui==='ps4'?(startupOld()?'ps4startup2':'ps4startup1'):startupOld()?'oldstartup':'startup';
+ if(smp[k]){playBuf(smp[k],1.25);startupEnd=AC.currentTime+smp[k].duration}else if(n<15)setTimeout(()=>playStartup(n+1),200);
 }
+/* PawStation4's home music: loops quietly under the menu, steps aside while you play a song */
+const home={buf:null,src:null,g:null,a:0,b:0,loading:false,want:null};
+function loadHome(){
+ if(home.buf||home.loading||!audio())return;home.loading=true;
+ fetch('snd/ps4home.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{
+  /* loop only the music itself, not the encoder's silence at either end */
+  const d=b.getChannelData(0),th=.003;let a=0,e=d.length-1;while(a<d.length&&Math.abs(d[a])<th)a++;while(e>a&&Math.abs(d[e])<th)e--;
+  home.buf=b;home.a=a/b.sampleRate;home.b=(e+1)/b.sampleRate;
+  if(home.want!=null){const w=home.want;home.want=null;startHome(w)}
+ }).catch(()=>{home.loading=false});
+}
+const homeOK=()=>S.ui==='ps4'&&S.bgm&&booted&&!offOn&&playing<0;
+function startHome(delay){
+ delay=delay||0;if(!homeOK()||home.src||!audio())return;
+ if(!home.buf){home.want=delay;loadHome();return}
+ const src=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime+delay;
+ src.buffer=home.buf;src.loop=true;src.loopStart=home.a;src.loopEnd=home.b;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+2.5);src.connect(g);g.connect(master);src.start(t,home.a);
+ home.src=src;home.g=g;
+}
+function stopHome(f){
+ home.want=null;if(!home.src||!AC)return;const t=AC.currentTime,fd=f==null?.6:f;
+ home.g.gain.cancelScheduledValues(t);home.g.gain.setValueAtTime(home.g.gain.value,t);home.g.gain.linearRampToValueAtTime(0,t+fd);
+ try{home.src.stop(t+fd+.05)}catch(e){}home.src=null;
+}
+function syncHome(d){if(homeOK())startHome(d||.2);else stopHome()}
+
 function showBoot(){
- closeSet();closeQM();closePanel();closeOpts();booted=false;menu.classList.add('hide');
+ stopHome(.8);closeSet();closeQM();closePanel();closeOpts();booted=false;menu.classList.add('hide');
  if(window.CaiChooser)CaiChooser.open({here:S.ui==='ps4'?'ps4':'caios',base:'',onEnter:enterMenu});else enterMenu();
 }
 
@@ -1151,7 +1185,7 @@ function chaos(){
 /* ---------- turn off ---------- */
 const OFF=document.getElementById('off');let offOn=false;
 function turnOff(){
- offOn=true;closeSet();closeQM();closePanel();closeOpts();stopMusic();sfx('back');
+ offOn=true;stopHome(1);closeSet();closeQM();closePanel();closeOpts();stopMusic();sfx('logoff');
  const big=OFF.querySelector('.big'),sm=OFF.querySelector('.sm'),btn=OFF.querySelector('button');
  big.textContent=UNAME()+' is shutting down…';sm.textContent='Saving soul…';btn.innerHTML=svg(I.power)+'Power on';
  OFF.classList.remove('safe');OFF.classList.add('on');
@@ -1297,7 +1331,7 @@ function vDraw(now){
 /* slideshow: slow pan and zoom, crossfading, with music */
 const SL=document.getElementById('slides'),scap=SL.querySelector('.cap');let slT=null,slI=0,slLayers=[];
 function openSlides(){
- if(!photos.length){sfx('back');toast({t:'No photos yet',s:'Add some under Photos → Add photos',i:'camera',snd:'notify'});return}
+ if(!photos.length){toast({t:'No photos yet',s:'Add some under Photos → Add photos',i:'camera',snd:'error'});return}
  audio();if(playing<0){const k=TRACKS.findIndex((t,i)=>songUrls['song'+i]);if(k>=0)play(k)}
  slideOn=true;closeOpts();SL.classList.add('on');sfx('ok');award('slides');
  SL.querySelectorAll('.ph').forEach(e=>e.remove());slLayers=[0,1].map(()=>{const d=document.createElement('div');d.className='ph';d.innerHTML='<div class="bg"></div><img alt="">';SL.insertBefore(d,scap);return d});
@@ -1325,7 +1359,7 @@ addEventListener('keydown',e=>{
  /* typing in an app's box: leave the keys alone (Esc still closes) */
  const tg=e.target,typing=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
  if(typing){if(k==='Escape'){tg.blur();back();e.preventDefault()}return}
- if((k==='q'||k==='Q'||k==='Home')&&S.ui==='ps4'&&booted){qm?closeQM():openQM();e.preventDefault();return}
+ if((k==='q'||k==='Q'||k==='Home')&&S.ui==='ps4'&&booted){qm?(sfx('optsx'),closeQM()):openQM();e.preventDefault();return}
  if(panel&&!qm&&(k==='Enter'||k===' '||k==='Backspace'))return;
  if(k==='ArrowLeft'){move(-1,0);e.preventDefault()}
  else if(k==='ArrowRight'){move(1,0);e.preventDefault()}
@@ -1384,7 +1418,7 @@ function pollPad(now){
  if(a&&!held.a){ok();setHint('pad')}held.a=a;
  if(bb&&!held.b)back();held.b=bb;
  const ps=g.buttons[16]?.pressed||g.buttons[8]?.pressed;
- if(ps&&!held.ps&&S.ui==='ps4')qm?(sfx('back'),closeQM()):openQM();held.ps=ps;
+ if(ps&&!held.ps&&S.ui==='ps4')qm?(sfx('optsx'),closeQM()):openQM();held.ps=ps;
  const y=g.buttons[3]?.pressed;
  if(y&&!held.y)opts?back():openOpts();held.y=y;
 }
