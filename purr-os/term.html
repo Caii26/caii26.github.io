@@ -400,6 +400,23 @@ function applyVol(){if(master)master.gain.value=MUTE?0:VOL/100*.9;if(sfxBus)sfxB
  $('#vol input').value=VOL;$('#mute').textContent=MUTE||!VOL?'🔇':VOL<40?'🔉':'🔊'}
 function blip(f,d,g,type,t0){const t=AC.currentTime+(t0||0),o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.005);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(sfxBus);o.start(t);o.stop(t+d+.02)}
 function tick(g,f,d){const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noiseB;b.type='bandpass';b.frequency.value=f;b.Q.value=1.4;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(a);a.connect(sfxBus);s.start(t,Math.random()*.3);s.stop(t+d+.01)}
+/* a creamy, deep keyboard THOCK: a low body thump, a muffled click and a little case resonance.
+   down = the key bottoming out, up = the softer clack as it springs back */
+function thock(g,up,pitch,t0){
+ const t=AC.currentTime+(t0||0),v=(.85+Math.random()*.3)*g,pt=(pitch||1)*(.94+Math.random()*.12);
+ /* body: a short low thump that drops in pitch */
+ const o=AC.createOscillator(),og=AC.createGain();o.type='sine';
+ o.frequency.setValueAtTime((up?260:170)*pt,t);o.frequency.exponentialRampToValueAtTime((up?150:62)*pt,t+(up?.03:.07));
+ og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime((up?.05:.2)*v,t+.003);og.gain.exponentialRampToValueAtTime(.0001,t+(up?.05:.11));o.connect(og);og.connect(sfxBus);o.start(t);o.stop(t+.13);
+ /* muffled click: filtered noise, rounded off like a lubed switch in a foam-filled case */
+ const n=AC.createBufferSource(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseB;
+ bp.type='bandpass';bp.frequency.value=(up?1900:1250)*pt;bp.Q.value=.9;lp.type='lowpass';lp.frequency.value=up?3800:2600;
+ ng.gain.setValueAtTime((up?.05:.11)*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+(up?.022:.035));
+ n.connect(bp);bp.connect(lp);lp.connect(ng);ng.connect(sfxBus);n.start(t,Math.random()*.3);n.stop(t+.05);
+ /* case resonance: a soft hollow knock */
+ if(!up){const r=AC.createBufferSource(),rf=AC.createBiquadFilter(),rg=AC.createGain();r.buffer=noiseB;rf.type='lowpass';rf.frequency.value=420*pt;rf.Q.value=4;
+  rg.gain.setValueAtTime(.16*v,t);rg.gain.exponentialRampToValueAtTime(.0001,t+.06);r.connect(rf);rf.connect(rg);rg.connect(sfxBus);r.start(t,Math.random()*.3);r.stop(t+.08)}
+}
 /* cute bubbly pop: a quick note that bends up, like a little bubble */
 const PENTA=[1047,1175,1319,1568,1760,2093,2349];
 function bub(f,g,t0,bend){const t=AC.currentTime+(t0||0),o=AC.createOscillator(),a=AC.createGain();o.type='triangle';
@@ -408,9 +425,10 @@ function bub(f,g,t0,bend){const t=AC.currentTime+(t0||0),o=AC.createOscillator()
 function sample(n,v){if(!smp[n])return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=smp[n];g.gain.value=v;s.connect(g);g.connect(sfxBus);s.start();return true}
 /* all quiet on purpose: soft clicks and little sine blips */
 const SX={
- key:()=>{const f=PENTA[Math.floor(Math.random()*PENTA.length)];bub(f,.075);bub(f*2,.022,.012)},
- del:()=>bub(523,.06,0,.7),
- enter:()=>{[1047,1319,1568,2093].forEach((f,i)=>bub(f,.06,i*.045))},
+ key:()=>thock(1),
+ up:()=>thock(.35,1),
+ del:()=>thock(.95,0,.92),
+ enter:()=>{thock(1.35,0,.78);thock(.5,1,.8,.075)},
  ok:()=>{blip(880,.09,.025);blip(1320,.12,.02,'sine',.05)},
  move:()=>blip(1180,.05,.012),
  cat:()=>blip(990,.07,.016),
@@ -481,6 +499,7 @@ function render(){if(ask&&ask.hidden){TY.innerHTML='<span class="cur"> </span>';
 IN.addEventListener('focus',()=>document.body.classList.remove('blur-in'));
 IN.addEventListener('blur',()=>document.body.classList.add('blur-in'));
 ['input','keyup','click','select'].forEach(ev=>IN.addEventListener(ev,render));
+IN.addEventListener('keyup',e=>{if(C.keys&&(e.key.length===1||e.key==='Backspace'||e.key==='Enter'))sfx('up')});
 const focusIn=()=>{if(matchMedia('(pointer:coarse)').matches)return;IN.focus({preventScroll:true})};
 
 /* ---------- running commands ---------- */
@@ -1283,7 +1302,7 @@ IN.addEventListener('keydown',e=>{
  if(e.ctrlKey&&(e.key==='c'||e.key==='C')&&IN.selectionStart===IN.selectionEnd){e.preventDefault();print(`<div class="inl"><span class="h">╰─</span><span class="ar">❯</span>${esc(IN.value)}<span class="rd">^C</span></div>`);IN.value='';render();return}
  if(e.key==='PageUp'){SCR.scrollTop-=SCR.clientHeight*.8;e.preventDefault();return}
  if(e.key==='PageDown'){SCR.scrollTop+=SCR.clientHeight*.8;e.preventDefault();return}
- if(C.keys&&e.key.length===1)sfx('key');else if(C.keys&&e.key==='Backspace'&&IN.value)sfx('del');
+ if(C.keys&&e.key.length===1&&!e.repeat)sfx('key');else if(C.keys&&e.key==='Backspace'&&IN.value)sfx('del');
 });
 const FKEY=['help','ls','music','arcade','friends','cava','trophies','theme','switch','poweroff'];
 addEventListener('keydown',e=>{
