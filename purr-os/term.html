@@ -72,7 +72,7 @@ pre{font:inherit;margin:0;white-space:pre-wrap}
 .grid{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0}
 .box{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:8px 0;background:rgba(255,255,255,.04);max-width:820px}
 .ff{display:flex;gap:22px;align-items:flex-start;margin:8px 0;flex-wrap:wrap}
-.ff .logo{font-family:"DejaVu Sans Mono","Segoe UI Symbol","Noto Sans Symbols 2",monospace;line-height:1.12;font-size:1.32em;letter-spacing:0;text-shadow:0 0 14px rgba(246,182,203,.35)}
+.ff .logo{height:16.5em;width:auto;flex:none;filter:drop-shadow(0 0 10px rgba(246,182,203,.3))}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:0 1em}
 .kv b{color:var(--ac)}
 .pal{display:flex;gap:4px;margin-top:8px}.pal i{width:26px;height:14px;border-radius:4px;display:block}
@@ -145,7 +145,7 @@ pre{font:inherit;margin:0;white-space:pre-wrap}
 #boot .ok{color:var(--mi);font-weight:800}
 .on-l{display:block!important}#off.on-l{display:grid!important}
 @media (max-width:860px){#main{grid-template-columns:1fr}#side{display:none}.hs{display:none!important}#np{max-width:40vw}.wh .t{margin-right:0}}
-@media (max-width:520px){#bar .mid{display:none}.ws button{min-width:20px}.ff .logo{font-size:1.05em}}
+@media (max-width:520px){#bar .mid{display:none}.ws button{min-width:20px}.ff .logo{height:11em}}
 </style>
 </head>
 <body class="boot">
@@ -523,12 +523,20 @@ const LOGO=[
  ['bl','⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿'],
  ['bl','⣿⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣾']
 ];
+/* draw the braille art as real dots, so every row lines up no matter which font the browser has */
+function logoSVG(){
+ const BIT=[[0,0,1],[0,1,2],[0,2,4],[1,0,8],[1,1,16],[1,2,32],[0,3,64],[1,3,128]],G=6,R=2.1;
+ const cols=Math.max(...LOGO.map(r=>[...r[1]].length))*2,rows=LOGO.length*4;let dots='';
+ LOGO.forEach(([,l],y)=>[...l].forEach((ch,x)=>{const b=ch.codePointAt(0)-0x2800;if(b<=0||b>255)return;
+  BIT.forEach(([dx,dy,m])=>{if(b&m)dots+=`<circle cx="${(x*2+dx)*G+G/2}" cy="${(y*4+dy)*G+G/2}" r="${R}"/>`})}));
+ return `<svg class="logo" viewBox="0 0 ${cols*G} ${rows*G}" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${rows*G}"><stop offset="0" style="stop-color:var(--pk)"/><stop offset=".5" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:var(--bl)"/></linearGradient></defs><g fill="url(#lg)">${dots}</g></svg>`;
+}
 const t0=Date.now();
 function fastfetch(){
  got=loadGot();const up=Math.max(1,Math.round((Date.now()-t0)/60000)),s=SCHEMES[C.sc];
  const rows=[['OS','Purr Linux x86_64'],['Host',"Cai's PC"],['Kernel','6.66-purr'],['Uptime',up+' min'],['Packages',TROPHIES.length+' trophies, '+TRACKS.length+' songs'],['Shell','purrsh 3.0'],['WM','tiled, frosted'],['Theme',s.n],['Terminal','terminal'],['CPU','AMD Ryzen 7 9800X3D'],['GPU','RTX 5090 OC'],['Memory','64 GiB DDR5'],['Sleep','not installed']];
  const sw=['ac','pk','pe','mi','bl','rd','fg','dim'].map(k=>`<i style="background:var(--${k})"></i>`).join('');
- print(`<div class="ff"><pre class="logo">${LOGO.map(([c,l])=>`<span class="${c}">${esc(l)}</span>`).join('\n')}</pre><div><span class="pk b">cai</span>@<span class="ac b">purr</span><br><span class="dim">─────────────</span><div class="kv">${rows.map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')}</div><div class="pal">${sw}</div></div></div>`);
+ print(`<div class="ff">${logoSVG()}<div><span class="pk b">cai</span>@<span class="ac b">purr</span><br><span class="dim">─────────────</span><div class="kv">${rows.map(([k,v])=>`<b>${k}</b><span>${esc(v)}</span>`).join('')}</div><div class="pal">${sw}</div></div></div>`);
 }
 function help(){
  const g=(t,cs)=>`<span class="pe b">${t}</span>\n  `+cs.map(c=>Array.isArray(c)?L(c[0],c[1]):L(c)).join('  ');
