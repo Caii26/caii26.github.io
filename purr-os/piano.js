@@ -43,8 +43,8 @@ var CSS='\
 #pno .b{height:62%;z-index:2;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#000,#2a2a2c 70%,#3a3a3d 88%,#1a1a1b);border:1px solid #000;box-shadow:inset 0 -5px 0 #101011,inset 1px 0 0 rgba(255,255,255,.12),2px 3px 4px rgba(0,0,0,.6);padding-bottom:10px}\
 #pno .w.on{background:linear-gradient(180deg,#c9d9ee,#e5efff 10%,#dbe8ff 90%,#c9d6ea);box-shadow:inset 0 -2px 0 #b6c7de,0 0 18px rgba(127,180,255,.55);border-color:#7f9fc8}\
 #pno .b.on{background:linear-gradient(180deg,#000,#1d2a3c 70%,#2b4466 92%);box-shadow:inset 0 -2px 0 #101011,0 0 14px rgba(127,180,255,.8)}\
-#pno .lab{font-size:12px;font-weight:600;color:#555;line-height:1.15;text-align:center;pointer-events:none}\
-#pno .b .lab{color:#ddd;font-size:10px}\
+#pno .lab{font-size:clamp(12px,1.3vw,19px);font-weight:500;color:#444;line-height:1.15;text-align:center;pointer-events:none}\
+#pno .b .lab{color:#e6e6e6;font-size:clamp(10px,.95vw,13px);line-height:1.05}\
 #pno .nn{display:none;font-size:10px;color:#7a7a7a;pointer-events:none}\
 #pno .b .nn{color:#aaa}\
 #pno.notes .nn{display:block}#pno.nokeys .lab{display:none}\
@@ -68,7 +68,7 @@ var REAL={};
 var WCODES='Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL KeyZ KeyX KeyC KeyV KeyB KeyN KeyM'.split(' ');
 var WCH='1234567890qwertyuiopasdfghjklzxcvbnm',SHIFTED={1:'!',2:'@',3:'#',4:'$',5:'%',6:'^',7:'&',8:'*',9:'(',0:')'};
 var MAX={},MAXS={};
-(function(){var wi=0;for(var m=LO;m<=HI;m++){if(isBlack(m))continue;var c=WCODES[wi];if(!c)break;MAX[c]={m:m,l:WCH[wi]};if(m+1<=HI&&isBlack(m+1))MAXS[c]={m:m+1,l:SHIFTED[WCH[wi]]||WCH[wi].toUpperCase()};wi++}})();
+(function(){var wi=0;for(var m=LO;m<=HI;m++){if(isBlack(m))continue;var c=WCODES[wi];if(!c)break;MAX[c]={m:m,l:WCH[wi]};if(m+1<=HI&&isBlack(m+1))MAXS[c]={m:m+1,l:WCH[wi],sh:1};wi++}})();
 
 var SOUNDS=['GRAND PIANO','BRIGHT PIANO','ORGAN','SYNTH PAD','MUSIC BOX'];
 var SCALES=[['OFF'],['C MAJOR',0,[0,2,4,5,7,9,11]],['G MAJOR',7,[0,2,4,5,7,9,11]],['D MAJOR',2,[0,2,4,5,7,9,11]],['F MAJOR',5,[0,2,4,5,7,9,11]],['A MINOR',9,[0,2,3,5,7,8,10]],['E MINOR',4,[0,2,3,5,7,8,10]],['C BLUES',0,[0,3,5,6,7,10]],['A PENTA',9,[0,3,5,7,10]]];
@@ -86,9 +86,9 @@ function open(o){
  if(st)return;o=o||{};
  if(!document.getElementById('pno-css')){var s=el('style');s.id='pno-css';s.textContent=CSS;document.head.appendChild(s)}
  var AC=o.audio&&o.audio(),OUT=(o.out&&o.out())||(AC&&AC.destination);
- var S={map:'real',sus:false,snd:0,tr:0,sc:0,bpm:100,metro:false,rec:false,recd:[],notes:0,lcdT:null};
- try{var sv=JSON.parse(localStorage.getItem('purrPiano')||'{}');['map','snd','tr','sc','bpm'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
- var keep=function(){try{localStorage.setItem('purrPiano',JSON.stringify({map:S.map,snd:S.snd,tr:S.tr,sc:S.sc,bpm:S.bpm}))}catch(e){}};
+ var S={map:'max',sus:false,snd:0,tr:0,sc:0,bpm:100,metro:false,rec:false,recd:[],notes:0,lcdT:null};
+ try{var sv=JSON.parse(localStorage.getItem('purrPiano2')||'{}');['map','snd','tr','sc','bpm'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
+ var keep=function(){try{localStorage.setItem('purrPiano2',JSON.stringify({map:S.map,snd:S.snd,tr:S.tr,sc:S.sc,bpm:S.bpm}))}catch(e){}};
  var root=el('div');root.id='pno';root.setAttribute('role','dialog');root.setAttribute('aria-label','Piano');
  root.innerHTML='<button class="x" type="button">✕ Close (Esc)</button><div class="wrap"><div class="body">'+
   '<div class="panel">'+
@@ -124,7 +124,7 @@ function open(o){
  }
  function labels(){
   for(var m in keyEl)keyEl[m].querySelector('.lab').textContent='';
-  var put=function(map){for(var c in map){var e=keyEl[map[c].m];if(e)e.querySelector('.lab').textContent=map[c].l}};
+  var put=function(map){for(var c in map){var e=keyEl[map[c].m];if(!e)continue;var lb=e.querySelector('.lab');if(map[c].sh){lb.innerHTML='<span></span><br>+<br>⇧';lb.firstChild.textContent=map[c].l}else lb.textContent=map[c].l}};
   if(S.map==='real')put(REAL);else{put(MAX);put(MAXS)}
   var kn=B('map');kn.classList.toggle('max',S.map==='max');kn.classList.toggle('real',S.map==='real');
   help.innerHTML=S.map==='real'?'<span><kbd>Z</kbd>–<kbd>/</kbd> lower octave (S D G H J L ; are the black keys)</span><span><kbd>Q</kbd>–<kbd>]</kbd> upper octaves (numbers are the black keys)</span><span><kbd>Space</kbd> sustain</span><span>Click or touch the keys too</span>':
