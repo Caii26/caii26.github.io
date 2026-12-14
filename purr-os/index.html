@@ -128,19 +128,20 @@ body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top,body.ps4 #pcard{display:non
 .p4plus{color:#f6c90e;display:inline-flex}
 .p4plus svg{width:18px!important;height:18px!important}
 /* status bar */
-#p4bar{width:100%;height:64px;display:flex;align-items:center;padding:0 4.5vw;font-size:15px;text-shadow:0 1px 4px #0005}
-#p4bar .g{display:flex;align-items:center;gap:18px}
-#p4bar .mid{position:absolute;left:50%;translate:-42% 0;gap:28px}
-#p4bar .r{margin-left:auto;gap:40px}
-#p4bar .b{display:flex;align-items:center;gap:7px;background:none;border:0;padding:4px;cursor:pointer;color:inherit;font:inherit;position:relative}
-#p4bar .b>svg{width:21px;height:21px}
-#p4bar .n,#p4bar .bd{font-size:10px;position:absolute;top:-3px;right:-8px}
-#p4bar .bd{display:none;min-width:14px;height:14px;line-height:14px;border-radius:7px;background:#3f9bff;text-align:center;font-style:normal;padding:0 3px}
+#p4bar{width:100%;height:calc(238px*var(--u));display:flex;align-items:center;padding:0 calc(108px*var(--u));font-size:calc(30px*var(--u));text-shadow:0 1px 4px #0005}
+#p4bar .g{display:flex;align-items:center;gap:calc(52px*var(--u))}
+#p4bar .mid{position:absolute;left:50%;translate:-40% 0;gap:calc(70px*var(--u))}
+#p4bar .r{margin-left:auto;gap:calc(110px*var(--u))}
+#p4bar .b{display:flex;align-items:center;gap:calc(14px*var(--u));background:none;border:0;padding:4px;cursor:pointer;color:inherit;font:inherit;position:relative}
+#p4bar .b>svg{width:calc(44px*var(--u));height:calc(44px*var(--u))}
+#p4bar .p4plus svg{width:calc(38px*var(--u))!important;height:calc(38px*var(--u))!important}
+#p4bar .n,#p4bar .bd{font-size:calc(20px*var(--u));position:absolute;top:calc(-8px*var(--u));right:calc(-14px*var(--u))}
+#p4bar .bd{display:none;min-width:1.4em;height:1.4em;line-height:1.4em;border-radius:.7em;background:#3f9bff;text-align:center;font-style:normal;padding:0 .3em}
 #p4bar .bd.on{display:block}
-#p4bar .dot{width:7px;height:7px;border-radius:50%;background:#3fa0ff;box-shadow:0 0 6px currentColor}
-#p4bar .av{width:24px;height:24px;object-fit:cover;border-radius:2px}
-#p4bar .lv{font-size:12px;opacity:.9}
-#p4clock{font-size:16px;cursor:pointer}
+#p4bar .dot{width:calc(14px*var(--u));height:calc(14px*var(--u));border-radius:50%;background:#3fa0ff;box-shadow:0 0 6px currentColor}
+#p4bar .av{width:calc(48px*var(--u));height:calc(48px*var(--u));object-fit:cover;border-radius:2px}
+#p4bar .lv{font-size:.8em;opacity:.9}
+#p4clock{cursor:pointer}
 /* content row */
 .p4t{cursor:pointer;background:var(--bg);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .p4t .art{position:absolute;inset:0;display:grid;place-items:center;transition:bottom .3s,opacity .25s}
@@ -161,7 +162,7 @@ body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top,body.ps4 #pcard{display:non
 .p4t.on.fold .grid{opacity:1}.p4t.on.fold .art{opacity:0}
 .p4t.on.app .art{bottom:var(--strip)}.p4t.on.app .lab{opacity:1}
 .p4t.on.away{box-shadow:0 0 0 1px rgba(220,235,255,.35)}
-#p4ttl{white-space:nowrap;font-weight:300;font-size:calc(var(--ts)*.3);text-shadow:0 1px 6px #0006}
+#p4ttl{white-space:nowrap;font-weight:300;font-size:calc(58px*var(--u));text-shadow:0 1px 6px #0006}
 /* folder contents */
 .p4c{width:var(--cs);height:var(--cs);cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .p4c>svg{width:46%;height:46%}
@@ -169,14 +170,14 @@ body.ps4 #menu>.cat,body.ps4 #menu>.it,body.ps4 #top,body.ps4 #pcard{display:non
 .p4c .nm{position:absolute;left:6px;right:6px;bottom:5px;font-size:calc(var(--cs)*.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000c;opacity:.9}
 .p4c.on{box-shadow:0 0 0 2px rgba(230,240,255,.95),0 0 18px rgba(120,180,255,.5)}
 #p4cap{white-space:nowrap}
-#p4cap b{display:block;font-weight:300;font-size:calc(var(--ts)*.3);text-shadow:0 1px 6px #0006}
-#p4cap small{display:block;font-size:14px;opacity:.75}
+#p4cap b{display:block;font-weight:300;font-size:calc(50px*var(--u));text-shadow:0 1px 6px #0006}
+#p4cap small{display:block;font-size:calc(26px*var(--u));opacity:.75}
 /* function area (press up) */
-.p4f{width:64px;height:64px;display:grid;place-items:center;cursor:pointer}
-.p4f>svg{width:34px;height:34px}
-.p4f img{width:40px;height:40px;object-fit:cover;border-radius:2px}
+.p4f{width:var(--fs);height:var(--fs);display:grid;place-items:center;cursor:pointer}
+.p4f>svg{width:55%;height:55%}
+.p4f img{width:62%;height:62%;object-fit:cover;border-radius:2px}
 .p4f.on{box-shadow:0 0 0 1px rgba(230,240,255,.95);background:rgba(60,130,230,.35)}
-#p4fl{font-size:18px;font-weight:300;white-space:nowrap;translate:-50% 0}
+#p4fl{font-size:calc(34px*var(--u));font-weight:300;white-space:nowrap;translate:-50% 0}
 #menu.in .p4t{animation:p4in .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes p4in{from{translate:40vw 0}}
 .p4c.drop{animation:p4up .4s cubic-bezier(.2,.8,.2,1) both}
@@ -220,7 +221,7 @@ body.ps4 #menu.dim{transform:none;opacity:0}
 .qcol li .v{margin-left:auto;opacity:.75;font-size:.9em}
 .qcol li.sep{height:0;padding:0;margin:8px 12px;border-top:1px solid rgba(255,255,255,.22);pointer-events:none}
 /* PS4 notifications drop in at the top left */
-body.ps4 #toasts{top:64px;left:4.5vw;right:auto;align-items:flex-start}
+body.ps4 #toasts{top:calc(190px*var(--u,.6));left:calc(108px*var(--u,.6));right:auto;align-items:flex-start}
 body.ps4 .toast{border-radius:2px;background:rgba(10,38,110,.96);border:1px solid rgba(255,255,255,.22);animation-name:tin4}
 body.ps4 .toast.bye{animation:tout4 .4s ease-in both}
 @keyframes tin4{from{opacity:0;translate:0 -18px}}
@@ -235,7 +236,7 @@ body.saver #p4set,body.saver #p4qm{opacity:0!important}
 .nl{list-style:none;padding:0;margin:0}.nl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15)}
 .nl .ti{width:38px;height:38px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.1)}.nl .ti svg{width:22px;height:22px}
 .nl b{display:block;font-weight:500}.nl small{opacity:.7}
-@media(max-width:700px){#p4bar{padding:0 14px;font-size:13px}#p4bar .mid{gap:14px;translate:-50% 0}#p4bar .mid .nm,#p4bar .lv{display:none}#p4bar .r{gap:14px}.p4f{width:40px;height:40px}.p4f>svg{width:24px;height:24px}.p4f img{width:28px;height:28px}#p4set .ls{left:5%;right:8%}#p4set .sb{right:4%}.qcol{flex-basis:46%}.qb{flex-basis:50%}#p4qm{width:98vw}}
+@media(max-width:700px){#p4bar{padding:0 14px}#p4bar .mid{translate:-50% 0}#p4bar .mid .nm,#p4bar .lv{display:none}#p4set .ls{left:5%;right:8%}#p4set .sb{right:4%}.qcol{flex-basis:46%}.qb{flex-basis:50%}#p4qm{width:98vw}}
 </style>
 <div id="menu"></div>
 
@@ -438,9 +439,21 @@ const THEMES=[
 ];
 /* my own colour for each month; the screen drifts toward next month's colour in the second half of the month */
 const MONTHS=['#6c727c','#7a6a2c','#447034','#a05f7c','#5f7c2c','#6a4c8c','#2c7a78','#3c6ca4','#5c3c7c','#8c5c20','#7c3c24','#7c2430'];
+/* PawStation4 has its own colours, like the PS4's default theme (blue unless you change it) */
+const THEMES4=[
+ {n:'Blue',a:'#2466cc',b:'#082c80',w:'#e6f2ff'},
+ {n:'Black',a:'#26292f',b:'#050608',w:'#dfe6f2'},
+ {n:'Light Blue',a:'#2f8fd8',b:'#0b4c8c',w:'#eaf6ff'},
+ {n:'Purple',a:'#5a3ab0',b:'#170c48',w:'#efe6ff'},
+ {n:'Pink',a:'#c0407e',b:'#4a0c2c',w:'#ffe8f3'},
+ {n:'Red',a:'#b8282e',b:'#3e070a',w:'#ffe4e4'},
+ {n:'Gold',a:'#a8822a',b:'#3a2a06',w:'#fff3d6'},
+ {n:'Green',a:'#2a8a4a',b:'#073018',w:'#e4ffec'}
+];
+const TH=()=>S.ui==='ps4'?THEMES4:THEMES,thIdx=()=>S.ui==='ps4'?(S.theme4||0):S.theme;
 const dark=(c,f)=>c.map(v=>v*f);
 function themeCols(){
- const th=THEMES[S.theme];
+ const th=TH()[thIdx()]||TH()[0];
  if(!th.auto)return{a:rgb(th.a),b:rgb(th.b),w:rgb(th.w)};
  const d=new Date(),m=d.getMonth(),days=new Date(d.getFullYear(),m+1,0).getDate();
  const k=Math.max(0,(d.getDate()-12)/(days-12)),e=k*k*(3-2*k);
@@ -463,7 +476,7 @@ const DEF={ui:'xmb',st:0,bgm:true,theme:9,sfx:true,snow:true,h24:true,anim:true,
 let S={...DEF},raw={},custom={},songEl=null,songUrls={},songNames={},photos=[];
 try{const j=JSON.parse(localStorage.getItem('caiOS.v1')||'null');if(j){if(!('ui' in j)&&j.theme===8)j.theme=9;S={...DEF,...j}}}catch(e){}
 {const q=new URLSearchParams(location.search).get('ui');
- if(q==='ps4'||q==='xmb'){S.ui=q;if(q==='ps4'&&S.theme===9)S.theme=8;try{localStorage.setItem('caiOS.v1',JSON.stringify(S))}catch(e){}
+ if(q==='ps4'||q==='xmb'){S.ui=q;try{localStorage.setItem('caiOS.v1',JSON.stringify(S))}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 const UNAME=()=>S.ui==='ps4'?'PawStation4':'Purr OS';
 const applyAnim=()=>document.documentElement.classList.toggle('calm',!S.anim);
@@ -542,21 +555,21 @@ sleep.exe ... not installed
 monster.dll . always loaded</pre>`;
 const CATS=[
  {n:'Profile',i:'user',items:[
-  {t:'Cai',s:()=>'> status: '+(window.CaiApps?CaiApps.status():'online')+'_',i:'user',app:'profile',title:'Profile'},
+  {t:'Cai',p4img:'pfp.png',s:()=>'> status: '+(window.CaiApps?CaiApps.status():'online')+'_',i:'user',app:'profile',title:'Profile'},
   {t:'Trophies',s:()=>'Level '+tlevel().lv+' · '+Object.keys(got).length+' of '+TROPHIES.length+' earned',i:'trophy',act:'trophies'},
   {t:'PC specs',s:'pc_specs.txt',i:'monitor',body:SPECS},
   {t:'Calendar',s:'Days since Cai last slept: ∞',i:'cal',app:'calendar',title:'Calendar'},
   {t:'Turn off',s:'Shut down Purr OS',i:'power',act:'off'}
  ]},
  {n:'Settings',i:'gear',items:[
-  {t:'Theme colour',s:()=>THEMES[S.theme].auto?'Monthly · '+monthName()+' colours':THEMES[S.theme].n,i:'palette',open:'theme'},
+  {t:'Theme colour',s:()=>S.ui==='ps4'?THEMES4[S.theme4||0].n:THEMES[S.theme].auto?'Monthly · '+monthName()+' colours':THEMES[S.theme].n,i:'palette',open:'theme'},
   {t:'Menu style',s:()=>S.ui==='ps4'?'PS4':'PS3 / PSP',i:'monitor',act:'ui'},
   {t:'Wave style',s:()=>S.ui==='ps4'?'Only used by the PS3 / PSP menu':S.wave==='ribbon'?'Ribbon (home console)':'Big waves (handheld)',i:'star',act:'wave'},
   {t:'Sound effects',s:()=>S.sfx?'On':'Off',i:'speaker',tog:'sfx'},
   {t:'Home music',s:()=>S.ui!=='ps4'?'Only used by the PawStation4 menu':S.bgm?'On':'Off',i:'note',tog:'bgm'},
   {t:'Custom sounds',s:()=>{const n=Object.keys(raw).length;return n?n+' loaded from your PC':'Load your own sound files'},i:'note',open:'sounds'},
   {t:'Animations',s:()=>S.anim?'Full':'Calm',i:'star',tog:'anim'},
-  {t:'Snowfall',s:()=>S.snow?'On':'Off',i:'snow',tog:'snow'},
+  {t:'Snowfall',s:()=>S.ui==='ps4'?'Only used by the PS3 / PSP menu':S.snow?'On':'Off',i:'snow',tog:'snow'},
   {t:'Screensaver',s:()=>S.saver?'After 3 minutes idle':'Off',i:'monitor',tog:'saver'},
   {t:'Clock format',s:()=>S.h24?'24-hour':'12-hour',i:'clock',tog:'h24'},
   {t:'Start-up sound',s:()=>S.ui==='ps4'?(startupOld()?'Startup Sound 2':'Startup Sound 1'):startupOld()?'Classic':'New',i:'speaker',act:'startup'},
@@ -635,7 +648,7 @@ const SETJ=CATS.findIndex(c=>c.n==='Settings');
 const kind=j=>j===SETJ||CATS[j].items.length===1?'app':'fold';
 const gr=c=>`linear-gradient(145deg,${c[0]},${c[1]})`;
 const itemBg=(it,j)=>it.bg?gr(it.bg):it.tile?gr([it.tile[1],it.tile[2]]):gr(P4COL[CATS[j].n]||['#3a4a6a','#0a0e18']);
-const itemArt=it=>it.img?`<img class="${it.av?'cv':'ct'}" src="${it.img}" alt="">`:it.tile?`<b>${it.tile[0]}</b>`:svg(I[it.i]);
+const itemArt=it=>it.p4img?`<img class="cv" src="${it.p4img}" alt="">`:it.img?`<img class="${it.av?'cv':'ct'}" src="${it.img}" alt="">`:it.tile?`<b>${it.tile[0]}</b>`:svg(I[it.i]);
 const find=(cn,t)=>{const j=CATS.findIndex(c=>c.n===cn);return[j,j<0?-1:t==null?0:CATS[j].items.findIndex(x=>x.t===t)]};
 let direct=false;
 function runItem(cn,t){const[j,i]=find(cn,t);if(j<0||i<0)return;cur=j;sel[j]=i;row=kind(j)==='fold'?2:1;layout();visit();direct=true;ok();direct=false}
@@ -682,16 +695,19 @@ document.getElementById('p4clock').onclick=e=>{e.stopPropagation();if(booted)run
 function p4Layout(){
  if(S.ui!=='ps4')return;
  const W=innerWidth,H=innerHeight,sm=W<700;
- const t=Math.round(Math.max(sm?62:72,Math.min(170,W*.107,H*.19))),gap=Math.max(3,Math.round(t*.04)),sw=Math.round(t*1.7),strip=Math.round(t*.38),sh=sw+strip;
- const x0=sm?Math.round(t*.55):Math.round(W*.145),cs=Math.round(t*1.15),cg=Math.max(4,Math.round(t*.06));
- p4.style.setProperty('--ts',t+'px');p4.style.setProperty('--strip',strip+'px');p4.style.setProperty('--cs',cs+'px');
+ /* everything is measured as on a 1920x1080 PS4 screen, then scaled to fit */
+ const u=sm?Math.max(.34,W/1150):Math.max(.42,Math.min(W/1920,H/1080));
+ const t=Math.round(196*u),gap=Math.max(3,Math.round(9*u)),sw=Math.round(t*1.76),strip=Math.round(t*.42),sh=sw+strip;
+ const x0=Math.round(sm?t*.5:279*u),cs=Math.round(sm?t*1.02:200*u),cg=Math.max(4,Math.round(8*u));
+ p4.style.setProperty('--u',u);document.documentElement.style.setProperty('--u',u);p4.style.setProperty('--ts',t+'px');p4.style.setProperty('--strip',strip+'px');p4.style.setProperty('--cs',cs+'px');
  p4bar.style.opacity=row===0?0:1;
  /* function area */
- const fs=sm?40:64,fg=sm?2:14,fw=FN.length*fs+(FN.length-1)*fg,fx=Math.max(4,(W-fw)/2),fy=H*.1;
+ const fs=Math.round(sm?40:96*u),fg=sm?2:Math.round(26*u),fw=FN.length*fs+(FN.length-1)*fg,fx=Math.max(4,(W-fw)/2),fy=Math.round(80*u);
+ p4.style.setProperty('--fs',fs+'px');
  fnEls.forEach((el,k)=>{el.style.transform=`translate(${fx+k*(fs+fg)}px,${row===0?fy:fy-30}px)`;el.style.opacity=row===0?1:0;el.style.pointerEvents=row===0?'auto':'none';el.classList.toggle('on',row===0&&k===fi)});
- p4fl.textContent=FN[fi].t;p4fl.style.transform=`translate(${fx+fi*(fs+fg)+fs/2}px,${fy+fs+14}px)`;p4fl.style.opacity=row===0?1:0;
+ p4fl.textContent=FN[fi].t;p4fl.style.transform=`translate(${fx+fi*(fs+fg)+fs/2}px,${fy+fs+14*u}px)`;p4fl.style.opacity=row===0?1:0;
  /* tiles */
- const y0=row===0?H*.42:row===2?H*.14:H*.2;
+ const y0=Math.round(row===0?H*.42:row===2?(sm?H*.11:150*u):(sm?H*.14:218*u));
  tileEls.forEach((el,j)=>{
   const d=j-cur,x=d===0?x0:d>0?x0+sw+gap+(d-1)*(t+gap):x0+d*(t+gap);
   el.style.width=(d===0?sw:t)+'px';el.style.height=(d===0?sh:t)+'px';
@@ -700,9 +716,9 @@ function p4Layout(){
   el.classList.toggle('on',d===0);el.classList.toggle('away',d===0&&row!==1);
  });
  p4ttl.textContent=CATS[cur].n;
- const fz=t*.3;p4ttl.style.transform=`translate(${x0+sw+gap*5}px,${y0+sh-fz*1.75}px)`;p4ttl.style.opacity=row===0?.4:1;
+ p4ttl.style.transform=`translate(${x0+sw+30*u}px,${y0+sh-120*u}px)`;p4ttl.style.opacity=row===0?.4:1;
  /* folder contents */
- const fold=kind(cur)==='fold',s=sel[cur],iy=row===2?y0+sh+H*.08:sm?y0+sh+H*.12:H*.71,off=row===2?Math.max(0,s-Math.floor((W-x0)/(cs+cg))+2):0,ix=Math.max(sm?12:30,x0-t*.55);
+ const fold=kind(cur)==='fold',s=sel[cur],iy=row===2?y0+sh+70*u:sm?y0+sh+H*.12:770*u,off=row===2?Math.max(0,s-Math.floor((W-x0)/(cs+cg))+2):0,ix=Math.max(12,sm?12:139*u);
  cardEls.forEach((els,j)=>els.forEach((el,i)=>{
   const vis=fold&&j===cur;
   el.style.transform=`translate(${ix+(i-off)*(cs+cg)}px,${vis?iy:iy+30}px)`;
@@ -711,7 +727,7 @@ function p4Layout(){
  }));
  const it=CATS[cur].items[s];
  p4cap.querySelector('b').textContent=it.t;p4cap.querySelector('small').textContent=sub(it);
- p4cap.style.transform=`translate(${ix}px,${iy+cs+18}px)`;p4cap.style.opacity=row===2&&fold?1:0;
+ p4cap.style.transform=`translate(${ix}px,${iy+cs+20*u}px)`;p4cap.style.opacity=row===2&&fold?1:0;
 }
 function p4Move(dx,dy){
  if(row===0){if(dx){const n=Math.max(0,Math.min(FN.length-1,fi+dx));if(n!==fi){fi=n;sfx('move');layout()}}if(dy>0){row=1;sfx('cat');layout()}return}
@@ -783,7 +799,9 @@ function qmOk(){const x=QI[qm.i];if(qm.a===0){if(x.run){x.run();return}if(x.sub)
  const y=x.sub()[qm.k];sfx(y.snd||'ok');y.run();if(qm)renderQM()}
 function qmBack(){if(qm.a===1){sfx('list');qm.a=0;renderQM()}else{sfx('optsx');closeQM()}}
 function closeQM(){qm=null;QM.classList.remove('on')}
-function applyUI(){document.body.classList.toggle('ps4',S.ui==='ps4');syncHome(.4);document.title=UNAME();if(S.ui!=='ps4'){closeSet();closeQM()}hintMode='';setHint(matchMedia('(pointer:coarse)').matches?'touch':'key');layout();p4Stat()}
+const PAWICON='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#f6c90e"><ellipse cx="12" cy="16" rx="5" ry="4.3"/><ellipse cx="5.6" cy="10.2" rx="2.1" ry="2.7"/><ellipse cx="9.6" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="14.4" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="18.4" cy="10.2" rx="2.1" ry="2.7"/></svg>');
+function setIcon(){let l=document.querySelector('link[rel="icon"]');if(S.ui!=='ps4'){if(l)l.remove();return}if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href=PAWICON}
+function applyUI(){document.body.classList.toggle('ps4',S.ui==='ps4');setIcon();syncHome(.4);document.title=UNAME();if(S.ui!=='ps4'){closeSet();closeQM()}hintMode='';setHint(matchMedia('(pointer:coarse)').matches?'touch':'key');layout();p4Stat()}
 const refreshSubs=()=>{CATS.forEach((c,j)=>c.items.forEach((it,i)=>{itEls[j][i].querySelector('small').textContent=sub(it)}));setVals();if(S.ui==='ps4'){p4Layout();p4Stat()}};
 /* profile cards in Friends: the visitor's own (level, trophies) and each friend's (Steam) */
 function drawFriendCard(el,f){
@@ -984,8 +1002,8 @@ function openPanel(it){
  let html=`<button class="back" id="pback">${svg(I.back).replace('<svg','<svg width="16" height="16"')}Back</button>`;
  if(it.open==='theme'){
   html+=`<h2>Theme colour</h2><p>Pick a colour for the waves and background. Arrow keys work here too.</p><div class="sws">`+
-   THEMES.map((th,k)=>{const bg=th.auto?`linear-gradient(90deg,${MONTHS.join(',')})`:`linear-gradient(160deg,${th.a},${th.b})`;
-    return `<button class="sw${k===S.theme?' on':''}" data-k="${k}" style="background:${bg}">${th.auto?'Monthly (changes through the year)':th.n}</button>`}).join('')+'</div>';
+   TH().map((th,k)=>{const bg=th.auto?`linear-gradient(90deg,${MONTHS.join(',')})`:`linear-gradient(160deg,${th.a},${th.b})`;
+    return `<button class="sw${k===thIdx()?' on':''}" data-k="${k}" style="background:${bg}">${th.auto?'Monthly (changes through the year)':th.n}</button>`}).join('')+'</div>';
  }else if(it.open==='sounds'){
   html+=`<h2>Custom sounds</h2><p>Swap any menu sound for an audio file from your computer (MP3, WAV or OGG). Files stay in this browser only and are never uploaded with the page.</p>`+
    SLOTS.map(([k,n])=>`<div class="srow"><div class="sn"><b>${n}</b><small data-n="${k}"></small></div><label class="sbtn">Choose<input type="file" accept="audio/*" data-k="${k}" hidden></label><button class="sbtn" data-t="${k}">Test</button><button class="sbtn" data-c="${k}">Clear</button></div>`).join('');
@@ -1041,8 +1059,8 @@ if(window.CaiApps)CaiApps.inject();
 shade.onclick=()=>back();
 
 function setTheme(k){
- S.theme=(k+THEMES.length)%THEMES.length;save();refreshSubs();award('decorator');
- P.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.theme));
+ const n=TH().length;k=(k+n)%n;if(S.ui==='ps4')S.theme4=k;else S.theme=k;save();refreshSubs();award('decorator');
+ P.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
 }
 
 /* ---------- actions ---------- */
@@ -1064,7 +1082,7 @@ function move(dx,dy){
  if(!booted)return;
  if(qm){qmMove(dx,dy);return}
  if(opts){if(dy){opts.i=(opts.i+dy+opts.list.length)%opts.list.length;markOpts();sfx('list')}return}
- if(panel){if(panel.open==='theme'&&(dx||dy)){setTheme(S.theme+(dx||dy));sfx('move')}return}
+ if(panel){if(panel.open==='theme'&&(dx||dy)){setTheme(thIdx()+(dx||dy));sfx('move')}return}
  if(setOn){if(dy){const n=Math.max(0,Math.min(CATS[SETJ].items.length-1,setI+dy));if(n!==setI){setI=n;sfx('list');markSet()}}return}
  if(S.ui==='ps4'){p4Move(dx,dy);return}
  if(dx){const n=Math.max(0,Math.min(CATS.length-1,cur+dx));if(n!==cur){cur=n;sfx('cat');layout();cascade();visit()}}
@@ -1094,7 +1112,7 @@ function ok(){
  if(it.act==='stop'){sfx('back');stopMusic();return}
  if(it.act==='reset'){const u=S.ui;S={...DEF,ui:u};save();refreshSubs();applyAnim();sfx('ok');tickClock();return}
  if(it.act==='boot'){sfx('logoff');showBoot();return}
- if(it.act==='ui'){closeSet();closeQM();S.ui=S.ui==='ps4'?'xmb':'ps4';if(S.ui==='ps4'&&S.theme===THEMES.length-1)S.theme=THEMES.length-2;row=1;save();applyUI();refreshSubs();sfx('ok');if(S.ui==='ps4')award('gen');return}
+ if(it.act==='ui'){closeSet();closeQM();S.ui=S.ui==='ps4'?'xmb':'ps4';row=1;save();applyUI();refreshSubs();sfx('ok');if(S.ui==='ps4')award('gen');return}
  if(it.act==='wave'){S.wave=S.wave==='ribbon'?'waves':'ribbon';save();refreshSubs();sfx('ok');return}
  sfx(it.i==='lock'?'error':'ok');openPanel(it);
 }
@@ -1226,7 +1244,7 @@ function cascade(){
 const sparks=[];
 function burst(){
  if(!S.anim||setOn)return;
- const r=(S.ui!=='ps4'?itEls[cur][sel[cur]].querySelector('.iic'):row===0?fnEls[fi]:row===1?tileEls[cur]:cardEls[cur][sel[cur]].querySelector('.p4i')).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ const r=(S.ui!=='ps4'?itEls[cur][sel[cur]].querySelector('.iic'):row===0?fnEls[fi]:row===1?tileEls[cur]:cardEls[cur][sel[cur]]).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  for(let k=0;k<28;k++){const a=Math.random()*6.283,v=Math.random()*3+1.2;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,r:Math.random()*1.8+.6})}
 }
 menu.classList.add('hide');
@@ -1448,9 +1466,10 @@ menu.addEventListener('click',e=>{
  if(swiped)return;
  if(S.ui==='ps4'){
   const t=e.target.closest('.p4t'),c=e.target.closest('.p4c'),f=e.target.closest('.p4f');
-  if(t){const j=+t.dataset.j;if(j!==cur||row!==1){cur=j;row=1;sfx('move');layout();cascade();visit()}else ok()}
-  else if(c){const i=+c.dataset.i;if(row!==2||i!==sel[cur]){row=2;sel[cur]=i;sfx('move');layout()}else ok()}
-  else if(f){const k=+f.dataset.k;if(row!==0||k!==fi){row=0;fi=k;sfx('move');layout()}else ok()}
+  /* one click picks and opens, like pressing the button on the pad */
+  if(t){const j=+t.dataset.j;if(j!==cur){cur=j;row=1;layout();cascade();visit()}row=1;ok()}
+  else if(c){sel[cur]=+c.dataset.i;row=2;layout();ok()}
+  else if(f){fi=+f.dataset.k;row=0;layout();ok()}
   return;
  }
  const c=e.target.closest('.cat'),it=e.target.closest('.it');
@@ -1576,20 +1595,30 @@ function sheet(t,midF,ampF,speed,seed,alpha,n){
  return y;
 }
 const dust=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.4,v:Math.random()*.02+.006,p:Math.random()*6.28,s:Math.random()*1.5+.5}));
+/* the PS4 default theme: a few broad, soft ribbons of light sweeping up to the right, and floating particles */
+const BANDS=[
+ {y:.86,c:.34,amp:.035,sp:.045,seed:0,th:.2,al:1},
+ {y:.74,c:.26,amp:.03,sp:-.035,seed:2.1,th:.1,al:.8},
+ {y:1.02,c:.42,amp:.04,sp:.03,seed:4.3,th:.34,al:.6}
+];
 function ps4Bg(t,wd,dt,calm){
- /* a soft beam of light from the top left */
- const bm=cx.createLinearGradient(0,0,W*.6,H);bm.addColorStop(0,C(col.w,.09));bm.addColorStop(.5,C(col.w,.02));bm.addColorStop(1,C(col.w,0));cx.fillStyle=bm;cx.fillRect(0,0,W,H);
- /* the big PS4 swoosh, sweeping up to the right */
- {const sx=W*.15,sy=H*2.05,rx=W*1.05,ry=H*1.55,dr=Math.sin(t*.05)*.03;
-  for(let k=0;k<14;k++){cx.beginPath();cx.ellipse(sx,sy,rx+k*7,ry+k*5,-.08+dr,Math.PI*1.08,Math.PI*1.98);cx.strokeStyle=C(col.w,(k<2?.22:.09-k*.005)*wd);cx.lineWidth=k?1:2;cx.stroke()}
-  cx.beginPath();cx.ellipse(sx,sy,rx+50,ry+36,-.08+dr,Math.PI*1.08,Math.PI*1.98);cx.lineWidth=90;cx.strokeStyle=C(col.w,.035*wd);cx.stroke()}
- sheet(t,.74,.05,.07,2.2,.55*wd,6);
- sheet(t,.66,.06,.09,1.3,.8*wd,7);
- const main=sheet(t,.58,.07,-.11,4.2,1*wd,8);
+ const M=Math.max(W,H);
+ const tl=cx.createRadialGradient(W*.32,-H*.25,0,W*.32,-H*.25,M*.95);tl.addColorStop(0,C(col.w,.13));tl.addColorStop(1,C(col.w,0));cx.fillStyle=tl;cx.fillRect(0,0,W,H);
+ let main=null;
+ cx.lineCap='round';
+ BANDS.forEach((b,k)=>{
+  const yc=(x,o)=>{const u=x/W;return H*(b.y-b.c*u*u-.06*u)+H*b.amp*(1+pulse*.5)*Math.sin(u*2.4+t*b.sp*6+b.seed)+H*b.amp*.6*Math.sin(u*5.1-t*b.sp*4+b.seed*1.7)+(o||0)*H*.006};
+  const path=()=>{cx.beginPath();for(let x=-20;x<=W+20;x+=16)cx.lineTo(x,yc(x));};
+  for(const [f,a] of [[1,.05],[.62,.06],[.34,.07],[.14,.08]]){path();cx.lineWidth=H*b.th*f;cx.strokeStyle=C(col.w,a*b.al*wd);cx.stroke()}
+  /* crisp light along each edge of the ribbon */
+  for(const e of [-.5,.5]){cx.beginPath();for(let x=-20;x<=W+20;x+=16)cx.lineTo(x,yc(x)+e*H*b.th*.62);cx.lineWidth=1.3;cx.strokeStyle=C(col.w,.22*b.al*wd);cx.stroke()}
+  path();cx.lineWidth=1.8;cx.strokeStyle=C(col.w,.35*b.al*wd);cx.stroke();
+  if(k===0)main=yc;
+ });
  for(const d of dust){
   if(!calm){d.y-=d.v*dt/1000;d.x+=Math.sin(t*.3+d.p)*.00006*dt/16;if(d.y<-.02){d.y=1.02;d.x=Math.random()}}
-  const tw=.55+.45*Math.sin(t*d.s+d.p),R=d.r*(1+tw*.6),x=d.x*W,y=d.y*H;
-  const g=cx.createRadialGradient(x,y,0,x,y,R*3);g.addColorStop(0,C(col.w,.5*tw));g.addColorStop(1,C(col.w,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*3,0,6.283);cx.fill();
+  const tw=.55+.45*Math.sin(t*d.s+d.p),R=d.r*(1.4+tw),x=d.x*W,y=d.y*H;
+  const g=cx.createRadialGradient(x,y,0,x,y,R*3);g.addColorStop(0,C(col.w,.55*tw));g.addColorStop(.35,C(col.w,.18*tw));g.addColorStop(1,C(col.w,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*3,0,6.283);cx.fill();
  }
  return main;
 }
@@ -1648,7 +1677,7 @@ function frame(now){
   ribbon(t,.52,.04,.18,4.1,.35*wd);
  }
  /* sparkles riding the main wave */
- for(const m of motes){
+ if(S.ui!=='ps4')for(const m of motes){
   if(!calm)m.x=(m.x+m.v*dt/1000)%1.05;
   const x=m.x*W,y=main(x,m.o),tw=.5+.5*Math.sin(t*m.s+m.p),a=tw*.85;
   cx.fillStyle=C(col.w,a);cx.beginPath();cx.arc(x,y,m.r,0,6.283);cx.fill();
@@ -1660,7 +1689,7 @@ function frame(now){
   if(s.l<=0){sparks.splice(k,1);continue}
   cx.fillStyle=C(col.w,s.l);cx.beginPath();cx.arc(s.x,s.y,s.r*(.5+s.l),0,6.283);cx.fill();
  }
- if(S.snow){
+ if(S.snow&&S.ui!=='ps4'){
   for(const s of flakes){
    if(!calm){s.y+=s.v*dt/1000*.12;s.x+=Math.sin(t*.6+s.p)*.00012*dt/16;if(s.y>1.02){s.y=-.02;s.x=Math.random()}}
    cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.283);cx.fillStyle=C(col.w,.35+s.r*.18);cx.fill();
