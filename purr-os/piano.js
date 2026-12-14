@@ -70,6 +70,8 @@ var WCH='1234567890qwertyuiopasdfghjklzxcvbnm',SHIFTED={1:'!',2:'@',3:'#',4:'$',
 var MAX={},MAXS={};
 (function(){var wi=0;for(var m=LO;m<=HI;m++){if(isBlack(m))continue;var c=WCODES[wi];if(!c)break;MAX[c]={m:m,l:WCH[wi]};if(m+1<=HI&&isBlack(m+1))MAXS[c]={m:m+1,l:WCH[wi],sh:1};wi++}})();
 
+/* reverb rooms: name, length in seconds, how much of it you hear */
+var REVS=[['OFF',0,0],['ROOM',1.2,.2],['HALL',2.6,.3],['CATHEDRAL',4.8,.38]];
 var SOUNDS=['GRAND PIANO','BRIGHT PIANO','ORGAN','SYNTH PAD','MUSIC BOX'];
 var SCALES=[['OFF'],['C MAJOR',0,[0,2,4,5,7,9,11]],['G MAJOR',7,[0,2,4,5,7,9,11]],['D MAJOR',2,[0,2,4,5,7,9,11]],['F MAJOR',5,[0,2,4,5,7,9,11]],['A MINOR',9,[0,2,3,5,7,8,10]],['E MINOR',4,[0,2,3,5,7,8,10]],['C BLUES',0,[0,3,5,6,7,10]],['A PENTA',9,[0,3,5,7,10]]];
 /* two public-domain tunes for SONGS: [midi, beats] */
@@ -86,9 +88,9 @@ function open(o){
  if(st)return;o=o||{};
  if(!document.getElementById('pno-css')){var s=el('style');s.id='pno-css';s.textContent=CSS;document.head.appendChild(s)}
  var AC=o.audio&&o.audio(),OUT=(o.out&&o.out())||(AC&&AC.destination);
- var S={map:'max',sus:false,snd:0,tr:0,sc:0,bpm:100,metro:false,rec:false,recd:[],notes:0,lcdT:null};
- try{var sv=JSON.parse(localStorage.getItem('purrPiano2')||'{}');['map','snd','tr','sc','bpm'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
- var keep=function(){try{localStorage.setItem('purrPiano2',JSON.stringify({map:S.map,snd:S.snd,tr:S.tr,sc:S.sc,bpm:S.bpm}))}catch(e){}};
+ var S={map:'max',rev:2,sus:false,snd:0,tr:0,sc:0,bpm:100,metro:false,rec:false,recd:[],notes:0,lcdT:null};
+ try{var sv=JSON.parse(localStorage.getItem('purrPiano2')||'{}');['map','rev','snd','tr','sc','bpm'].forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
+ var keep=function(){try{localStorage.setItem('purrPiano2',JSON.stringify({map:S.map,rev:S.rev,snd:S.snd,tr:S.tr,sc:S.sc,bpm:S.bpm}))}catch(e){}};
  var root=el('div');root.id='pno';root.setAttribute('role','dialog');root.setAttribute('aria-label','Piano');
  root.innerHTML='<button class="x" type="button">✕ Close (Esc)</button><div class="wrap"><div class="body">'+
   '<div class="panel">'+
@@ -99,6 +101,7 @@ function open(o){
    '<div class="grp"><small>TRANSPOSE</small><div class="dia"><button data-a="tr+" aria-label="Transpose up">+</button><button data-a="tr-" aria-label="Transpose down">-</button></div></div>'+
    '<div class="grp"><small>SUSTAIN</small><button class="bt" data-a="sus" aria-label="Sustain"></button></div>'+
    '<div class="grp"><small>SOUNDS</small><button class="bt" data-a="snd" aria-label="Change sound"></button></div>'+
+   '<div class="grp"><small>REVERB</small><button class="bt" data-a="rev" aria-label="Reverb"></button></div>'+
    '<div class="lcd"><div><b>PLAY</b><small></small></div></div>'+
    '<div class="grp"><small>SONGS</small><button class="bt" data-a="song" aria-label="Play a song"></button></div>'+
    '<div class="grp"><small>TEMPO</small><div class="dia"><button data-a="bpm+" aria-label="Faster">+</button><button data-a="bpm-" aria-label="Slower">-</button></div></div>'+
@@ -144,7 +147,19 @@ function open(o){
  /* ---- sound ---- */
  var buf={},loaded=0;
  if(AC)SAMP.forEach(function(s){fetch('piano/'+s.n+'.mp3').then(function(r){return r.arrayBuffer()}).then(function(b){return AC.decodeAudioData(b)}).then(function(b){buf[s.m]=b;loaded++;if(loaded===SAMP.length)idle();else lcd('LOADING',loaded+' / '+SAMP.length)}).catch(function(){})});
- var bus=AC&&AC.createGain();if(bus){bus.gain.value=.9;bus.connect(OUT)}
+ /* dry sound straight out, plus a stereo reverb: each ear gets its own echo pattern so it feels wide */
+ var bus,conv,wet,irs={};
+ function makeIR(sec){
+  var sr=AC.sampleRate,len=Math.floor(sr*sec),ir=AC.createBuffer(2,len,sr),pre=Math.floor(sr*.014);
+  for(var c=0;c<2;c++){var d=ir.getChannelData(c),lp=0;
+   for(var i=pre;i<len;i++){var t=(i-pre)/(len-pre),n=Math.random()*2-1;lp+=(n-lp)*(.62-.5*t);d[i]=lp*Math.pow(1-t,2.4)}
+   /* a few early reflections, placed differently left and right */
+   [.011,.019,.027,.041,.053].forEach(function(e,k){var j=Math.floor(sr*(e+(c?.0047*(k+1):.0029*(k+2))));if(j<len)d[j]+=(c?-1:1)*(.55-k*.08)});
+  }
+  return ir;
+ }
+ function setRev(i){if(!AC)return;var r=REVS[i];if(r[1]){if(!irs[i])irs[i]=makeIR(r[1]);conv.buffer=irs[i]}var t=AC.currentTime;wet.gain.cancelScheduledValues(t);wet.gain.setTargetAtTime(r[2],t,.05);B('rev').classList.toggle('on',i>0)}
+ if(AC){bus=AC.createGain();bus.gain.value=.85;bus.connect(OUT);conv=AC.createConvolver();wet=AC.createGain();wet.gain.value=0;bus.connect(conv);conv.connect(wet);wet.connect(OUT)}
  var shelf=AC&&AC.createBiquadFilter();if(shelf){shelf.type='highshelf';shelf.frequency.value=2500;shelf.gain.value=0;shelf.connect(bus)}
  var voices={};
  function nearest(m){var best=null;SAMP.forEach(function(s){if(buf[s.m]&&(best===null||Math.abs(s.m-m)<Math.abs(best-m)))best=s.m});return best}
@@ -164,7 +179,9 @@ function open(o){
    [-7,7].forEach(function(dt){var os=AC.createOscillator();os.type='sawtooth';os.frequency.value=f2;os.detune.value=dt;os.connect(lp);os.start(t);srcs.push(os)});
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.18,t+.08);
   }
-  shelf.gain.value=snd===1?7:0;g.connect(shelf);
+  shelf.gain.value=snd===1?7:0;
+  /* low notes a little to the left, high notes to the right, like sitting at a real piano */
+  if(AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=Math.max(-.38,Math.min(.38,(m-66)/80));g.connect(pn);pn.connect(shelf)}else g.connect(shelf);
   return {g:g,srcs:srcs,snd:snd};
  }
  function stopV(v,fast){
@@ -194,7 +211,7 @@ function open(o){
 
  /* ---- metronome, songs, record/play ---- */
  var metT=null,beatN=0;
- function tick(){if(!AC)return;var t=AC.currentTime,os=AC.createOscillator(),g=AC.createGain();os.frequency.value=beatN%4?1200:1800;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);os.connect(g);g.connect(bus);os.start(t);os.stop(t+.06);beatN++;B('metro').classList.toggle('down',true);setTimeout(function(){B('metro').classList.remove('down')},80)}
+ function tick(){if(!AC)return;var t=AC.currentTime,os=AC.createOscillator(),g=AC.createGain();os.frequency.value=beatN%4?1200:1800;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);os.connect(g);g.connect(OUT);os.start(t);os.stop(t+.06);beatN++;B('metro').classList.toggle('down',true);setTimeout(function(){B('metro').classList.remove('down')},80)}
  function metro(on){S.metro=on;B('metro').classList.toggle('on',on);clearInterval(metT);beatN=0;if(on){tick();metT=setInterval(tick,60000/S.bpm)}idle()}
  var auto=[];
  function stopAuto(){auto.forEach(clearTimeout);auto=[];for(var k in held)up(+k,'auto');S.songOn=false;B('song').classList.remove('on');B('play').classList.remove('on')}
@@ -229,6 +246,7 @@ function open(o){
   else if(a==='tr+'||a==='tr-'){for(var k in held)up(+k);S.tr=Math.max(-12,Math.min(12,S.tr+(a==='tr+'?1:-1)));lcd('TRANSP',(S.tr>0?'+':'')+S.tr+' SEMITONES',1200)}
   else if(a==='bpm+'||a==='bpm-'){S.bpm=Math.max(40,Math.min(240,S.bpm+(a==='bpm+'?5:-5)));if(S.metro)metro(true);lcd('TEMPO','♩ = '+S.bpm,1200)}
   else if(a==='sus')setSus(!S.sus);
+  else if(a==='rev'){S.rev=(S.rev+1)%REVS.length;setRev(S.rev);lcd('REVERB',REVS[S.rev][0],1400)}
   else if(a==='snd'){S.snd=(S.snd+1)%SOUNDS.length;lcd('SOUND',SOUNDS[S.snd],1400)}
   else if(a==='metro')metro(!S.metro);
   else if(a==='song')playSong();
@@ -269,7 +287,7 @@ function open(o){
   root.remove();st=null;if(o.onClose)o.onClose();
  }
  st={close:close};
- labels();scales();lcd('LOADING','REAL PIANO SAMPLES');
+ labels();scales();setRev(S.rev);lcd('LOADING','REAL PIANO SAMPLES');
  if(!AC)lcd('NO AUDIO','CLICK TO ENABLE');
 }
 window.CaiPiano={open:open,close:function(){if(st)st.close()},isOpen:function(){return !!st}};
