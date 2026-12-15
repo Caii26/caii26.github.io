@@ -385,7 +385,7 @@ const FS=[
  {n:'friends',items:()=>[
   {f:'message-box',k:'x',d:'Send Cai a message',app:'pigeon',title:'message box'},
   {f:'you',k:'p',d:()=>'Level '+tlevel().lv+' · '+Object.keys(got).length+' trophies',run:()=>whoami()},
-  ...FRIENDS.map(fr=>({f:fr.id,k:'p',d:'“'+fr.msg+'” · do not disturb',run:()=>finger([fr.id])}))]},
+  ...FRIENDS.map(fr=>({f:fr.id,k:'p',d:'“'+fr.msg+'” · do not disturb',run:()=>poke([fr.id])}))]},
  {n:'contact',items:()=>[
   {f:'pigeon',k:'x',d:'Send Cai a message on Discord',app:'pigeon'},
   {f:'discord',k:'u',d:'Message me directly',url:'https://discord.com/users/239824816734076928'},
@@ -658,7 +658,7 @@ function help(){
  print(`<pre>${[
   `<span class="ac b">fish 4.9.3</span> · type a command, or click anything underlined. <span class="dim">Tab completes · ↑↓ history · F1–F10 shortcuts · Esc closes windows</span>\n`,
   g('files',['ls','tree','pwd',['cd ~','cd ~'],['cd ~/music','cd ~/music'],['cd /etc','cd /etc'],'cat specs.txt',['nano notes.txt','nano notes.txt'],['echo hi > hi.txt','echo hi > hi.txt'],'clear']),
-  g('you and me',['whoami','cai','fastfetch','trophies','friends',['finger sleepy-trippy','finger sleepy-trippy']]),
+  g('you and me',['whoami','cai','fastfetch','trophies','friends',['poke sleepy-trippy','poke sleepy-trippy']]),
   g('music',['music',['play 1','play 1'],'pause','next','prev','stop','cava','load']),
   g('photos',['photos','slideshow','add-photos','clear-photos']),
   g('arcade',['gravesweeper','typer','piano','organ','daily-omen','runes','do_not_click']),
@@ -678,10 +678,10 @@ function trophies(){
 const CARD_LINES=['Exploring Terminal','Just vibing','Collecting trophies','Listening to music','Typing all the commands'];
 function whoami(){got=loadGot();const l=tlevel();
  print(`<div class="box"><span class="pk b">guest</span> <span class="dim">(that's you)</span><br>${esc(CARD_LINES[Math.floor(Math.random()*CARD_LINES.length)])}<div class="pills"><div><b>${l.lv}</b><small>level</small></div><div><b>${Object.keys(got).length}</b><small>trophies</small></div><div><b>${visited.size}/${FS.length}</b><small>folders seen</small></div></div>${L('trophies')} · ${L('cai')} <span class="dim">(Cai's profile)</span></div>`)}
-function friends(){print(`<div class="ls">${L('message-box','pigeon','mi b')}<span class="d">Send Cai a message</span>${L('you','whoami','pk b')}<span class="d">your own card</span>`+FRIENDS.map(f=>`${L(f.name,'finger '+f.id,'pk b')}<span class="d"><span class="rd">⛔</span> do not disturb · “${esc(f.msg)}”</span>`).join('')+`</div>`)}
-function finger(a){
+function friends(){print(`<div class="ls">${L('message-box','pigeon','mi b')}<span class="d">Send Cai a message</span>${L('you','whoami','pk b')}<span class="d">your own card</span>`+FRIENDS.map(f=>`${L(f.name,'poke '+f.id,'pk b')}<span class="d"><span class="rd">⛔</span> do not disturb · “${esc(f.msg)}”</span>`).join('')+`</div>`)}
+function poke(a){
  const q=(a.join(' ')||'').toLowerCase().replace(/\s+/g,'-'),f=FRIENDS.find(x=>x.id===q||x.id.startsWith(q)&&q);
- if(!f){print(q?`<span class="err">finger: ${esc(q)}: no such user</span>`:'usage: finger <name>');friends();return}
+ if(!f){print(q?`<span class="err">poke: ${esc(q)}: no such user</span>`:'usage: poke <name>');friends();return}
  const tot=f.top.reduce((n,g)=>n+g.h,0),mx=Math.max(...f.top.map(g=>g.h));
  const ini=n=>n.split(/\s+/).filter(w=>/^[A-Za-z0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  print(`<div class="box"><div class="ff" style="margin:0;align-items:center"><div class="av"><img src="${f.avatar}" alt=""><span class="st" title="Do not disturb"></span></div><div>
@@ -1517,7 +1517,7 @@ const CMD={
  run:a=>CMD.open(a),'xdg-open':a=>CMD.open(a),start:a=>CMD.open(a),
  whoami:()=>whoami(),cai:()=>openApp('profile','profile'),profile:()=>openApp('profile','profile'),
  fastfetch:()=>fastfetch(),neofetch:()=>fastfetch(),purrfetch:()=>fastfetch(),
- trophies:()=>trophies(),friends:()=>friends(),finger:a=>finger(a),
+ trophies:()=>trophies(),friends:()=>friends(),poke:a=>poke(a),
  music:()=>music(),ncmpcpp:()=>music(),mpc:a=>{const c=(a[0]||'').toLowerCase();if(c==='play')play((+a[1]||1)-1);else if(c==='stop')stop();else if(c==='next')CMD.next();else if(c==='prev')CMD.prev();else if(c==='toggle'||c==='pause')pause();else music()},
  play:a=>{if(!a[0]){if(playing>=0&&songEl&&songEl.paused){pause();return}play(0);return}const n=+a[0];if(n>=1&&n<=TRACKS.length)play(n-1);else{const e=resolve(a.join(' '));const k=e?TRACKS.findIndex(t=>t.f===e.f):-1;k>=0?play(k):print(`<span class="err">play: no song ${esc(a.join(' '))}</span>`)}},
  pause:()=>pause(),stop:()=>stop(),next:()=>play(((playing<0?-1:playing)+1)%TRACKS.length),prev:()=>play(((playing<0?1:playing)-1+TRACKS.length)%TRACKS.length),
