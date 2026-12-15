@@ -118,6 +118,17 @@ pre{font:inherit;margin:0;white-space:pre-wrap}
 .nano{width:100%;min-height:52vh;resize:vertical;background:rgba(8,8,20,.45);color:var(--fg);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px;font:inherit;line-height:1.5;outline:none}
 .nanof{display:flex;gap:22px;margin-top:8px;font-size:.88em}.nanof b{background:var(--fg);color:var(--ink);padding:0 4px;border-radius:3px;margin-right:4px}
 #askl:empty{display:none}
+#toy{position:fixed;inset:0;z-index:58;background:rgba(10,9,22,.78);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);padding:14px;overflow:hidden;cursor:pointer}
+#toy pre{margin:0;line-height:1.05;font-size:14px;color:var(--fg)}
+#toy.toy-center{display:grid;place-items:center}#toy.toy-center pre{font-size:clamp(12px,1.25vw,18px);line-height:1.1}
+#toy.toy-dark{background:rgba(6,4,8,.92)}#toy.toy-sea{background:linear-gradient(180deg,rgba(14,20,46,.78),rgba(8,12,30,.92))}
+.toy-hint{position:absolute;right:18px;bottom:10px;color:var(--dim);font-size:.8em}
+.f1{color:#5a1622}.f2{color:#c2364a}.f3{color:#ff8a4c}.f4{color:#ffd166}.f5{color:#fff6d8}
+.bk{color:#b98a63}.bonsai pre{line-height:1.1}
+#xeyes{position:fixed;right:28px;top:80px;width:220px;z-index:50;padding-bottom:10px}
+#xeyes .wh .t{margin-right:51px}#xeyes .wh{cursor:grab}
+#xeyes svg{width:100%;display:block;padding:4px 10px 0}
+#xeyes ellipse{fill:#f4f1fb;stroke:var(--ink);stroke-width:5}#xeyes .pp{fill:var(--ink)}
 #lock{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(12,10,26,.35);backdrop-filter:blur(34px) saturate(1.5) brightness(.85);-webkit-backdrop-filter:blur(34px) saturate(1.5) brightness(.85);animation:lkin .6s ease both}
 @keyframes lkin{from{opacity:0;backdrop-filter:blur(0)}}
 #lock.bye{opacity:0;transform:scale(1.04);transition:.65s cubic-bezier(.4,0,.2,1)}
@@ -591,6 +602,7 @@ function exec(line,echo){
  if(echo!==false)print(`<div class="pr" style="margin-top:8px">${promptHTML()}</div><div class="inl"><span class="h">╰─</span><span class="ar">❯</span>${esc(line)}</div>`);
  if(!line){prompt();return}
  if(hist[hist.length-1]!==line){hist.push(line);if(hist.length>80)hist.shift();LS.set('purrTerm.hist',JSON.stringify(hist))}hi=hist.length;
+ if(/:\s*\(\s*\)\s*\{/.test(line)){forkbomb();prompt();return}
  for(const part of line.split(/\s*(?:&&|;)\s*/)){if(part)runPiped(expand(part))}
  prompt();
 }
@@ -691,7 +703,7 @@ function help(){
   g('say hi',['pigeon','links','discord','github','steam','vrchat']),
   g('linux',[['uname -a','uname -a'],['cat /etc/os-release','cat /etc/os-release'],'yay',['yay -S sleep','yay -S sleep'],['pacman -Q','pacman -Q'],['ping cachyos.org','ping cachyos.org'],['journalctl -f','journalctl -f'],'dmesg',['df -h','df -h'],['free -h','free -h'],'lsblk','lscpu',['ip a','ip a'],['ps aux','ps aux'],'systemctl',['systemctl status sleep','systemctl status sleep'],['sudo pacman -Syu','sudo pacman -Syu'],'git log','man yay','alias','set']),
   g('code',[['git clone https://github.com/Caii26/purr','git clone https://github.com/Caii26/purr'],['cargo run','cargo run'],['cargo test','cargo test'],['npm install','npm install'],['npm run dev','npm run dev'],'make',['python3 -c "print(\'hi\')"','python3 -c "print(\'hi\')"']]),
-  g('silly',['btop','hollywood',['hyprlock','hyprlock'],'sl',['cowsay hi','cowsay hi'],['fortune | lolcat','fortune | lolcat'],['curl wttr.in','curl wttr.in'],['kill 420','kill 420'],'hack','cmatrix']),
+  g('silly',['btop','hollywood','asciiquarium','cbonsai','aafire','donut','snake','xeyes',['figlet hi','figlet hi'],['toilet cai','toilet cai'],['fortune | cowsay | lolcat','fortune | cowsay | lolcat'],['sudo make me a sandwich','sudo make me a sandwich'],[':(){ :|:& };:',':(){ :|:& };:'],['hyprlock','hyprlock'],'sl',['cowsay hi','cowsay hi'],['fortune | lolcat','fortune | lolcat'],['curl wttr.in','curl wttr.in'],['kill 420','kill 420'],'hack','cmatrix']),
   g('system',['setup','theme','vol','mute','date','uptime','htop','history','pipes','cmatrix','switch','reboot','poweroff'])
  ].join('\n')}</pre>`);
 }
@@ -1057,7 +1069,7 @@ function cancelJob(){if(!job)return;job.c=true;if(ask)answer(null)}
 async function pbar(label,size,ms,j){const d=print('','pb'),W=22,n=Math.max(4,Math.round(ms/60));
  for(let k=0;k<=n;k++){if(j&&j.c)return false;const p=k/n;d.textContent=` ${label.padEnd(30).slice(0,30)} ${String(size).padStart(10)} [${'#'.repeat(Math.round(p*W)).padEnd(W,'-')}] ${String(Math.round(p*100)).padStart(3)}%`;await nap(ms/n,j)}return true}
 
-function sudo(a){task(async j=>{
+function sudo(a){if(/^make me a sandwich/i.test(a.join(' '))){print('okay. 🥪');print('<span class="dim">(sudo still doesn\'t work for guests. but the sandwich does.)</span>');return}task(async j=>{
  if(!a.length){print('usage: sudo -h | -K | -k | -V\nusage: sudo [-AbEHknPS] [-u user] command');return}
  for(let n=0;n<3;n++){const pw=await askLine('[sudo] password for cai: ',true);if(pw==null||j.c)return;await nap(1100,j);if(j.c)return;if(n<2){print('Sorry, try again.');sfx('error')}}
  print('sudo: 3 incorrect password attempts');sfx('error');
@@ -1294,6 +1306,8 @@ function runPiped(part){
   else if(c==='head'||c==='tail'){const m=+(a.join(' ').match(/(\d+)/)||[0,10])[1];const all=nodes.flatMap(n=>n.innerText.split('\n'));const keep=c==='head'?all.slice(0,m):all.slice(-m);nodes.forEach(n=>n.remove());nodes=[print('<pre>'+esc(keep.join('\n'))+'</pre>')]}
   else if(c==='wc'){const t=nodes.map(n=>n.innerText).join('\n');nodes.forEach(n=>n.remove());nodes=[print(a.includes('-l')?String(t.split('\n').length):`${t.split('\n').length} ${t.split(/\s+/).filter(Boolean).length} ${t.length}`)]}
   else if(c==='sort'){const all=nodes.flatMap(n=>n.innerText.split('\n')).sort();nodes.forEach(n=>n.remove());nodes=[print('<pre>'+esc(all.join('\n'))+'</pre>')]}
+  else if(c==='cowsay'){const t=nodes.map(n=>n.innerText).join(' ').trim();nodes.forEach(n=>n.remove());nodes=[print('<pre>'+esc(COW(t||'...'))+'</pre>')]}
+  else if(c==='figlet'||c==='toilet'){const t=nodes.map(n=>n.innerText).join(' ').trim();nodes.forEach(n=>n.remove());const n0=OUT.children.length;figlet(t,c==='toilet');nodes=[...OUT.children].slice(n0)}
   else if(['less','more','cat','bat','tee'].includes(c)){}
   else{nodes.forEach(n=>n.remove());print(`<span class="err">fish: Unknown command: ${esc(c)}</span>`);return}}
 }
@@ -1523,7 +1537,7 @@ function npm(a){
  if(op==='audit'){print('<span class="rd b">42 vulnerabilities</span> (6 low, 30 moderate, 6 high)<br><span class="dim">one of them is called "you stayed up too late again"</span>');return}
  print('npm &lt;command&gt;<br><br>Usage:<br>npm install        install all the dependencies in your project<br>npm run dev        start the dev server<br>npm audit          look at the scary number');
 }
-function make(a){task(async j=>{
+function make(a){if(/^me a sandwich/i.test(a.join(' '))){print('What? Make it yourself.');return}task(async j=>{
  const files=['main.c','terminal.c','blossom.c','audio.c','trophies.c','vibes.c'];
  for(const f of files){if(j.c){print('<span class="rd">^C</span>');return}print(`cc -O2 -march=native -Wall -c src/${f} -o build/${f.replace('.c','.o')}`);await nap(260+Math.random()*300,j);
   if(f==='vibes.c')print(`<pre><b>src/vibes.c:66:6:</b> <span class="pe b">warning:</span> implicit declaration of function '<b>sleep</b>' [<span class="pe">-Wimplicit-function-declaration</span>]\n   66 |     <span class="pe">sleep</span>(8 * 60 * 60);\n      |     <span class="mi">^~~~~</span></pre>`)}
@@ -1588,6 +1602,115 @@ function hollywood(){
  el.onclick=closeHolly;
 }
 function closeHolly(){if(!hollyOn)return;hollyOn=false;clearInterval(hollyT);const el=$('#holly');if(el)el.remove();print('<span class="dim">hacking complete. nothing was actually hacked. you look very cool though.</span>');prompt();focusIn()}
+
+/* ================= terminal toys ================= */
+let toy=null;
+function measureCh(pre){const s=document.createElement('span');s.textContent='M'.repeat(40);pre.appendChild(s);const r=s.getBoundingClientRect();s.remove();return{w:r.width/40||8,h:r.height||16}}
+function toyOpen(name,o){
+ closeToy(true);const el=document.createElement('div');el.id='toy';el.className=o.cls||'';el.innerHTML=`<pre></pre><div class="toy-hint">${esc(o.hint||'press any key to exit')}</div>`;document.body.appendChild(el);
+ const pre=el.querySelector('pre'),m=measureCh(pre);const st={W:Math.max(20,Math.floor((innerWidth-28)/m.w)),H:Math.max(10,Math.floor((innerHeight-44)/m.h)),pre,el,t:0};
+ if(o.init)o.init(st);toy={name,o,st};let last=0;sfx('ok');
+ const loop=t=>{if(!toy||toy.st!==st)return;if(t-last>=1000/(o.fps||30)){last=t;st.t++;pre.innerHTML=o.frame(st,t)}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ el.addEventListener('click',()=>{if(!o.key)closeToy()});
+}
+function closeToy(quiet){if(!toy)return;const t=toy;toy=null;const el=$('#toy');if(el)el.remove();if(t.o.close)t.o.close(t.st);if(!quiet){prompt();focusIn()}}
+/* turn rows of [char,class] into html, grouping runs of the same class */
+function gridHTML(rows){return rows.map(r=>{let out='',cur=null,buf='';for(const [ch,c] of r){if(c!==cur){if(buf)out+=cur?`<span class="${cur}">${esc(buf)}</span>`:esc(buf);buf='';cur=c}buf+=ch}if(buf)out+=cur?`<span class="${cur}">${esc(buf)}</span>`:esc(buf);return out}).join('\n')}
+const blank=(W,H)=>Array.from({length:H},()=>Array.from({length:W},()=>[' ',null]));
+const put=(g,x,y,s,c)=>{if(y<0||y>=g.length)return;for(let i=0;i<s.length;i++){const xx=x+i;if(xx>=0&&xx<g[0].length&&s[i]!==' ')g[y][xx]=[s[i],c]}};
+
+/* aafire: the classic doom fire */
+function fire(){toyOpen('fire',{fps:28,cls:'toy-dark',
+ init:st=>{st.f=new Uint8Array(st.W*st.H);{const need=36/(.55*st.H);st.k=Math.max(1,Math.floor(need*3));st.p=Math.min(.9,Math.max(0,need-st.k/3))}for(let x=0;x<st.W;x++)st.f[(st.H-1)*st.W+x]=36},
+ frame:st=>{const{W,H,f}=st;for(let x=0;x<W;x++)for(let y=1;y<H;y++){const src=y*W+x,r=Math.random()*3|0,dst=src-W-r+1;if(dst>=0)f[dst]=Math.max(0,f[src]-(r&1)*st.k-(Math.random()<st.p?1:0))}
+  const CH=' ..::;=+*#%@@',rows=[];for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++){const v=f[y*W+x];row.push([CH[Math.min(CH.length-1,Math.floor(v/36*(CH.length-1)))],v<8?'f1':v<16?'f2':v<24?'f3':v<31?'f4':'f5'])}rows.push(row)}return gridHTML(rows)}})}
+/* donut.c, spinning */
+function donut(){toyOpen('donut',{fps:30,cls:'toy-center',
+ init:st=>{st.A=0;st.B=0},
+ frame:st=>{const W=80,H=24,b=new Array(W*H).fill(' '),z=new Array(W*H).fill(0);st.A+=.07;st.B+=.03;const{A,B}=st;
+  const cA=Math.cos(A),sA=Math.sin(A),cB=Math.cos(B),sB=Math.sin(B);
+  for(let j=0;j<6.28;j+=.07){const ct=Math.cos(j),st2=Math.sin(j);for(let i=0;i<6.28;i+=.02){const sp=Math.sin(i),cp=Math.cos(i),h=ct+2,D=1/(sp*h*sA+st2*cA+5),t=sp*h*cA-st2*sA;
+   const x=0|(40+30*D*(cp*h*cB-t*sB)),y=0|(12+15*D*(cp*h*sB+t*cB)),o=x+W*y,N=0|(8*((st2*sA-sp*ct*cA)*cB-sp*ct*sA-st2*cA-cp*ct*sB));
+   if(y<H&&y>=0&&x>=0&&x<W&&D>z[o]){z[o]=D;b[o]='.,-~:;=!*#$@'[N>0?N:0]}}}
+  let s='';for(let y=0;y<H;y++)s+=b.slice(y*W,y*W+W).join('')+'\n';return `<span class="pk">${esc(s)}</span>`}})}
+/* asciiquarium */
+const FISH=['><>','><(((°>','><((°>','>-)))°>','><_>','><>  ><>   ><>','>°)))彡'];
+const mirror=s=>[...s].reverse().map(c=>({'<':'>','>':'<','(':')',')':'(','/':'\\','\\':'/','[':']',']':'['}[c]||c)).join('');
+function aquarium(){toyOpen('aquarium',{fps:20,cls:'toy-sea',
+ init:st=>{const n=Math.max(6,Math.floor(st.W*st.H/220));st.fish=Array.from({length:n},()=>newFish(st,true));st.bub=[];st.weed=Array.from({length:Math.floor(st.W/9)},()=>({x:Math.random()*st.W|0,h:3+(Math.random()*Math.min(9,st.H/3)|0)}));st.crab={x:0,d:1}},
+ frame:st=>{const{W,H}=st,g=blank(W,H),t=st.t;
+  const surf='~^~^-~^~~-^~^~~^-';put(g,0,1,Array.from({length:W},(_,i)=>surf[(i+t)%surf.length]).join(''),'bl');put(g,0,2,Array.from({length:W},(_,i)=>i%7===(t>>1)%7?'~':' ').join(''),'bl');
+  st.weed.forEach(w=>{for(let k=0;k<w.h;k++)put(g,w.x+((k+(t>>2))%2),H-2-k,(k+(t>>2))%2?')':'(','mi')});
+  put(g,0,H-1,Array.from({length:W},(_,i)=>'.,_.,·'[(i*7)%6]).join(''),'pe');
+  st.fish.forEach((f,i)=>{f.x+=f.v;if(f.x>W+2||f.x<-f.s.length-2)st.fish[i]=newFish(st,false);put(g,Math.round(f.x),f.y,f.s,f.c);if(Math.random()<.015)st.bub.push({x:Math.round(f.v>0?f.x+f.s.length:f.x-1),y:f.y})});
+  st.bub=st.bub.filter(b=>b.y>2);st.bub.forEach(b=>{b.y-=.5;put(g,b.x,Math.round(b.y),b.y<8?'O':b.y<14?'o':'.','fg')});
+  const c=st.crab;if(t%3===0){c.x+=c.d;if(c.x>W-14||c.x<0)c.d*=-1}put(g,c.x,H-2,'(\\/)(°,,°)(\\/)','rd');
+  return gridHTML(g)}});
+ function newFish(st,any){const r=Math.random()<.5,s0=FISH[Math.random()*FISH.length|0],s=r?s0:mirror(s0),v=(r?1:-1)*(.15+Math.random()*.6);
+  return{s,v,y:4+Math.floor(Math.random()*(st.H-8)),x:any?Math.random()*st.W:(r?-s.length:st.W+1),c:['pk','ac','pe','mi','bl','fg'][Math.random()*6|0]}}
+}
+/* cbonsai: grow a blossom tree right in the terminal */
+function bonsai(a){task(async j=>{
+ const W=Math.min(72,Math.floor((SCR.clientWidth-40)/measureCh(OUT).w)),H=22,g=blank(W,H);const pre=print('','bonsai');const draw=()=>pre.innerHTML='<pre>'+gridHTML(g)+'</pre>';
+ const br=[{x:W/2|0,y:H-5,life:16+(Math.random()*6|0),type:'trunk',dx:0}];let steps=0;
+ while(br.length&&!j.c&&steps<900){steps++;
+  for(let i=br.length-1;i>=0;i--){const b=br[i];b.life--;
+   if(b.life<=0){br.splice(i,1);continue}
+   let dx=0,dy=-1;if(b.type==='trunk'){dx=Math.random()<.3?(Math.random()<.5?-1:1):0;if(b.life<13&&Math.random()<.5)br.push({x:b.x,y:b.y,life:7+(Math.random()*7|0),type:Math.random()<.5?'left':'right'})}
+   else{dx=b.type==='left'?-(1+(Math.random()*2|0)):1+(Math.random()*2|0);dy=Math.random()<.5?-1:0;if(Math.random()<.15&&b.life>3)br.push({x:b.x,y:b.y,life:3+(Math.random()*4|0),type:b.type})}
+   const nx=Math.max(1,Math.min(W-2,b.x+dx)),ny=Math.max(0,Math.min(H-5,b.y+dy));
+   const ch=b.life<3&&b.type!=='trunk'?'&':dx<0&&dy<0?'\\':dx>0&&dy<0?'/':dx!==0?'~':'|';
+   const leaf=ch==='&';g[ny][nx]=[leaf?(Math.random()<.5?'&':'*'):ch==='\\'?'\\':ch,leaf?(Math.random()<.65?'pk':'ac'):'bk'];
+   if(leaf||b.life<5&&b.type!=='trunk'||b.type==='trunk'&&b.life<3)for(let k=0;k<7;k++){const lx=nx+(Math.random()*7|0)-3,ly=ny+(Math.random()*4|0)-2;if(ly>=0&&ly<H-4&&lx>0&&lx<W-1&&g[ly][lx][0]===' ')g[ly][lx]=[Math.random()<.7?'&':'*',Math.random()<.65?'pk':'ac']}
+   b.x=nx;b.y=ny}
+  draw();await nap(28,j)}
+ const px=(W/2|0)-12;put(g,px,H-4,'  :___________________:','pe');put(g,px,H-3,'   \\                 /','pe');put(g,px,H-2,'    \\_______________/','pe');put(g,px,H-1,'    (_)           (_)','pe');draw();
+ print('<span class="dim">cbonsai: grown with love (and no sleep)</span>')})}
+/* snake */
+function snake(){
+ const best=()=>+LS.get('purrTerm.snake','0')||0;
+ toyOpen('snake',{fps:30,cls:'toy-center',hint:'arrows / WASD to move · Esc to quit',
+  init:st=>{st.w=Math.min(48,st.W-4);st.h=Math.min(22,st.H-6);reset(st)},
+  key:(e,st)=>{const k=e.key.toLowerCase(),D={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k];
+   if(D&&!(D[0]===-st.dir[0]&&D[1]===-st.dir[1]))st.next=D;if(st.dead&&(k==='enter'||k===' '))reset(st);return true},
+  frame:st=>{if(!st.dead&&st.t%Math.max(2,5-Math.floor(st.score/5))===0){st.dir=st.next;const h=[st.s[0][0]+st.dir[0],st.s[0][1]+st.dir[1]];
+    if(h[0]<0||h[1]<0||h[0]>=st.w||h[1]>=st.h||st.s.some(p=>p[0]===h[0]&&p[1]===h[1])){st.dead=true;sfx('error');if(st.score>best())LS.set('purrTerm.snake',String(st.score))}
+    else{st.s.unshift(h);if(h[0]===st.food[0]&&h[1]===st.food[1]){st.score++;food(st);keySnd('KeyA','a',0)}else st.s.pop()}}
+   const g=blank(st.w+2,st.h+2);put(g,0,0,'┌'+'─'.repeat(st.w)+'┐','ac');for(let y=1;y<=st.h;y++){g[y][0]=['│','ac'];g[y][st.w+1]=['│','ac']}put(g,0,st.h+1,'└'+'─'.repeat(st.w)+'┘','ac');
+   g[st.food[1]+1][st.food[0]+1]=['●','pk'];st.s.forEach((p,i)=>g[p[1]+1][p[0]+1]=[i?'█':'▓',i?'mi':'fg']);
+   if(st.dead){const m=' GAME OVER · Enter to play again ';put(g,Math.max(1,(st.w+2-m.length)>>1),(st.h>>1)+1,m,'rd')}
+   return `<span class="pe b">snake</span>  score <span class="pk b">${st.score}</span>  best <span class="mi">${Math.max(best(),st.score)}</span>\n\n`+gridHTML(g)}});
+ function reset(st){st.s=[[st.w>>1,st.h>>1],[(st.w>>1)-1,st.h>>1],[(st.w>>1)-2,st.h>>1]];st.dir=[1,0];st.next=[1,0];st.score=0;st.dead=false;food(st)}
+ function food(st){do{st.food=[Math.random()*st.w|0,Math.random()*st.h|0]}while(st.s.some(p=>p[0]===st.food[0]&&p[1]===st.food[1]))}
+}
+/* xeyes: two eyes that watch your mouse */
+let eyes=null;
+function xeyes(){
+ if(eyes){eyes.remove();eyes=null;return}
+ eyes=document.createElement('div');eyes.id='xeyes';eyes.className='glass';
+ eyes.innerHTML='<div class="wh"><div class="dots"><i title="Close"></i><i></i><i></i></div><div class="t">xeyes</div></div><svg viewBox="0 0 200 110"><g class="eye"><ellipse cx="52" cy="55" rx="42" ry="48"/><circle class="pp" cx="52" cy="55" r="13"/></g><g class="eye"><ellipse cx="148" cy="55" rx="42" ry="48"/><circle class="pp" cx="148" cy="55" r="13"/></g></svg>';
+ document.body.appendChild(eyes);eyes.querySelector('.dots i').onclick=()=>xeyes();
+ const pps=[...eyes.querySelectorAll('.pp')],c=[[52,55],[148,55]];
+ const look=e=>{if(!eyes)return;const r=eyes.querySelector('svg').getBoundingClientRect(),sx=200/r.width;pps.forEach((p,i)=>{const ex=r.left+c[i][0]/sx,ey=r.top+c[i][1]/sx,dx=e.clientX-ex,dy=e.clientY-ey,d=Math.hypot(dx,dy)||1,m=Math.min(24,d*sx/6);p.setAttribute('cx',c[i][0]+dx/d*m);p.setAttribute('cy',c[i][1]+dy/d*m*1.1)})};
+ addEventListener('pointermove',look);
+ /* drag the window by its title bar */
+ const bar=eyes.querySelector('.wh');bar.onpointerdown=e=>{if(e.target.closest('.dots'))return;const r=eyes.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;const mv=ev=>{eyes.style.left=(ev.clientX-ox)+'px';eyes.style.top=(ev.clientY-oy)+'px';eyes.style.right='auto'};addEventListener('pointermove',mv);addEventListener('pointerup',()=>removeEventListener('pointermove',mv),{once:true})};
+ print('<span class="dim">xeyes is watching you. run it again (or click the red dot) to close.</span>');
+}
+/* figlet / toilet: big letters, drawn with a canvas and turned into blocks */
+function figlet(text,rainbow){
+ text=(text||'purr').slice(0,24);const cv=document.createElement('canvas'),g=cv.getContext('2d'),fs=11;g.font=`bold ${fs}px "JetBrains Mono",monospace`;
+ const w=Math.ceil(g.measureText(text).width)+2,h=fs+3;cv.width=w;cv.height=h;g.font=`bold ${fs}px "JetBrains Mono",monospace`;g.fillStyle='#fff';g.textBaseline='top';g.fillText(text,1,1);
+ const d=g.getImageData(0,0,w,h).data;let rows=[];for(let y=0;y<h;y+=2){let r='';for(let x=0;x<w;x++){const a=d[(y*w+x)*4+3]>110,b=y+1<h&&d[((y+1)*w+x)*4+3]>110;r+=a&&b?'█':a?'▀':b?'▄':' '}rows.push(r)}
+ rows=rows.filter(r=>r.trim());const n=print(`<pre class="${rainbow?'':'pk'}">${esc(rows.join('\n'))}</pre>`);if(rainbow)n.classList.add('lol');
+}
+/* the fork bomb. please don't. (you will) */
+function forkbomb(){task(async j=>{
+ const T=$('#term');T.classList.add('shake');let n=1;
+ for(let k=0;k<26&&!j.c;k++){n*=2;print(`<span class="rd">fish: fork: retry: Resource temporarily unavailable</span> <span class="dim">(${n.toLocaleString('en-GB')} processes)</span>`);await nap(55,j)}
+ T.classList.remove('shake');if(j.c)return;await nap(500);
+ print('<pre><span class="pe">[ 66.666666] Out of memory: Killed process 31337 (:) total-vm:∞kB</span>\n<span class="pe">[ 66.666667] oom_reaper: reaped 67,108,864 forks</span>\n<span class="pe">[ 66.666668] Out of memory: Killed process 420 (monster-energy)</span></pre>');await nap(900,j);
+ print('<span class="mi">monster-energy respawned. the system has been spared. please do not do that again.</span>')})}
 
 /* ---------- command table ---------- */
 const CMD={
@@ -1654,7 +1777,9 @@ Object.assign(CMD,{
  exit:()=>{print('logout');setTimeout(switchUser,400)},
  yes:a=>task(async j=>{const w=esc(a.join(' ')||'y');while(!j.c){print(Array(8).fill(w).join('<br>'));await nap(120,j)}}),
  neofetch:()=>{print("<span class=\"dim\">neofetch is archived. here's fastfetch:</span>");fastfetch()},
- btw:()=>print('I use CachyOS, btw.'),hyprlock:()=>hyprlock(),lock:()=>hyprlock(),swaylock:()=>hyprlock(),'loginctl':a=>a[0]==='lock-session'?hyprlock():print('loginctl: try "loginctl lock-session"'),hollywood:()=>hollywood(),btop:()=>btop(),
+ btw:()=>print('I use CachyOS, btw.'),
+ aafire:()=>fire(),fire:()=>fire(),donut:()=>donut(),asciiquarium:()=>aquarium(),aquarium:()=>aquarium(),cbonsai:a=>bonsai(a),bonsai:a=>bonsai(a),
+ snake:()=>snake(),xeyes:()=>xeyes(),figlet:(a,raw)=>figlet(raw.replace(/^\s*figlet\s*/,'')),toilet:(a,raw)=>figlet(raw.replace(/^\s*toilet\s*/,''),true),hyprlock:()=>hyprlock(),lock:()=>hyprlock(),swaylock:()=>hyprlock(),'loginctl':a=>a[0]==='lock-session'?hyprlock():print('loginctl: try "loginctl lock-session"'),hollywood:()=>hollywood(),btop:()=>btop(),
  cargo:a=>cargo(a),rustc:a=>print(a[0]==='--version'||a[0]==='-V'?'rustc 1.92.0 (purr 2026-12-11)':'error: no input filename given'),npm:a=>npm(a),pnpm:a=>npm(a),bun:a=>npm(a),node:a=>print(a[0]?'v24.11.0':'Welcome to Node.js v24.11.0.<br><span class="dim">(the REPL is out for lunch. try npm run dev)</span>'),
  make:a=>make(a),gcc:a=>a.length?make(a):print('gcc: <span class="rd b">fatal error:</span> no input files'),cc:a=>CMD.gcc(a),
  python3:a=>{const m=(a.join(' ').match(/-c\s+(.*)$/)||[])[1];if(m){const t=(m.match(/print\((['"])(.*)\1\)/)||[])[2];print(t!=null?esc(t):'');return}print(a[0]==='--version'||a[0]==='-V'?'Python 3.14.2':'Python 3.14.2 (main, Dec 2026) [Clang 21.1.6] on linux<br><span class="dim">(no REPL here. try python3 -c "print(\'hi\')")</span>')},python:a=>CMD.python3(a),
@@ -1687,6 +1812,7 @@ addEventListener('keydown',e=>{
  lastIn=Date.now();
  if(document.getElementById('cc'))return;
  if(lockOn)return;
+ if(toy){e.preventDefault();if(toy.o.key&&e.key!=='Escape'&&e.key!=='q'&&e.key!=='Q'){toy.o.key(e,toy.st);return}closeToy();return}
  if(hollyOn){e.preventDefault();closeHolly();return}
  if((e.ctrlKey&&e.altKey||e.metaKey&&e.shiftKey)&&(e.key==='l'||e.key==='L')){e.preventDefault();hyprlock();return}
  if(booting){if(menuKey){menuKey(e);return}skipBoot();if(e.key==='Delete')wantSetup=true;e.preventDefault();return}
