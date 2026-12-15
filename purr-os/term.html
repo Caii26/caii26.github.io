@@ -215,15 +215,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- colour schemes (the wallpaper stays, the terminal colours change) ---------- */
 const SCHEMES={
- sunset:{n:'Blossom',fg:'#ebe7f7',dim:'#a3a0c2',ac:'#b9aef5',pk:'#f6b6cb',pe:'#f8cba6',mi:'#a8e6cf',bl:'#9cc0f5',rd:'#f597a8',win:'rgba(28,30,48,.5)',solid:'rgba(28,30,48,.92)',ink:'#1b1c2b'},
+ blossom:{n:'Blossom',fg:'#ebe7f7',dim:'#a3a0c2',ac:'#b9aef5',pk:'#f6b6cb',pe:'#f8cba6',mi:'#a8e6cf',bl:'#9cc0f5',rd:'#f597a8',win:'rgba(28,30,48,.5)',solid:'rgba(28,30,48,.92)',ink:'#1b1c2b'},
  catppuccin:{n:'Catppuccin Mocha',fg:'#cdd6f4',dim:'#9399b2',ac:'#cba6f7',pk:'#f5c2e7',pe:'#fab387',mi:'#a6e3a1',bl:'#89b4fa',rd:'#f38ba8',win:'rgba(30,30,46,.5)',solid:'rgba(30,30,46,.94)',ink:'#11111b'},
  rosepine:{n:'Rosé Pine',fg:'#e0def4',dim:'#908caa',ac:'#c4a7e7',pk:'#ebbcba',pe:'#f6c177',mi:'#9ccfd8',bl:'#9ccfd8',rd:'#eb6f92',win:'rgba(25,23,36,.5)',solid:'rgba(25,23,36,.94)',ink:'#191724'},
  nord:{n:'Nord',fg:'#eceff4',dim:'#9aa5b8',ac:'#88c0d0',pk:'#b48ead',pe:'#ebcb8b',mi:'#a3be8c',bl:'#81a1c1',rd:'#bf616a',win:'rgba(46,52,64,.5)',solid:'rgba(46,52,64,.94)',ink:'#2e3440'},
  gruvbox:{n:'Gruvbox',fg:'#ebdbb2',dim:'#a89984',ac:'#d3869b',pk:'#d3869b',pe:'#fe8019',mi:'#b8bb26',bl:'#83a598',rd:'#fb4934',win:'rgba(40,40,40,.55)',solid:'rgba(40,40,40,.95)',ink:'#1d2021'}
 };
-const DEF={sc:'sunset',fullboot:true,keys:true,blur:true,panels:true,saver:true,h24:true,anim:true};
+const DEF={sc:'blossom',fullboot:true,keys:true,kb:'topre',blur:true,panels:true,saver:true,h24:true,anim:true};
 let C={...DEF};try{Object.assign(C,JSON.parse(LS.get('purrTerm','{}')))}catch(e){}
-if(!SCHEMES[C.sc])C.sc='sunset';
+if(C.sc==='sunset')C.sc='blossom';if(!SCHEMES[C.sc])C.sc='blossom';
 const saveC=()=>LS.set('purrTerm',JSON.stringify(C));
 /* volume and sound effects are shared with Purr OS, PawStation4 and the Choose User screen */
 let shared={};try{shared=JSON.parse(LS.get('caiOS.v1','{}'))||{}}catch(e){}
@@ -321,7 +321,7 @@ const FS=[
   {f:'setup',k:'x',d:'Every setting on one page',run:()=>settings()},
   {f:'theme',k:'c',d:()=>SCHEMES[C.sc].n,run:()=>theme([])},
   {f:'sound-effects',k:'c',d:()=>SFX?'on':'off',run:()=>tog('sound')},
-  {f:'typing-clicks',k:'c',d:()=>C.keys?'on':'off',run:()=>tog('keys')},
+  {f:'keyboard-sound',k:'c',d:()=>C.keys?(KBS[C.kb]||KBS.topre).split(' · ')[0]:'off',run:()=>keyboard([])},
   {f:'frosted-glass',k:'c',d:()=>C.blur?'on':'off',run:()=>tog('blur')},
   {f:'side-panels',k:'c',d:()=>C.panels?'on':'off',run:()=>tog('panels')},
   {f:'animations',k:'c',d:()=>C.anim?'full':'calm',run:()=>tog('anim')},
@@ -375,7 +375,7 @@ const FS=[
   {f:'discord',k:'u',d:'Message me directly',url:'https://discord.com/users/239824816734076928'},
   {f:'about.txt',k:'t',d:'Version 6.66 (build 3am)',txt:()=>`<span class="ac b">About Terminal</span><br>Version 6.66 (build 3am) · Made by Cai<br>This product is licensed to: <b>whoever is reading this</b><br><span class="dim">Physical memory available: not enough<br>Sleep available: 0 KB<br>© 2026 Cai. All souls reserved.</span><br><br>${CREDITS}`}]}
 ];
-const CREDITS=`<span class="pe b">credits</span><br>Keyboard sounds from Mechvibes (<a class="lk pe" href="https://mechvibes.com" target="_blank" rel="noopener">mechvibes.com</a>): the Topre Purple Hybrid PBT pack by Hai Nguyen, licensed <a class="lk pe" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cut into single keys and EQ'd a little warmer for this site.<br>Fastfetch art by Cai.`;
+const CREDITS=`<span class="pe b">credits</span><br>Keyboard sounds from Mechvibes (<a class="lk pe" href="https://mechvibes.com" target="_blank" rel="noopener">mechvibes.com</a>): the built-in Topre, EG Oreo, EG Crystal Purple and Cherry MX packs, recorded by Hai Nguyen and licensed <a class="lk pe" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cut into single keys for this site; the Topre pack is also EQ'd a little warmer.<br>Fastfetch art by Cai.`;
 const KIND={d:['bl b','/'],x:['mi b','*'],t:['fg',''],m:['pk',''],s:['ac b',''],l:['rd','  ⊘'],u:['pe',' ↗'],p:['pk b',''],c:['ac',''],i:['pe','']};
 const dirIx=n=>FS.findIndex(d=>d.n===n);
 let cwd=-1,spath=null;const visited=new Set(JSON.parse(LS.get('purrTerm.seen','[]')||'[]'));
@@ -404,16 +404,31 @@ function blip(f,d,g,type,t0){const t=AC.currentTime+(t0||0),o=AC.createOscillato
 function tick(g,f,d){const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noiseB;b.type='bandpass';b.frequency.value=f;b.Q.value=1.4;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(a);a.connect(sfxBus);s.start(t,Math.random()*.3);s.stop(t+d+.01)}
 /* real keyboard: Topre sounds from Mechvibes (CC BY 4.0, credit in snd/keys/CREDITS.md and the credits command).
    one file holds a press (.d) and a release (.u) for a handful of keys; KEYMAP says where each one is. */
-const KEYMAP={"KeyA.d":[0.0,0.0885],"KeyA.u":[0.1385,0.0885],"KeyS.d":[0.277,0.099],"KeyS.u":[0.426,0.099],"KeyD.d":[0.575,0.091],"KeyD.u":[0.716,0.091],"KeyF.d":[0.857,0.091],"KeyF.u":[0.998,0.091],"KeyJ.d":[1.139,0.09],"KeyJ.u":[1.279,0.09],"KeyK.d":[1.419,0.084],"KeyK.u":[1.553,0.084],"KeyL.d":[1.687,0.0855],"KeyL.u":[1.8225,0.0855],"KeyE.d":[1.958,0.1],"KeyE.u":[2.108,0.1],"KeyR.d":[2.258,0.095],"KeyR.u":[2.403,0.095],"KeyU.d":[2.548,0.0925],"KeyU.u":[2.6905,0.0925],"KeyI.d":[2.833,0.097],"KeyI.u":[2.98,0.097],"KeyO.d":[3.127,0.0875],"KeyO.u":[3.2645,0.0875],"KeyN.d":[3.402,0.085],"KeyN.u":[3.537,0.085],"KeyM.d":[3.672,0.095],"KeyM.u":[3.817,0.095],"KeyC.d":[3.962,0.096],"KeyC.u":[4.108,0.096],"KeyV.d":[4.254,0.099],"KeyV.u":[4.403,0.099],"Space.d":[4.552,0.0905],"Space.u":[4.6925,0.0905],"Enter.d":[4.833,0.087],"Enter.u":[4.97,0.087],"Backspace.d":[5.107,0.095],"Backspace.u":[5.252,0.095],"_onset":0.00429};
-const KLETTERS=Object.keys(KEYMAP).filter(k=>k.startsWith('Key')&&k.endsWith('.d')).map(k=>k.slice(0,-2));
-let kbuf=null,klag=0;
-function loadKeys(){fetch('snd/keys/topre.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{
- /* line the clips up with this browser's decoder (mp3 decoders add a few ms of silence at the start) */
- const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
- let i=0;while(i<d.length&&Math.abs(d[i])<.05*pk)i++;klag=i/b.sampleRate-KEYMAP._onset;kbuf=b}).catch(()=>{})}
+const KBS={topre:'Topre Purple Hybrid · deep, creamy thock',oreo:'EG Oreo · creamy and soft',crystal:'EG Crystal Purple · poppy','black-pbt':'Cherry MX Black, PBT · deep and smooth','black-abs':'Cherry MX Black, ABS · brighter',
+ 'brown-pbt':'Cherry MX Brown, PBT · tactile','brown-abs':'Cherry MX Brown, ABS · tactile, brighter','blue-pbt':'Cherry MX Blue, PBT · clicky','blue-abs':'Cherry MX Blue, ABS · very clicky','red-abs':'Cherry MX Red, ABS · light and linear',soft:'Soft click · made in code, no recording'};
+let KEYMAP=null,KLETTERS=[],kbuf=null,klag=0,kbLoaded=null;
+function loadKeys(){
+ const id=KBS[C.kb]?C.kb:'topre';
+ if(id==='soft'){kbuf=null;KEYMAP=null;kbLoaded=id;return Promise.resolve()}
+ if(kbLoaded===id&&kbuf)return Promise.resolve();kbLoaded=id;kbuf=null;
+ return Promise.all([fetch('snd/keys/'+id+'.json').then(r=>r.json()),fetch('snd/keys/'+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b))]).then(([m,b])=>{
+  if(kbLoaded!==id)return;
+  /* line the clips up with this browser's decoder (mp3 decoders add a few ms of silence at the start) */
+  const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
+  let i=0;while(i<d.length&&Math.abs(d[i])<.05*pk)i++;
+  KEYMAP=m;KLETTERS=Object.keys(m).filter(k=>k.startsWith('Key')&&k.endsWith('.d')).map(k=>k.slice(0,-2));klag=i/b.sampleRate-m._onset;kbuf=b}).catch(()=>{});
+}
+function kbDemo(){const seq=['KeyH','KeyE','KeyL','KeyL','KeyO','Space','KeyT','KeyH','KeyO','KeyC','KeyK','Enter'];seq.forEach((k,i)=>{setTimeout(()=>keySnd(k,k==='Space'?' ':k==='Enter'?'Enter':k.slice(3).toLowerCase(),0),i*130);setTimeout(()=>keySnd(k,k==='Space'?' ':k==='Enter'?'Enter':'x',1),i*130+75)})}
+function keyboard(a){
+ const k=(a[0]||'').toLowerCase();
+ if(!k){print(`<span class="ac b">keyboard sounds</span> <span class="dim">· click one to hear it</span><div class="ls" style="margin-top:4px">`+Object.entries(KBS).map(([id,n])=>`${L((id===(C.kb||'topre')&&C.keys?'● ':'  ')+id,'keyboard '+id,id===(C.kb||'topre')&&C.keys?'pk b':'')}<span class="d">${esc(n)}</span>`).join('')+`${L((C.keys?'  ':'● ')+'off','keyboard off',C.keys?'':'pk b')}<span class="d">no typing sounds</span></div><span class="dim">recordings from Mechvibes, see</span> ${L('credits')}`);return}
+ if(k==='off'){C.keys=false;saveC();print('keyboard sounds: <span class="dim">off</span>');return}
+ if(!KBS[k]){print(`<span class="err">keyboard: unknown sound '${esc(k)}'</span>`);keyboard([]);return}
+ C.kb=k;C.keys=true;saveC();print(`keyboard sounds: <span class="pk">${esc(KBS[k])}</span>`);if(audio())loadKeys().then(kbDemo);
+}
 function keySnd(code,key,up){
  if(!SFX||!audio())return;
- if(!kbuf){if(!up)tick(.035+Math.random()*.02,key==='Enter'?1300:2400+Math.random()*1600,key==='Enter'?.028:.016);return}
+ if(!kbuf||!KEYMAP){if(!up)tick(.035+Math.random()*.02,key==='Enter'?1300:2400+Math.random()*1600,key==='Enter'?.028:.016);return}
  let n=code==='NumpadEnter'?'Enter':code;
  if(!KEYMAP[n+'.d']){if(key===' ')n='Space';else{const h=String(code||key||'a').split('').reduce((x,c)=>x+c.charCodeAt(0),0);n=KLETTERS[h%KLETTERS.length]}}
  const c=KEYMAP[n+(up?'.u':'.d')]||KEYMAP[n+'.d'];if(!c)return;
@@ -668,7 +683,7 @@ function settings(){
  print(`<div class="box"><span class="ac b">setup</span> <span class="dim">· click to change</span><div class="ls" style="margin-top:6px">${[
   r('theme','<span class="pk">'+esc(SCHEMES[C.sc].n)+'</span>',Object.keys(SCHEMES).map(k=>L(k,'theme '+k)).join(' ')),
   r('volume',(MUTE?'<span class="dim">muted</span>':VOL+'%'),L('-10','vol -10')+' '+L('+10','vol +10')+' '+L(MUTE?'unmute':'mute','mute')),
-  r('sound effects',on(SFX),L('toggle','sound')),r('typing clicks',on(C.keys),L('toggle','keys')),
+  r('sound effects',on(SFX),L('toggle','sound')),r('keyboard sound',C.keys?'<span class="pk">'+esc((KBS[C.kb]||KBS.topre).split(' · ')[0])+'</span>':'<span class="dim">off</span>',L('change','keyboard')),
   r('frosted glass',on(C.blur),L('toggle','blur')),r('side panels',on(C.panels),L('toggle','panels')),
   r('animations',C.anim?'<span class="mi">full</span>':'<span class="dim">calm</span>',L('toggle','animations')),
   r('boot screen',C.fullboot?'<span class="mi">full</span> (Limine + kernel log + login)':'<span class="dim">quick</span>',L('toggle','bootscreen')),
@@ -682,7 +697,7 @@ function tog(w,quiet){
  const map={sound:()=>{SFX=!SFX;saveShared();applyVol();return['sound effects',SFX]},keys:()=>{C.keys=!C.keys;return['typing clicks',C.keys]},blur:()=>{C.blur=!C.blur;return['frosted glass',C.blur]},
   panels:()=>{C.panels=!C.panels;return['side panels',C.panels]},animations:()=>{C.anim=!C.anim;return['animations',C.anim]},saver:()=>{C.saver=!C.saver;return['screensaver',C.saver]},bootscreen:()=>{C.fullboot=!C.fullboot;return['full boot screen',C.fullboot]},clock:()=>{C.h24=!C.h24;return['24-hour clock',C.h24]}};
  const r=map[w]();saveC();applyLook();clock();sfx('ok');if(!quiet)print(`${r[0]}: ${r[1]?'<span class="mi">on</span>':'<span class="dim">off</span>'}`)}
-function reset(){C={...DEF};saveC();applyLook();clock();sfx('back');print('<span class="mi">✓</span> settings back to the defaults')}
+function reset(){C={...DEF};saveC();applyLook();if(AC)loadKeys();clock();sfx('back');print('<span class="mi">✓</span> settings back to the defaults')}
 function setVol(v){VOL=Math.max(0,Math.min(100,Math.round(v)));MUTE=false;saveShared();audio();applyVol()}
 
 /* ---------- floating app windows ---------- */
@@ -1305,7 +1320,7 @@ Object.assign(CMD,{
  exit:()=>{print('logout');setTimeout(switchUser,400)},
  yes:a=>task(async j=>{const w=esc(a.join(' ')||'y');while(!j.c){print(Array(8).fill(w).join('<br>'));await nap(120,j)}}),
  neofetch:()=>{print("<span class=\"dim\">neofetch is archived. here's fastfetch:</span>");fastfetch()},
- btw:()=>print('I use CachyOS, btw.'),credits:()=>print(CREDITS)
+ btw:()=>print('I use CachyOS, btw.'),keyboard:a=>keyboard(a),keyboards:a=>keyboard(a),kb:a=>keyboard(a),credits:()=>print(CREDITS)
 });
 /* ---------- input ---------- */
 function complete(){
