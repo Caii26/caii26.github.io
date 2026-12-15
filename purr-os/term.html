@@ -118,6 +118,21 @@ pre{font:inherit;margin:0;white-space:pre-wrap}
 .nano{width:100%;min-height:52vh;resize:vertical;background:rgba(8,8,20,.45);color:var(--fg);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px;font:inherit;line-height:1.5;outline:none}
 .nanof{display:flex;gap:22px;margin-top:8px;font-size:.88em}.nanof b{background:var(--fg);color:var(--ink);padding:0 4px;border-radius:3px;margin-right:4px}
 #askl:empty{display:none}
+.hc{color:var(--bl);font-weight:600}.he{color:var(--rd);text-decoration:underline wavy;text-decoration-color:var(--rd);text-underline-offset:4px}.hs{color:var(--pe)}.hf{color:var(--ac)}.hv{color:var(--mi)}.hp{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.4)}.ho{color:var(--ac);font-weight:800}
+.cur .hc,.cur{font-weight:inherit}
+#btop{position:fixed;inset:max(14px,3vh) max(14px,2vw);z-index:32;display:flex;flex-direction:column;padding:10px 14px 14px;font-size:.88em;animation:pop .35s cubic-bezier(.2,1.2,.35,1) backwards}
+.bt-top{display:flex;gap:16px;align-items:baseline;padding:0 4px 8px;cursor:default}.bt-top .dim{margin-left:auto;cursor:pointer}.bt-clock{margin:0 auto;font-weight:600}
+.bt-grid{flex:1;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1.15fr 1fr 1fr;gap:10px;min-height:0;grid-template-areas:"cpu cpu" "mem proc" "net proc" "gpu proc"}
+.bt-grid{grid-template-rows:1.3fr .9fr .8fr .8fr}
+.bt-box{position:relative;border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);border-radius:10px;padding:16px 12px 10px;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.bt-box h6{position:absolute;top:-1px;left:12px;margin:0;font-size:.95em;font-weight:600;color:var(--fg);background:var(--solid);padding:0 6px;border-radius:0 0 6px 6px;transform:translateY(-1px)}.bt-box h6 b{color:var(--pk)}
+.bt-cpu{grid-area:cpu;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:8px 14px}.bt-cpu canvas{grid-row:1;min-height:0;width:100%;height:100%}.bt-cores{grid-row:1/3;grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:0 14px;font-size:.92em;align-content:center}.bt-cpuinfo{grid-row:2}
+.bt-mem{grid-area:mem}.bt-net{grid-area:net}.bt-gpu{grid-area:gpu}.bt-proc{grid-area:proc}
+.bt-g{flex:1;width:100%;min-height:0}
+.bt-off{color:rgba(255,255,255,.12)}
+.bt-bars>div{white-space:nowrap}.bt-l{display:inline-block;width:8.5em}
+.bt-ps{overflow:auto;scrollbar-width:none}.bt-pr{display:grid;grid-template-columns:4.5em 1fr 3.5em 3.5em 8.5em;gap:8px;white-space:nowrap;padding:1px 0}.bt-pr span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){.bt-grid{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"cpu" "mem" "net" "gpu" "proc";overflow:auto}.bt-cpu{grid-template-columns:1fr}.bt-cores{grid-row:auto;grid-column:auto}.bt-box{min-height:150px}}
 .sug{color:var(--dim);opacity:.55}
 body.busy #ps{display:none}
 body.busy:not(.asking) #line{height:0;overflow:hidden}
@@ -531,8 +546,9 @@ function promptHTML(){if(remote)return `<span class="h">╭─</span><span class
 function prompt(){$('#ps').innerHTML=promptHTML();$('#wt').textContent=remote?'ssh cai@'+remote.id:'cai@purr: '+path();$('#title').textContent=path();
  $('#ws').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===(cwd<0?'~':FS[cwd].n)))}
 function render(){if(ask&&ask.hidden){TY.innerHTML='<span class="cur"> </span>';return}const v=IN.value,p=IN.selectionStart==null?v.length:IN.selectionStart;
- if(p>=v.length){const sg=suggestion(v);if(sg){TY.innerHTML=esc(v)+'<span class="cur">'+esc(sg[0])+'</span><span class="sug">'+esc(sg.slice(1))+'</span>';return}}
- TY.innerHTML=esc(v.slice(0,p))+'<span class="cur">'+(v[p]?esc(v[p]):' ')+'</span>'+esc(v.slice(p+1))}
+ if(ask){TY.innerHTML=esc(v.slice(0,p))+'<span class="cur">'+(v[p]?esc(v[p]):' ')+'</span>'+esc(v.slice(p+1));return}
+ TY.innerHTML=hiHTML(v,p,p>=v.length?suggestion(v):'');
+}
 IN.addEventListener('focus',()=>document.body.classList.remove('blur-in'));
 IN.addEventListener('blur',()=>document.body.classList.add('blur-in'));
 ['input','keyup','click','select'].forEach(ev=>IN.addEventListener(ev,render));
@@ -649,7 +665,8 @@ function help(){
   g('servers',['hearth','garage','paddock','longhouse']),
   g('say hi',['pigeon','links','discord','github','steam','vrchat']),
   g('linux',[['uname -a','uname -a'],['cat /etc/os-release','cat /etc/os-release'],'yay',['yay -S sleep','yay -S sleep'],['pacman -Q','pacman -Q'],['ping cachyos.org','ping cachyos.org'],['journalctl -f','journalctl -f'],'dmesg',['df -h','df -h'],['free -h','free -h'],'lsblk','lscpu',['ip a','ip a'],['ps aux','ps aux'],'systemctl',['systemctl status sleep','systemctl status sleep'],['sudo pacman -Syu','sudo pacman -Syu'],'git log','man yay','alias','set']),
-  g('silly',['sl',['cowsay hi','cowsay hi'],['fortune | lolcat','fortune | lolcat'],['curl wttr.in','curl wttr.in'],['kill 420','kill 420'],'hack','cmatrix']),
+  g('code',[['git clone https://github.com/Caii26/purr','git clone https://github.com/Caii26/purr'],['cargo run','cargo run'],['cargo test','cargo test'],['npm install','npm install'],['npm run dev','npm run dev'],'make',['python3 -c "print(\'hi\')"','python3 -c "print(\'hi\')"']]),
+  g('silly',['btop','sl',['cowsay hi','cowsay hi'],['fortune | lolcat','fortune | lolcat'],['curl wttr.in','curl wttr.in'],['kill 420','kill 420'],'hack','cmatrix']),
   g('system',['setup','theme','vol','mute','date','uptime','htop','history','pipes','cmatrix','switch','reboot','poweroff'])
  ].join('\n')}</pre>`);
 }
@@ -1182,6 +1199,7 @@ function alias(a,raw){
  const body=raw.replace(/^\s*alias\s*/,'');if(!body){print('<pre>'+Object.entries(ALIASES).map(([k,v])=>`alias ${k} '${esc(v)}'`).join('\n')+'</pre>');return}
  const m=body.match(/^([\w.-]+)\s*[= ]\s*['"]?(.*?)['"]?$/);if(!m){print('alias: invalid alias');return}ALIASES[m[1]]=m[2];print(`<span class="dim">alias ${esc(m[1])} → ${esc(m[2])}</span>`)}
 function git(a){const op=a[0]||'';
+ if(op==='clone'){gitClone(a.slice(1));return}
  if(op==='status'){print('On branch main<br>Your branch is up to date with \'origin/main\'.<br><br>nothing to commit, working tree clean <span class="dim">(the vibes, however, are uncommitted)</span>');return}
  if(op==='log'){const c=[['d24209e','Terminal: a riced Linux UI'],['1939df1','quieter startup sounds'],['3bfcb47','Piano: SUSTAIN is a real toggle'],['7e2656d','Piano: MIDI button plays your own .mid files'],['a1b2c3d','fix typo (third attempt)'],['c0ffee0','add more monster.dll']];
   print('<pre>'+c.map(([h,m],i)=>`<span class="pe">commit ${h}${'0123456789abcdef'.repeat(2).slice(0,33)}</span>${i===0?' <span class="mi">(HEAD -> main, origin/main)</span>':''}\nAuthor: Cai &lt;caii26@users.noreply.github.com&gt;\n\n    ${esc(m)}\n`).join('\n')+'</pre>');return}
@@ -1344,6 +1362,148 @@ function suggestion(v){
  const w=Object.keys(CMD).filter(k=>/^[a-z][a-z0-9-]*$/.test(k)&&k.startsWith(v)&&k!==v).sort((x,y)=>x.length-y.length)[0];return w?w.slice(v.length):'';
 }
 
+/* ================= fish-style syntax highlighting while you type ================= */
+const REMOTE_CMDS=['exit','logout','quit','clear','cls','help','pwd','whoami','hostname','uptime','ls','dir','ll','cat','less','nano','vim','status','systemctl','players','list','online','who','tps','ping','perf','logs','tail','journalctl','say','broadcast','backup','restart','stop','shutdown','reboot','kill','cd','ssh','fastfetch','neofetch','sudo','echo','date'];
+function cmdValid(w){
+ if(!w)return false;const l=w.toLowerCase();
+ if(remote)return REMOTE_CMDS.includes(l);
+ if(CMD[l]||ALIASES[l]||l==='sudo'||l==='^c')return true;
+ if(/^cd\.\.$/.test(l))return true;
+ if(l.startsWith('/')||l.startsWith('~')||l.startsWith('.'))return !!(VDIRS[sysPath(l)||'']||dirFrom(l)!==null||resolve(l));
+ return !!(resolve(l)||dirFrom(l)!==null);
+}
+function pathOk(w){if(remote)return false;const sp=sysPath(w);if(sp!==null)return !!(VDIRS[sp]||VFILES[sp]);return !!(dirFrom(w)!==null&&/[\/~]/.test(w)||resolve(w))}
+function hiClasses(v){
+ const cls=new Array(v.length).fill('');let i=0,cmdPos=true;
+ while(i<v.length){const ch=v[i];
+  if(/\s/.test(ch)){i++;continue}
+  if(ch==='|'||ch===';'||ch==='&'||ch==='>'){let j=i;while(j<v.length&&/[|;&>]/.test(v[j]))j++;for(let k=i;k<j;k++)cls[k]='ho';cmdPos=v.slice(i,j)!=='>'&&v.slice(i,j)!=='>>';i=j;continue}
+  if(ch==='"'||ch==="'"){let j=i+1;while(j<v.length&&v[j]!==ch)j++;j=Math.min(v.length,j+1);for(let k=i;k<j;k++)cls[k]='hs';i=j;cmdPos=false;continue}
+  let j=i;while(j<v.length&&!/[\s|;&>"']/.test(v[j]))j++;const w=v.slice(i,j);let c='';
+  if(cmdPos){c=cmdValid(w)?'hc':'he';cmdPos=w.toLowerCase()==='sudo'}
+  else if(w.startsWith('-'))c='hf';
+  else if(w.startsWith('$'))c='hv';
+  else if(pathOk(w))c='hp';
+  for(let k=i;k<j;k++)cls[k]=c;i=j;
+ }
+ return cls;
+}
+function hiHTML(v,p,sg){
+ const cls=hiClasses(v);let out='',cur=null,buf='';
+ const flush=()=>{if(buf){out+=cur?`<span class="${cur}">${esc(buf)}</span>`:esc(buf);buf=''}};
+ for(let i=0;i<v.length;i++){
+  if(i===p){flush();out+=`<span class="cur">${esc(v[i])}</span>`;cur=null;continue}
+  if(cls[i]!==cur){flush();cur=cls[i]}buf+=v[i];
+ }
+ flush();
+ if(p>=v.length)out+=sg?`<span class="cur">${esc(sg[0])}</span><span class="sug">${esc(sg.slice(1))}</span>`:'<span class="cur"> </span>';
+ return out;
+}
+
+/* ================= btop: a full live system dashboard ================= */
+let btopOn=false,btopT=null;const BT={cpu:[],cores:new Array(16).fill(0),net:{d:[],u:[]},gpu:[],mem:23.4,tick:0,sort:'cpu'};
+function btop(){
+ if(btopOn)return;btopOn=true;sfx('ok');
+ const el=document.createElement('div');el.id='btop';el.className='glass';
+ el.innerHTML=`<div class="bt-top"><span class="ac b">btop++</span> <span class="dim">v1.4.5</span><span class="bt-clock"></span><span class="dim">q / Esc to quit · s to change sort</span></div>
+ <div class="bt-grid">
+  <section class="bt-box bt-cpu"><h6><b>¹</b>cpu</h6><canvas class="bt-g" data-k="cpu"></canvas><div class="bt-cores"></div><div class="bt-cpuinfo"></div></section>
+  <section class="bt-box bt-mem"><h6><b>²</b>mem</h6><div class="bt-bars"></div></section>
+  <section class="bt-box bt-net"><h6><b>³</b>net</h6><canvas class="bt-g" data-k="net"></canvas><div class="bt-netinfo"></div></section>
+  <section class="bt-box bt-gpu"><h6><b>⁴</b>gpu</h6><canvas class="bt-g" data-k="gpu"></canvas><div class="bt-gpuinfo"></div></section>
+  <section class="bt-box bt-proc"><h6><b>⁵</b>proc <span class="dim bt-sort"></span></h6><div class="bt-ps"></div></section>
+ </div>`;
+ document.body.appendChild(el);el.querySelector('.bt-top').onclick=e=>{if(e.target.closest('.dim'))closeBtop()};
+ if(!BT.cpu.length){for(let i=0;i<120;i++){BT.cpu.push(8+Math.random()*6);BT.net.d.push(Math.random()*.4);BT.net.u.push(Math.random()*.1);BT.gpu.push(3+Math.random()*3)}}
+ btTick();btopT=setInterval(btTick,500);
+}
+function closeBtop(){if(!btopOn)return;btopOn=false;clearInterval(btopT);const el=$('#btop');if(el)el.remove();sfx('back');focusIn()}
+const bbar=(v,w)=>{const n=Math.round(Math.max(0,Math.min(1,v))*w);return '■'.repeat(n)+'<span class="bt-off">'+'■'.repeat(w-n)+'</span>'};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function btTick(){
+ const el=$('#btop');if(!el)return;BT.tick++;
+ const music=playing>=0&&songEl&&!songEl.paused,busy=Date.now()-lastIn<1500;
+ const target=7+Math.random()*5+(music?9+bass*25:0)+(busy?6:0)+(Math.random()<.06?25:0);
+ const cpu=Math.min(100,lerp(BT.cpu[BT.cpu.length-1],target,.55));BT.cpu.push(cpu);BT.cpu.shift();
+ BT.cores=BT.cores.map((c,i)=>Math.min(100,Math.max(0,lerp(c,cpu*(.4+Math.random()*1.3)+(i===3?18:0),.6))));
+ const dn=Math.max(0,(music?1.4:.15)+Math.random()*(music?1.2:.4)),up=Math.random()*.15+(remote?.6:0);BT.net.d.push(dn);BT.net.u.push(up);BT.net.d.shift();BT.net.u.shift();
+ const g=Math.min(100,lerp(BT.gpu[BT.gpu.length-1],(mode==='viz'?38:4)+Math.random()*4+(C.blur?6:0),.5));BT.gpu.push(g);BT.gpu.shift();
+ BT.mem=Math.max(18,Math.min(30,BT.mem+(Math.random()-.5)*.3));
+ el.querySelector('.bt-clock').textContent=new Date().toLocaleTimeString('en-GB');
+ el.querySelectorAll('canvas.bt-g').forEach(cv=>{const k=cv.dataset.k;if(k==='cpu')btGraph(cv,[[BT.cpu,100,'--pk','--ac']]);else if(k==='net')btGraph(cv,[[BT.net.d,3,'--mi','--bl'],[BT.net.u,3,'--pe','--rd',true]]);else btGraph(cv,[[BT.gpu,100,'--bl','--ac']])});
+ el.querySelector('.bt-cores').innerHTML=BT.cores.map((c,i)=>`<div><span class="dim">C${String(i).padEnd(2)}</span> ${bbar(c/100,10)} <span>${String(Math.round(c)).padStart(3)}%</span></div>`).join('');
+ el.querySelector('.bt-cpuinfo').innerHTML=`<span class="b">AMD Ryzen 7 9800X3D</span> · ${(4.7+cpu/100*.6).toFixed(2)} GHz · <span class="pe">${Math.round(48+cpu*.35)}°C</span> · total <span class="pk b">${Math.round(cpu)}%</span> · load ${(cpu/25).toFixed(2)} ${(cpu/30).toFixed(2)} ${(cpu/40).toFixed(2)}`;
+ const M=62.47,used=BT.mem,cache=12.1,free=M-used-cache;
+ el.querySelector('.bt-bars').innerHTML=[['Total',M,1,'fg'],['Used',used,used/M,'pk'],['Available',M-used,(M-used)/M,'mi'],['Cached',cache,cache/M,'ac'],['Free',free,free/M,'bl'],['Swap (zram)',0,0,'pe'],['Sleep',0,0,'rd']].map(([n,v,f,c])=>`<div><span class="bt-l">${n}</span><span class="${c}">${bbar(f,18)}</span> <span>${v.toFixed(1)} GiB</span></div>`).join('')+`<div class="dim" style="margin-top:6px">disks: / 1.21T / 2.73T (btrfs) · /boot 412M / 2G</div>`;
+ el.querySelector('.bt-netinfo').innerHTML=`enp14s0 · <span class="mi">▼ ${dn.toFixed(2)} MiB/s</span> · <span class="pe">▲ ${up.toFixed(2)} MiB/s</span>${remote?` · <span class="dim">ssh → ${remote.id}</span>`:''}`;
+ el.querySelector('.bt-gpuinfo').innerHTML=`<span class="b">NVIDIA GeForce RTX 5090</span> · util <span class="bl b">${Math.round(g)}%</span> · VRAM ${(2.1+g/100*9).toFixed(1)} / 32 GiB · <span class="pe">${Math.round(38+g*.4)}°C</span> · ${Math.round(28+g*5.2)} W`;
+ const P=[...procs(),['cai',5150,0,'alacritty'],['cai',6060,0,'Discord'],['cai',7070,0,'steamwebhelper'],['cai',8080,0,'btop']].map(p=>{let c=p[2];if(p[3]==='btop')c=1.5+Math.random();else if(p[3].includes('monster'))c=99.9;else c=Math.max(0,c*(.7+Math.random()*.6)+(Math.random()<.2?Math.random()*3:0));if(p[3]==='cava'&&music)c=8+bass*20;return{u:p[0],pid:p[1],c,m:(p[1]%37)/7+.2,n:p[3]}});
+ P.sort(BT.sort==='cpu'?(a,b)=>b.c-a.c:BT.sort==='mem'?(a,b)=>b.m-a.m:(a,b)=>a.pid-b.pid);
+ el.querySelector('.bt-sort').textContent='sort: '+BT.sort;
+ el.querySelector('.bt-ps').innerHTML=`<div class="bt-pr dim"><span>PID</span><span>Program</span><span>User</span><span>Mem%</span><span>Cpu%</span></div>`+P.map(p=>`<div class="bt-pr"><span class="dim">${p.pid}</span><span class="${p.n.startsWith('sleep')?'rd':''}">${esc(p.n.split(' ')[0].split('/').pop())}</span><span class="dim">${p.u}</span><span>${p.m.toFixed(1)}</span><span><span class="pk">${bbar(p.c/100,5)}</span> ${p.c.toFixed(1)}</span></div>`).join('');
+}
+function btGraph(cv,series){
+ const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;if(cv.width!==Math.round(r.width*d)){cv.width=r.width*d;cv.height=r.height*d}
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;g.clearRect(0,0,W,H);
+ g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;for(let y=1;y<4;y++){g.beginPath();g.moveTo(0,H*y/4);g.lineTo(W,H*y/4);g.stroke()}
+ series.forEach(([data,max,c1,c2,down])=>{const n=data.length,step=W/(n-1);
+  const gr=g.createLinearGradient(0,down?H:0,0,down?H/2:H);gr.addColorStop(0,cssv(c1.slice(2)));gr.addColorStop(1,cssv(c2.slice(2)));
+  g.beginPath();data.forEach((v,i)=>{const h=Math.min(1,v/max)*(down?H/2:H);const y=down?H/2+h*0+H/2-h:H-h;const yy=down?H/2+(H/2-(H/2-h)):y;const Y=down?H/2+0:0;i?g.lineTo(i*step,down?H/2+h:H-h):g.moveTo(0,down?H/2+h:H-h)});
+  g.lineTo(W,down?H/2:H);g.lineTo(0,down?H/2:H);g.closePath();g.globalAlpha=.35;g.fillStyle=gr;g.fill();g.globalAlpha=1;
+  g.beginPath();data.forEach((v,i)=>{const h=Math.min(1,v/max)*(down?H/2:H);i?g.lineTo(i*step,down?H/2+h:H-h):g.moveTo(0,down?H/2+h:H-h)});g.strokeStyle=gr;g.lineWidth=1.6;g.stroke()});
+}
+
+/* ================= coding larp: git clone, cargo, npm, make ================= */
+async function stream(lines,j,ms){for(const l of lines){if(j.c){print('<span class="rd">^C</span>');return false}print(typeof l==='function'?l():l);await nap(typeof ms==='function'?ms():ms,j)}return true}
+function gitClone(a){
+ const url=a.filter(x=>!x.startsWith('-'))[0];if(!url){print('fatal: You must specify a repository to clone.');return}
+ const name=url.replace(/\.git$/,'').split('/').pop()||'repo';
+ task(async j=>{print(`Cloning into '${esc(name)}'...`);await nap(500,j);
+  const total=800+Math.floor(Math.random()*4000);
+  for(const [lab,n] of [['remote: Enumerating objects',total],['remote: Counting objects',total],['remote: Compressing objects',Math.floor(total*.6)],['Receiving objects',total],['Resolving deltas',Math.floor(total*.7)]]){
+   const d=print('');const steps=lab.startsWith('Receiving')?24:10;
+   for(let k=0;k<=steps;k++){if(j.c){print('<span class="rd">^C</span>');return}const p=k/steps;d.textContent=lab.startsWith('remote: Enum')?`${lab}: ${Math.round(n*p)}, done.`:`${lab}: ${String(Math.round(p*100)).padStart(3)}% (${Math.round(n*p)}/${n})${lab==='Receiving objects'?`, ${(p*14.2).toFixed(2)} MiB | ${(9+Math.random()*5).toFixed(2)} MiB/s`:''}${p===1?', done.':''}`;await nap(lab.startsWith('Receiving')?70:35,j)}}
+  print(`<span class="dim">(read-only universe: the clone lives in RAM only and evaporates when you blink)</span>`)});
+}
+const CRATES=['proc-macro2 v1.0.95','unicode-ident v1.0.18','quote v1.0.40','syn v2.0.104','libc v0.2.174','cfg-if v1.0.1','serde v1.0.219','serde_derive v1.0.219','memchr v2.7.5','tokio v1.46.1','hyper v1.6.0','ratatui v0.29.0','crossterm v0.29.0','rand v0.9.1','anyhow v1.0.98','clap v4.5.41','vibes v6.6.6','monster-energy v4.20.0'];
+const WARN=['warning: unused variable: `sleep`\n  --> src/main.rs:13:9\n   |\n13 |     let sleep = false;\n   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_sleep`',
+ 'warning: function `touch_grass` is never used\n  --> src/life.rs:42:4\n   |\n42 | fn touch_grass() {}\n   |    ^^^^^^^^^^^','warning: value assigned to `bedtime` is never read\n --> src/main.rs:7:5\n  |\n7 |     bedtime = "23:00";\n  |     ^^^^^^^\n  = help: maybe it is overwritten before being read?'];
+function cargo(a){
+ const op=a[0]||'';const rel=a.includes('--release');
+ if(!op){print('Rust\'s package manager<br><br>Usage: cargo [OPTIONS] [COMMAND]<br><br>Commands: build, run, test, new, clippy');return}
+ if(op==='--version'||op==='-V'){print('cargo 1.92.0 (purr 2026-12-11)');return}
+ if(op==='new'){const n=a[1]||'project';print(`    <span class="mi b">Creating</span> binary (application) \`${esc(n)}\` package<br><span class="dim">note: see more \`Cargo.toml\` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</span>`);return}
+ if(!['build','run','b','r','test','t','clippy','check','c'].includes(op)){print(`error: no such command: \`${esc(op)}\``);return}
+ task(async j=>{
+  const list=[...CRATES].sort(()=>Math.random()-.5).slice(0,12);
+  if(!await stream(list.map(c=>`   <span class="mi b">Compiling</span> ${esc(c)}`),j,()=>90+Math.random()*220))return;
+  if(!await stream([`   <span class="mi b">Compiling</span> purr-site v0.1.0 (/home/cai/projects/purr-site)`],j,600))return;
+  print(`<pre class="pe">${esc(WARN[Math.random()*WARN.length|0])}</pre>`);print('<span class="pe b">warning</span>: `purr-site` (bin "purr-site") generated 1 warning');
+  print(`    <span class="mi b">Finished</span> \`${rel?'release':'dev'}\` profile [${rel?'optimized':'unoptimized + debuginfo'}] target(s) in ${(3+Math.random()*9).toFixed(2)}s`);
+  if(op==='run'||op==='r'){print(`     <span class="mi b">Running</span> \`target/${rel?'release':'debug'}/purr-site\``);await nap(400,j);print('Hello from Cai! 🌸 (it compiled first try. nobody believes this.)')}
+  if(op==='test'||op==='t'){print('<br>running 6 tests');for(const t of ['tests::it_works','tests::vibes_are_good','tests::monster_is_loaded','tests::sleep_exists','tests::trophies_unlock','tests::blossom_theme']){await nap(160,j);if(j.c)return;print(`test ${t} ... ${t.includes('sleep')?'<span class="rd b">FAILED</span>':'<span class="mi b">ok</span>'}`)}
+   print('<br>failures:<br>    tests::sleep_exists<br><br>test result: <span class="rd b">FAILED</span>. 5 passed; 1 failed; 0 ignored<br><span class="dim">(sleep was never installed)</span>')}
+ });
+}
+function npm(a){
+ const op=a[0]||'';
+ if(op==='-v'||op==='--version'){print('11.6.2');return}
+ if(['install','i','add','ci'].includes(op)){const pk=a.slice(1).filter(x=>!x.startsWith('-'));
+  task(async j=>{const d=print('');const spin='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';for(let k=0;k<28;k++){if(j.c){print('<span class="rd">^C</span>');return}d.textContent=`${spin[k%10]} reify:${['fsevents','esbuild','@types/node','vite','typescript','react-dom','left-pad','is-even','is-odd','vibes'][k%10]}: timing reifyNode:node_modules/${['vite','esbuild','rollup','react','is-odd'][k%5]} Completed in ${Math.floor(Math.random()*900)}ms`;await nap(90,j)}
+   d.remove();const n=pk.length?pk.length+Math.floor(Math.random()*40):1337;
+   print(`<br>added ${n} packages, and audited ${n+1} packages in ${(2+Math.random()*9).toFixed(0)}s<br><br>${Math.floor(n/7)} packages are looking for funding<br>  run \`npm fund\` for details<br><br><span class="rd b">42 vulnerabilities</span> (6 low, 30 moderate, <span class="rd">6 high</span>)<br><br>To address all issues, run:<br>  npm audit fix --force<br><span class="dim">(you will not run this. nobody runs this.)</span>`)});return}
+ if(op==='run'&&a[1]==='dev'||op==='start'||op==='dev'){task(async j=>{print('<br>&gt; purr-site@0.1.0 dev<br>&gt; vite<br>');await nap(700,j);if(j.c)return;
+   print(`  <span class="mi b">VITE</span> <span class="mi">v7.1.4</span>  ready in <b>${Math.floor(180+Math.random()*300)}</b> ms<br><br>  <span class="mi">➜</span>  <b>Local</b>:   <span class="bl">http://localhost:5173/</span><br>  <span class="dim">➜  Network: use --host to expose</span><br>  <span class="dim">➜  press h + enter to show help</span>`);
+   while(!j.c){await nap(3000+Math.random()*5000,j);if(j.c)break;print(`<span class="dim">${new Date().toLocaleTimeString('en-GB')}</span> <span class="bl b">[vite]</span> <span class="mi">hmr update</span> <span class="dim">/src/${['App.tsx','style.css','Terminal.tsx','blossom.css'][Math.random()*4|0]}</span>`)}});return}
+ if(op==='audit'){print('<span class="rd b">42 vulnerabilities</span> (6 low, 30 moderate, 6 high)<br><span class="dim">one of them is called "you stayed up too late again"</span>');return}
+ print('npm &lt;command&gt;<br><br>Usage:<br>npm install        install all the dependencies in your project<br>npm run dev        start the dev server<br>npm audit          look at the scary number');
+}
+function make(a){task(async j=>{
+ const files=['main.c','terminal.c','blossom.c','audio.c','trophies.c','vibes.c'];
+ for(const f of files){if(j.c){print('<span class="rd">^C</span>');return}print(`cc -O2 -march=native -Wall -c src/${f} -o build/${f.replace('.c','.o')}`);await nap(260+Math.random()*300,j);
+  if(f==='vibes.c')print(`<pre><b>src/vibes.c:66:6:</b> <span class="pe b">warning:</span> implicit declaration of function '<b>sleep</b>' [<span class="pe">-Wimplicit-function-declaration</span>]\n   66 |     <span class="pe">sleep</span>(8 * 60 * 60);\n      |     <span class="mi">^~~~~</span></pre>`)}
+ if(j.c)return;print('cc build/*.o -o purr -lm');await nap(500,j);if(j.c)return;print('<span class="mi b">build ok</span> → ./purr <span class="dim">(1 warning, 0 regrets)</span>')})}
+
 /* ---------- command table ---------- */
 const CMD={
  help:()=>help(),'?':()=>help(),man:()=>help(),
@@ -1409,7 +1569,11 @@ Object.assign(CMD,{
  exit:()=>{print('logout');setTimeout(switchUser,400)},
  yes:a=>task(async j=>{const w=esc(a.join(' ')||'y');while(!j.c){print(Array(8).fill(w).join('<br>'));await nap(120,j)}}),
  neofetch:()=>{print("<span class=\"dim\">neofetch is archived. here's fastfetch:</span>");fastfetch()},
- btw:()=>print('I use CachyOS, btw.'),keyboard:a=>keyboard(a),keyboards:a=>keyboard(a),kb:a=>keyboard(a),credits:()=>print(CREDITS)
+ btw:()=>print('I use CachyOS, btw.'),btop:()=>btop(),
+ cargo:a=>cargo(a),rustc:a=>print(a[0]==='--version'||a[0]==='-V'?'rustc 1.92.0 (purr 2026-12-11)':'error: no input filename given'),npm:a=>npm(a),pnpm:a=>npm(a),bun:a=>npm(a),node:a=>print(a[0]?'v24.11.0':'Welcome to Node.js v24.11.0.<br><span class="dim">(the REPL is out for lunch. try npm run dev)</span>'),
+ make:a=>make(a),gcc:a=>a.length?make(a):print('gcc: <span class="rd b">fatal error:</span> no input files'),cc:a=>CMD.gcc(a),
+ python3:a=>{const m=(a.join(' ').match(/-c\s+(.*)$/)||[])[1];if(m){const t=(m.match(/print\((['"])(.*)\1\)/)||[])[2];print(t!=null?esc(t):'');return}print(a[0]==='--version'||a[0]==='-V'?'Python 3.14.2':'Python 3.14.2 (main, Dec 2026) [Clang 21.1.6] on linux<br><span class="dim">(no REPL here. try python3 -c "print(\'hi\')")</span>')},python:a=>CMD.python3(a),
+ code:()=>print('<span class="dim">opening VS Code... it\'s a website, so it opened your imagination instead.</span>'),keyboard:a=>keyboard(a),keyboards:a=>keyboard(a),kb:a=>keyboard(a),credits:()=>print(CREDITS)
 });
 /* ---------- input ---------- */
 function complete(){
@@ -1439,6 +1603,7 @@ addEventListener('keydown',e=>{
  if(document.getElementById('cc'))return;
  if(booting){if(menuKey){menuKey(e);return}skipBoot();if(e.key==='Delete')wantSetup=true;e.preventDefault();return}
  if(offOn){e.preventDefault();powerOn();return}
+ if(btopOn){e.preventDefault();if(e.key==='s'||e.key==='S'){BT.sort=BT.sort==='cpu'?'mem':BT.sort==='mem'?'pid':'cpu';btTick()}else if(e.key==='q'||e.key==='Q'||e.key==='Escape')closeBtop();return}
  if(mode){e.preventDefault();closeFX();return}
  if(slideOn){e.preventDefault();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){slideI=(slideI+(e.key==='ArrowRight'?1:-1)+photos.length)%photos.length;showSlide()}else closeSlides();return}
  if(window.CaiPiano&&CaiPiano.isOpen())return;
