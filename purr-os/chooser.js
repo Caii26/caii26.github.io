@@ -5,19 +5,38 @@
 (function(){
 'use strict';
 var USERS=[
- {id:'caios',name:'Purr OS',sub:'Console menu',href:'https://caii26.github.io/purr-os/?ui=xmb'},
- {id:'ps4',name:'PawStation4',sub:'PS4 menu',href:'https://caii26.github.io/purr-os/?ui=ps4'},
- {id:'aboutme',name:'about_me',sub:'Desktop menu',href:'https://caii26.github.io/'},
- {id:'term',name:'Terminal',sub:'Riced terminal',href:'https://caii26.github.io/purr-os/term.html'}
+ {id:'caios',name:'Purr OS',sub:'Console menu',href:'https://caii26.github.io/purr-os/?ui=xmb',d:'A PS3-style console menu with flowing waves, music, trophies and little games.',tags:['music','trophies','games','photos']},
+ {id:'ps4',name:'PawStation4',sub:'Home screen',href:'https://caii26.github.io/purr-os/?ui=ps4',d:'A PS4-style home screen with big tiles, from the same Purr OS world.',tags:['tiles','music','trophies']},
+ {id:'aboutme',name:'about_me',sub:'Desktop',href:'https://caii26.github.io/',d:'A Win95 goth desktop: windows, a start menu, links and Pigeon.exe.',tags:['links','windows','retro']},
+ {id:'term',name:'Terminal',sub:'Riced Linux',href:'https://caii26.github.io/purr-os/term.html',d:'A riced CachyOS desktop. Type commands, ssh into the servers, play with btop and the toys.',tags:['commands','servers','toys']}
 ];
+/* the first time the screen opens on a page it is the entrance, so nothing is "here" yet.
+   later opens (Switch user from inside a UI) mark the UI you came from. */
+var opened=false;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 var F='"M PLUS Rounded 1c",system-ui,sans-serif';
 var CSS='\
 #cc{position:fixed;inset:0;z-index:2147483000;color:#eef0ff;font:16px/1.4 '+F+';user-select:none;-webkit-user-select:none;overflow:hidden;background:#1a1c20;transition:opacity .9s,filter .9s;perspective:1200px}\
 #cc.out{opacity:0;filter:blur(6px);pointer-events:none}\
 #cc canvas{position:absolute;inset:0;width:100%;height:100%}\
-#cc .cc-q{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:clamp(24px,3.6vw,34px);font-weight:300;opacity:0;transition:opacity .6s .3s}\
+#cc .cc-q{position:absolute;left:0;right:0;top:13%;text-align:center;font-size:clamp(26px,3.6vw,38px);font-weight:300;letter-spacing:.01em;opacity:0;transition:opacity .6s .3s}\
+#cc .cc-q small{display:block;font-size:14px;letter-spacing:.06em;opacity:.5;margin-top:8px;font-weight:400}\
 #cc.sel .cc-q{opacity:1}\
-#cc .cc-row{position:absolute;left:0;right:0;top:60%;translate:0 -50%;display:flex;justify-content:center;align-items:center;gap:clamp(22px,5vw,64px);opacity:0;pointer-events:none;transform-style:preserve-3d}\
+#cc .cc-brand{position:absolute;top:20px;left:26px;font-size:13px;letter-spacing:.08em;opacity:.55;display:flex;align-items:center;gap:8px}\
+#cc .cc-brand i{width:7px;height:7px;border-radius:50%;background:#9be7c4;box-shadow:0 0 10px #9be7c4;animation:ccpulse 2.6s ease-in-out infinite}\
+#cc .cc-info{position:absolute;left:50%;top:83%;translate:-50% 0;width:min(560px,90vw);text-align:center;opacity:0;transition:opacity .6s .5s}\
+#cc.sel .cc-info{opacity:1}\
+#cc .cc-d{font-size:15px;opacity:.78;min-height:2.6em;transition:opacity .25s,transform .25s}\
+#cc .cc-d.swap{opacity:0;transform:translateY(6px)}\
+#cc .cc-tags{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}\
+#cc .cc-tags span{font-size:11.5px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);opacity:.85}\
+#cc .cc-mem{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;opacity:.6;cursor:pointer;background:none;border:0;color:inherit;font-family:inherit;padding:4px 8px;border-radius:999px;transition:opacity .2s}\
+#cc .cc-mem:hover,#cc .cc-mem.on{opacity:.95}\
+#cc .cc-mem i{position:relative;width:30px;height:17px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .25s}\
+#cc .cc-mem i::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,1.3,.4,1)}\
+#cc .cc-mem.on i{background:#9be7c4}#cc .cc-mem.on i::after{transform:translateX(13px)}\
+#cc .cc-last{display:inline-block;margin-top:6px;font-size:11px;padding:2px 9px;border-radius:999px;opacity:.75;border:1px dashed rgba(200,210,255,.35)}\
+#cc .cc-row{position:absolute;left:0;right:0;top:52%;translate:0 -50%;display:flex;justify-content:center;align-items:center;gap:clamp(22px,5vw,64px);opacity:0;pointer-events:none;transform-style:preserve-3d}\
 #cc.sel .cc-row{opacity:1;pointer-events:auto}\
 #cc .cc-u{display:flex;flex-direction:column;align-items:center;gap:16px;text-decoration:none;color:inherit;cursor:pointer;background:none;border:0;padding:0;font:inherit;transform-style:preserve-3d}\
 #cc .cc-u:focus,#cc:focus{outline:none}\
@@ -32,7 +51,7 @@ var CSS='\
 #cc .cc-n small{display:block;font-size:13px;opacity:.75}\
 #cc .cc-u.on .cc-n{opacity:1}\
 #cc .cc-here{display:inline-block;margin-top:6px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(200,210,255,.14);border:1px solid rgba(200,210,255,.3)}\
-#cc .cc-spot{position:absolute;left:50%;top:58%;width:520px;height:520px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.11),transparent 62%);pointer-events:none;opacity:0;transition:left .5s cubic-bezier(.2,.8,.2,1),opacity .6s}\
+#cc .cc-spot{position:absolute;left:50%;top:50%;width:520px;height:520px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.11),transparent 62%);pointer-events:none;opacity:0;transition:left .5s cubic-bezier(.2,.8,.2,1),opacity .6s}\
 #cc.sel .cc-spot{opacity:1}\
 #cc .cc-clock{position:absolute;top:20px;right:26px;font-size:16px;font-weight:300;opacity:.8;letter-spacing:.03em}\
 #cc .cc-hint{position:absolute;left:26px;bottom:20px;font-size:13px;opacity:.55;display:flex;gap:14px;flex-wrap:wrap}\
@@ -43,7 +62,7 @@ var CSS='\
 @keyframes ccrise{from{opacity:0;translate:0 14px;filter:blur(6px)}}\
 @keyframes ccin{from{opacity:0;translate:0 40px}}\
 @media (prefers-reduced-motion:reduce){#cc *{animation:none!important;transition:none!important}}\
-@media (max-width:560px){#cc .cc-row{top:62%;gap:14px}#cc .cc-c{width:27vw}#cc .cc-n b{font-size:15px}#cc .cc-q{top:22%}#cc .cc-hint{display:none}}';
+@media (max-width:700px){#cc .cc-row{top:46%;flex-wrap:wrap;gap:18px 16px;padding:0 6vw}#cc .cc-c{width:34vw;-webkit-box-reflect:unset}#cc .cc-n b{font-size:15px}#cc .cc-n small{display:none}#cc .cc-q{top:7%}#cc .cc-hint{display:none}#cc .cc-info{top:auto;bottom:4%}#cc .cc-d{font-size:13.5px}#cc .cc-brand{display:none}#cc .cc-spot{display:none}}';
 
 var ART={
  term:'<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice" style="z-index:1"><rect x="14" y="10" width="122" height="12" rx="6" fill="rgba(28,30,48,.55)" stroke="rgba(255,255,255,.25)"/><circle cx="22" cy="16" r="2.5" fill="#b9aef5"/><circle cx="30" cy="16" r="2" fill="#a3a0c2"/><circle cx="37" cy="16" r="2" fill="#a3a0c2"/><rect x="14" y="30" width="122" height="104" rx="10" fill="rgba(28,30,48,.6)" stroke="rgba(255,255,255,.28)"/><circle cx="23" cy="39" r="2.6" fill="#f597a8"/><circle cx="31" cy="39" r="2.6" fill="#f8cba6"/><circle cx="39" cy="39" r="2.6" fill="#a8e6cf"/><rect x="22" y="50" width="22" height="8" rx="2" fill="#f6b6cb"/><rect x="46" y="50" width="30" height="8" fill="#b9aef5"/><text x="22" y="72" font-family="monospace" font-size="8" fill="#a8e6cf">❯</text><text x="31" y="72" font-family="monospace" font-size="8" fill="#ebe7f7">fastfetch</text><rect x="22" y="80" width="26" height="26" rx="5" fill="#f8cba6" opacity=".85"/><g fill="#ebe7f7" opacity=".75"><rect x="54" y="81" width="40" height="3" rx="1.5"/><rect x="54" y="88" width="60" height="3" rx="1.5"/><rect x="54" y="95" width="50" height="3" rx="1.5"/><rect x="54" y="102" width="56" height="3" rx="1.5"/></g><text x="22" y="124" font-family="monospace" font-size="8" fill="#a8e6cf">❯</text><rect x="31" y="117" width="5" height="9" fill="#f6b6cb"/><rect x="14" y="142" width="122" height="46" rx="10" fill="rgba(28,30,48,.55)" stroke="rgba(255,255,255,.25)"/><g fill="#f6b6cb"><rect x="24" y="172" width="7" height="8" rx="2"/><rect x="34" y="166" width="7" height="14" rx="2"/><rect x="44" y="158" width="7" height="22" rx="2"/><rect x="54" y="150" width="7" height="30" rx="2"/><rect x="64" y="156" width="7" height="24" rx="2"/><rect x="74" y="150" width="7" height="30" rx="2"/><rect x="84" y="158" width="7" height="22" rx="2"/><rect x="94" y="166" width="7" height="14" rx="2"/><rect x="104" y="172" width="7" height="8" rx="2"/><rect x="114" y="168" width="7" height="12" rx="2"/><rect x="124" y="174" width="7" height="6" rx="2"/></g></svg>',
@@ -121,8 +140,13 @@ function sky(cv){
 function open(o){
  if(st)return;
  o=o||{};var here=o.here||'caios',base=o.base||'';
+ var landing=o.landing!=null?o.landing:!opened;opened=true;
  /* came here by picking this site on the other one: skip straight in */
  try{if(sessionStorage.getItem('caiPick')===here){sessionStorage.removeItem('caiPick');if(o.onEnter)o.onEnter(true);return}}catch(e){}
+ /* "always open this one": only the main address follows it, so direct links still work. add ?choose to see this screen anyway */
+ var auto=ls('caiAuto');
+ if(landing&&auto&&here==='aboutme'&&!/[?&]choose\b/.test(location.search)){var au=USERS.filter(function(u){return u.id===auto})[0];
+  if(au){if(au.id===here){if(o.onEnter)o.onEnter(true);return}try{sessionStorage.setItem('caiPick',au.id)}catch(e){}location.replace(au.href);return}}
  if(!document.getElementById('cc-css')){
   var s=el('style');s.id='cc-css';s.textContent=CSS;document.head.appendChild(s);
   if(!document.querySelector('link[href*="M+PLUS+Rounded"]')){var l=el('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;400;500;800&display=swap';document.head.appendChild(l)}
@@ -130,7 +154,8 @@ function open(o){
  var root=el('div');root.id='cc';root.setAttribute('role','dialog');root.setAttribute('aria-label','Choose Website UI');
  var cv=el('canvas');root.appendChild(cv);root.appendChild(el('div','cc-spot'));
  
- root.appendChild(el('div','cc-q','Choose Website UI'));
+ root.appendChild(el('div','cc-brand','<i></i>caii26.github.io'));
+ root.appendChild(el('div','cc-q','Choose Website UI<small>'+(landing?'pick how you\'d like to look around':'switch to another way of looking around')+'</small>'));
  var row=el('div','cc-row');
  USERS.forEach(function(u,i){
   var a=el(u.id===here?'button':'a','cc-u');
@@ -140,12 +165,16 @@ function open(o){
   if(u.id==='term'){card.style.background='#2a2d40 url('+base+'wall/blossom.jpg) 62% center/cover'}
   if(u.id==='aboutme'){var img=new Image();img.alt='';img.style.cssText='width:44%;height:auto;inset:auto;left:28%;top:30%;border:2px solid #6a1f8a;aspect-ratio:1';img.onload=function(){card.appendChild(img)};img.src='https://caii26.github.io/pfp.png'}
   a.appendChild(card);
-  a.appendChild(el('div','cc-n','<b></b>'+(u.id===here?'<span class="cc-here">You are here</span>':'')));
+  var last=ls('caiLast');
+  a.appendChild(el('div','cc-n','<b></b><small></small>'+(!landing&&u.id===here?'<span class="cc-here">You are here</span>':landing&&u.id===last?'<span class="cc-last">Last time</span>':'')));
+  a.querySelector('small').textContent=u.sub;
   a.querySelector('b').textContent=u.name;
   row.appendChild(a);
  });
  root.appendChild(row);
  var clock=el('div','cc-clock');root.appendChild(clock);
+ var info=el('div','cc-info','<div class="cc-d"></div><div class="cc-tags"></div><button class="cc-mem" type="button"><i></i><span>Always open this one</span></button>');root.appendChild(info);
+ var mem=info.querySelector('.cc-mem'),dEl=info.querySelector('.cc-d'),tEl=info.querySelector('.cc-tags'),memOn=!!ls('caiAuto');
  root.appendChild(el('div','cc-hint','<span><kbd>← →</kbd>choose</span><span><kbd>Enter</kbd>or <kbd>A</kbd> sign in</span>'));
  
  document.body.appendChild(root);
@@ -154,11 +183,14 @@ function open(o){
  root.tabIndex=-1;root.focus({preventScroll:true});
  var stopSky=sky(cv),A=initAudio(base),spot=root.querySelector('.cc-spot');
  root.classList.add('sel');
- st={root:root,stage:'sel',i:USERS.findIndex(function(u){return u.id===here}),held:{},timer:null};
+ var start=landing?Math.max(0,USERS.findIndex(function(u){return u.id===(ls('caiLast')||'caios')})):USERS.findIndex(function(u){return u.id===here});
+ st={root:root,stage:'sel',i:start,held:{},timer:null,shown:-1};
  function tick(){var d=new Date();clock.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'  ·  '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
  tick();var ct=setInterval(tick,1000);
  var us=[].slice.call(row.children);
  function mark(){us.forEach(function(u,k){u.classList.toggle('on',k===st.i)});
+  if(st.shown!==st.i){var u=USERS[st.i],first=st.shown<0;st.shown=st.i;var put=function(){dEl.textContent=u.d;tEl.innerHTML=u.tags.map(function(t){return '<span>'+t+'</span>'}).join('');dEl.classList.remove('swap')};if(first)put();else{dEl.classList.add('swap');setTimeout(put,160)}
+   mem.classList.toggle('on',memOn&&ls('caiAuto')===u.id);mem.querySelector('span').textContent=memOn&&ls('caiAuto')===u.id?'Always opens '+u.name:'Always open this one'}
   var r=us[st.i].querySelector('.cc-c').getBoundingClientRect();if(r.width)spot.style.left=(r.left+r.width/2)+'px'}
  mark();
  function sfx(n,keep){if(!muted())A.play(n,keep)}
@@ -166,7 +198,7 @@ function open(o){
  function move(d){if(st.stage!=='sel')return;var n=Math.max(0,Math.min(us.length-1,st.i+d));if(n!==st.i){st.i=n;mark();sfx('nav');us[n].focus({preventScroll:true})}}
  function pick(k){
   if(st.stage!=='sel')return;if(k!=null&&k!==st.i){st.i=k;mark()}
-  var u=USERS[st.i];sfx('pop');st.stage='done';
+  var u=USERS[st.i];sfx('pop');st.stage='done';ls('caiLast',u.id);
   if(u.id===here){
    if(o.fadeStartup)A.fade();
    root.classList.add('out');close(900);if(o.onEnter)o.onEnter(false);
@@ -184,6 +216,8 @@ function open(o){
   else if(e.key==='Enter'||e.key===' '){pick();e.preventDefault()}
  }
  addEventListener('keydown',key,true);addEventListener('resize',mark);
+ mem.addEventListener('click',function(e){e.stopPropagation();var u=USERS[st.i];
+  if(memOn&&ls('caiAuto')===u.id){memOn=false;ls('caiAuto',null)}else{memOn=true;ls('caiAuto',u.id)}st.shown=-2;mark();sfx('nav')});
  root.addEventListener('click',function(e){
   A.wake();
   var u=e.target.closest('.cc-u');
