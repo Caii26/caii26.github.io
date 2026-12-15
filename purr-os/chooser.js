@@ -13,13 +13,20 @@ var USERS=[
 /* the first time the screen opens on a page it is the entrance, so nothing is "here" yet.
    later opens (Switch user from inside a UI) mark the UI you came from. */
 var opened=false;
+var ICON="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3c42"/><stop offset="1" stop-color="#17181b"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><rect x="6" y="6" width="9" height="9" rx="2.5" fill="#fff"/><rect x="17" y="6" width="9" height="9" rx="2.5" fill="#fff" opacity=".38"/><rect x="6" y="17" width="9" height="9" rx="2.5" fill="#fff" opacity=".38"/><rect x="17" y="17" width="9" height="9" rx="2.5" fill="#fff" opacity=".38"/></svg>');
+function tab(on){
+ var l=document.querySelector('link[rel~="icon"]');
+ if(on){tab.t=document.title;tab.h=l?l.getAttribute('href'):null;document.title='Choose Website UI';if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l);tab.made=true}l.setAttribute('href',ICON)}
+ else if(tab.t!=null){document.title=tab.t;if(l){if(tab.made){l.remove();tab.made=false}else if(tab.h!=null)l.setAttribute('href',tab.h)}tab.t=null}
+}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 var F='"M PLUS Rounded 1c",system-ui,sans-serif';
 var CSS='\
 #cc{position:fixed;inset:0;z-index:2147483000;color:#eef0ff;font:16px/1.4 '+F+';user-select:none;-webkit-user-select:none;overflow:hidden;background:#1a1c20;transition:opacity .9s,filter .9s;perspective:1200px}\
 #cc.out{opacity:0;filter:blur(6px);pointer-events:none}\
+#cc,#cc *{cursor:default!important}#cc .cc-u,#cc .cc-u *,#cc .cc-mem,#cc .cc-mem *{cursor:pointer!important}\
 #cc canvas{position:absolute;inset:0;width:100%;height:100%}\
-#cc .cc-q{position:absolute;left:0;right:0;top:13%;text-align:center;font-size:clamp(26px,3.6vw,38px);font-weight:300;letter-spacing:.01em;opacity:0;transition:opacity .6s .3s}\
+#cc .cc-q{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:clamp(26px,3.6vw,38px);font-weight:300;letter-spacing:.01em;opacity:0;transition:opacity .6s .3s}\
 #cc .cc-q small{display:block;font-size:14px;letter-spacing:.06em;opacity:.5;margin-top:8px;font-weight:400}\
 #cc.sel .cc-q{opacity:1}\
 #cc .cc-brand{position:absolute;top:20px;left:26px;font-size:13px;letter-spacing:.08em;opacity:.55;display:flex;align-items:center;gap:8px}\
@@ -154,8 +161,7 @@ function open(o){
  var root=el('div');root.id='cc';root.setAttribute('role','dialog');root.setAttribute('aria-label','Choose Website UI');
  var cv=el('canvas');root.appendChild(cv);root.appendChild(el('div','cc-spot'));
  
- root.appendChild(el('div','cc-brand','<i></i>caii26.github.io'));
- root.appendChild(el('div','cc-q','Choose Website UI<small>'+(landing?'pick how you\'d like to look around':'switch to another way of looking around')+'</small>'));
+ root.appendChild(el('div','cc-q','Choose Website UI'));
  var row=el('div','cc-row');
  USERS.forEach(function(u,i){
   var a=el(u.id===here?'button':'a','cc-u');
@@ -177,7 +183,7 @@ function open(o){
  var mem=info.querySelector('.cc-mem'),dEl=info.querySelector('.cc-d'),tEl=info.querySelector('.cc-tags'),memOn=!!ls('caiAuto');
  root.appendChild(el('div','cc-hint','<span><kbd>← →</kbd>choose</span><span><kbd>Enter</kbd>or <kbd>A</kbd> sign in</span>'));
  
- document.body.appendChild(root);
+ document.body.appendChild(root);tab(true);
  /* take focus off whatever the page focused (e.g. its own enter button) so keys only drive this screen */
  try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
  root.tabIndex=-1;root.focus({preventScroll:true});
@@ -207,7 +213,7 @@ function open(o){
    setTimeout(function(){us[st?st.i:0].click()},260);
   }
  }
- function close(delay){setTimeout(function(){stopSky();clearInterval(ct);removeEventListener('keydown',key,true);removeEventListener('resize',mark);root.remove();st=null},delay||0)}
+ function close(delay){tab(false);setTimeout(function(){stopSky();clearInterval(ct);removeEventListener('keydown',key,true);removeEventListener('resize',mark);root.remove();st=null},delay||0)}
  function key(e){
   if(!st)return;e.stopPropagation();
   A.wake();
